@@ -1,0 +1,79 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>verify</title></head>
+<body style="margin:0;background:#000">
+<video id="v" muted playsinline preload="auto"></video>
+<canvas id="c" width="1920" height="1080"></canvas>
+<script>
+  /* Verify a rendered MP4 two independent ways:
+     1. parse the file and decode the actual H.264 samples with WebCodecs (exact frames, no <video> element quirks);
+     2. play it through Chrome's normal <video> pipeline to the end (container + audio + video playback). */
+  const v = document.getElementById("v"), c = document.getElementById("c"), g = c.getContext("2d");
+  const once = (el, ev) => new Promise((r) => el.addEventListener(ev, r, { once: true }));
+  let MP4 = null;
+
+  function parse(buf) {
+    const dv = new DataView(buf), u8 = new Uint8Array(buf);
+    const type = (o) => String.fromCharCode(u8[o + 4], u8[o + 5], u8[o + 6], u8[o + 7]);
+    const kids = (o, end) => { const out = []; while (o < end) { const s = dv.getUint32(o); out.push({ o, s, t: type(o) }); o += s; } return out; };
+    const find = (o, end, path) => { for (const b of kids(o, end)) if (b.t === path[0]) return path.length === 1 ? b : find(b.o + 8, b.o + b.s, path.slice(1)); return null; };
+    const moov = find(0, buf.byteLength, ["moov"]);
+    const tracks = {};
+    for (const tr of kids(moov.o + 8, moov.o + moov.s).filter((b) => b.t === "trak")) {
+      const hd = find(tr.o + 8, tr.o + tr.s, ["mdia", "hdlr"]), kind = type(hd.o + 12);
+      const stbl = find(tr.o + 8, tr.o + tr.s, ["mdia", "minf", "stbl"]);
+      const box = (t) => find(stbl.o + 8, stbl.o + stbl.s, [t]);
+      const stsz = box("stsz"), n = dv.getUint32(stsz.o + 16), sizes = [];
+      for (let i = 0; i < n; i++) sizes.push(dv.getUint32(stsz.o + 20 + 4 * i));
+      const stco = box("stco"), offsets = [];
+      for (let i = 0; i < dv.getUint32(stco.o + 12); i++) offsets.push(dv.getUint32(stco.o + 16 + 4 * i));
+      const t = { kind, sizes, offsets };
+      if (kind === "vide") {
+        const stsd = box("stsd"), avc1 = stsd.o + 16, avcC = find(avc1 + 86, avc1 + dv.getUint32(avc1), ["avcC"]);
+        t.description = u8.slice(avcC.o + 8, avcC.o + avcC.s);
+        t.codec = "avc1." + [1, 2, 3].map((k) => t.description[k].toString(16).padStart(2, "0")).join("");
+        t.width = dv.getUint16(avc1 + 32); t.height = dv.getUint16(avc1 + 34);
+        const stss = box("stss"); t.keys = [];
+        for (let i = 0; i < dv.getUint32(stss.o + 12); i++) t.keys.push(dv.getUint32(stss.o + 16 + 4 * i) - 1);
+        const mdhd = find(tr.o + 8, tr.o + tr.s, ["mdia", "mdhd"]); t.timescale = dv.getUint32(mdhd.o + 20);
+        const stts = box("stts"); t.delta = dv.getUint32(stts.o + 20);
+        t.fps = t.timescale / t.delta;
+      }
+      tracks[kind] = t;
+    }
+    return { buf, u8, tracks };
+  }
+
+  async function decodeAt(frameIndex) {
+    const tv = MP4.tracks.vide;
+    const key = tv.keys.filter((k) => k <= frameIndex).pop() ?? 0;
+    let last = null;
+    const dec = new VideoDecoder({ output: (f) => { if (last) last.close(); last = f; }, error: (e) => { throw e; } });
+    dec.configure({ codec: tv.codec, description: tv.description, codedWidth: tv.width, codedHeight: tv.height });
+    for (let i = key; i <= frameIndex; i++) {
+      dec.decode(new EncodedVideoChunk({ type: i === key ? "key" : "delta", timestamp: Math.round((i * 1e6) / tv.fps),
+        data: MP4.u8.subarray(tv.offsets[i], tv.offsets[i] + tv.sizes[i]) }));
+    }
+    await dec.flush(); dec.close();
+    g.drawImage(last, 0, 0, 1920, 1080); last.close();
+    return c.toDataURL("image/png");
+  }
+
+  window.VERIFY = {
+    async open(src) {
+      MP4 = parse(await (await fetch(src)).arrayBuffer());
+      const tv = MP4.tracks.vide, ta = MP4.tracks.soun;
+      v.src = src; await once(v, "loadedmetadata");
+      return { duration: v.duration, width: v.videoWidth, height: v.videoHeight, videoFrames: tv.sizes.length, fps: tv.fps, codec: tv.codec,
+        keyframes: tv.keys.length, audioFrames: ta ? ta.sizes.length : 0 };
+    },
+    frame(t) { return decodeAt(Math.min(MP4.tracks.vide.sizes.length - 1, Math.round(t * MP4.tracks.vide.fps))); },
+    async playThrough() { // normal playback pipeline at 16x: must reach the end with no media error
+      v.currentTime = 0; await once(v, "seeked"); v.playbackRate = 16; v.muted = true;
+      const t0 = performance.now(); await v.play();
+      await Promise.race([once(v, "ended"), new Promise((r) => setTimeout(r, 30000))]);
+      return { ended: v.ended, currentTime: v.currentTime, error: v.error ? v.error.message || v.error.code : null,
+        decodedFrames: v.webkitDecodedFrameCount, audioBytes: v.webkitAudioDecodedByteCount, ms: Math.round(performance.now() - t0) };
+    },
+  };
+</script>
+</body></html>

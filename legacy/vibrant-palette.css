@@ -1,0 +1,507 @@
+/* Vibrant & Interesting Color Palette - Modern & Dynamic Design */
+
+:root {
+    /* Primary Vibrant Colors */
+    --vibrant-purple: #8b5cf6;        /* Rich purple - creativity and innovation */
+    --vibrant-teal: #14b8a6;          /* Vibrant teal - freshness and energy */
+    --vibrant-coral: #f97316;         /* Warm coral - warmth and approachability */
+    
+    /* Secondary Vibrant Colors */
+    --vibrant-mint: #10d9c4;          /* Bright mint - clarity and focus */
+    --vibrant-lavender: #a78bfa;      /* Soft lavender - calm and soothing */
+    --vibrant-peach: #fb923c;         /* Warm peach - comfort and safety */
+    
+    /* Accent Colors */
+    --vibrant-cyan: #06b6d4;          /* Electric cyan - technology and trust */
+    --vibrant-rose: #f43f5e;          /* Vibrant rose - passion and care */
+    --vibrant-lime: #84cc16;          /* Bright lime - growth and positivity */
+    --vibrant-amber: #f59e0b;         /* Golden amber - premium and reliability */
+    
+    /* Neutral Tones */
+    --vibrant-dark: #1e1b4b;          /* Deep indigo - sophistication */
+    --vibrant-gray: #64748b;          /* Modern gray - balance */
+    --vibrant-light: #f1f5f9;         /* Light slate - clean and airy */
+    --vibrant-white: #ffffff;         /* Pure white - clarity */
+    
+    /* Status Colors */
+    --vibrant-success: #10b981;       /* Success emerald */
+    --vibrant-warning: #f59e0b;       /* Warning amber */
+    --vibrant-danger: #ef4444;        /* Danger red */
+    --vibrant-info: #3b82f6;          /* Info blue */
+    
+    /* Gradient Combinations */
+    --gradient-primary: linear-gradient(135deg, var(--vibrant-purple) 0%, var(--vibrant-teal) 100%);
+    --gradient-secondary: linear-gradient(135deg, var(--vibrant-coral) 0%, var(--vibrant-peach) 100%);
+    --gradient-accent: linear-gradient(135deg, var(--vibrant-cyan) 0%, var(--vibrant-mint) 100%);
+    --gradient-warm: linear-gradient(135deg, var(--vibrant-rose) 0%, var(--vibrant-amber) 100%);
+    
+    /* Shadows and Effects */
+    --vibrant-shadow: rgba(139, 92, 246, 0.15);
+    --vibrant-shadow-dark: rgba(139, 92, 246, 0.25);
+    --vibrant-glow: rgba(139, 92, 246, 0.4);
+    --vibrant-glow-teal: rgba(20, 184, 166, 0.4);
+    --vibrant-glow-coral: rgba(249, 115, 22, 0.4);
+}
+
+/* Global Body Styling */
+body {
+    background: var(--vibrant-light);
+    color: var(--vibrant-dark);
+    font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    line-height: 1.6;
+    font-weight: 400;
+}
+
+/* Header Styling */
+.app-header {
+    background: var(--gradient-primary);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+    box-shadow: 0 4px 20px var(--vibrant-shadow);
+    backdrop-filter: blur(20px);
+}
+
+.app-title {
+    font-family: 'Dancing Script', cursive;
+    background: linear-gradient(135deg, var(--vibrant-white) 0%, var(--vibrant-lavender) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    font-size: 1.8rem;
+    font-weight: 700;
+    text-shadow: 0 2px 4px var(--vibrant-shadow);
+}
+
+.app-logo i {
+    color: var(--vibrant-white);
+    font-size: 1.5rem;
+    text-shadow: 0 2px 4px var(--vibrant-shadow);
+}
+
+.settings-btn {
+    background: none;
+    border: none;
+    color: var(--vibrant-white);
+    font-size: 1.2rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    padding: 8px;
+    border-radius: 8px;
+}
+
+.settings-btn:hover {
+    color: var(--vibrant-lavender);
+    background: rgba(255, 255, 255, 0.1);
+    transform: scale(1.05);
+}
+
+/* Home Wireframe Background */
+.home-wireframe {
+    background: var(--gradient-primary);
+    position: relative;
+    overflow: hidden;
+}
+
+.home-wireframe::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: radial-gradient(circle at 20% 30%, rgba(249, 115, 22, 0.2) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(20, 184, 166, 0.2) 0%, transparent 50%),
+                radial-gradient(circle at 50% 50%, rgba(139, 92, 246, 0.1) 0%, transparent 70%);
+    pointer-events: none;
+}
+
+/* Silhouette Image */
+.silhouette-image {
+    filter: drop-shadow(0 8px 25px var(--vibrant-shadow-dark));
+    transition: all 0.4s ease;
+}
+
+.silhouette-image:hover {
+    filter: drop-shadow(0 12px 35px var(--vibrant-glow));
+    transform: scale(1.02);
+}
+
+/* Circular Labels */
+.circular-label {
+    background: var(--vibrant-white);
+    color: var(--vibrant-dark);
+    border: 2px solid var(--vibrant-teal);
+    box-shadow: 0 6px 20px var(--vibrant-shadow);
+    transition: all 0.3s ease;
+    font-weight: 600;
+    backdrop-filter: blur(10px);
+}
+
+.circular-label:hover {
+    background: var(--vibrant-teal);
+    color: var(--vibrant-white);
+    transform: scale(1.1);
+    box-shadow: 0 8px 25px var(--vibrant-glow-teal);
+    border-color: var(--vibrant-white);
+}
+
+.circular-label:active {
+    transform: scale(0.95);
+}
+
+/* Different colors for each label */
+.circular-label.micro-journal {
+    border-color: var(--vibrant-coral);
+}
+
+.circular-label.micro-journal:hover {
+    background: var(--vibrant-coral);
+    box-shadow: 0 8px 25px var(--vibrant-glow-coral);
+}
+
+.circular-label.heat-map {
+    border-color: var(--vibrant-cyan);
+}
+
+.circular-label.heat-map:hover {
+    background: var(--vibrant-cyan);
+    box-shadow: 0 8px 25px rgba(6, 182, 212, 0.4);
+}
+
+.circular-label.assistant {
+    border-color: var(--vibrant-rose);
+}
+
+.circular-label.assistant:hover {
+    background: var(--vibrant-rose);
+    box-shadow: 0 8px 25px rgba(244, 63, 94, 0.4);
+}
+
+/* Bottom Navigation */
+.bottom-nav-wireframe {
+    background: var(--gradient-primary);
+    border-top: 1px solid rgba(255, 255, 255, 0.2);
+    box-shadow: 0 -4px 20px var(--vibrant-shadow);
+    backdrop-filter: blur(20px);
+}
+
+.bottom-nav-wireframe .nav-item i {
+    color: var(--vibrant-white);
+    transition: all 0.3s ease;
+}
+
+.bottom-nav-wireframe .nav-item span {
+    color: var(--vibrant-white);
+    opacity: 0.8;
+    transition: all 0.3s ease;
+}
+
+.bottom-nav-wireframe .nav-item.active {
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 12px;
+}
+
+.bottom-nav-wireframe .nav-item.active i,
+.bottom-nav-wireframe .nav-item.active span {
+    color: var(--vibrant-lavender);
+    opacity: 1;
+}
+
+.bottom-nav-wireframe .nav-item.emergency i {
+    color: var(--vibrant-danger);
+}
+
+.bottom-nav-wireframe .nav-item.emergency span {
+    color: var(--vibrant-danger);
+}
+
+.bottom-nav-wireframe .nav-item:hover {
+    background: rgba(255, 255, 255, 0.1);
+    transform: translateY(-2px);
+}
+
+/* Page Headers */
+.page-header {
+    background: var(--gradient-accent);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+    box-shadow: 0 2px 10px var(--vibrant-shadow);
+}
+
+.page-header h2 {
+    color: var(--vibrant-white);
+    font-weight: 700;
+}
+
+.page-header p {
+    color: var(--vibrant-white);
+    opacity: 0.9;
+}
+
+/* Buttons */
+.btn {
+    background: var(--gradient-primary);
+    color: var(--vibrant-white);
+    border: 2px solid var(--vibrant-purple);
+    box-shadow: 0 4px 15px var(--vibrant-shadow);
+    transition: all 0.3s ease;
+    font-weight: 600;
+}
+
+.btn:hover {
+    background: var(--gradient-secondary);
+    border-color: var(--vibrant-coral);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px var(--vibrant-glow-coral);
+}
+
+.btn-secondary {
+    background: var(--vibrant-white);
+    color: var(--vibrant-dark);
+    border: 2px solid var(--vibrant-gray);
+}
+
+.btn-secondary:hover {
+    background: var(--vibrant-dark);
+    color: var(--vibrant-white);
+    border-color: var(--vibrant-dark);
+}
+
+.btn-primary {
+    background: var(--gradient-warm);
+    color: var(--vibrant-white);
+    border: 2px solid var(--vibrant-rose);
+}
+
+.btn-primary:hover {
+    background: var(--gradient-accent);
+    border-color: var(--vibrant-cyan);
+}
+
+/* Form Elements */
+.form-group label {
+    color: var(--vibrant-dark);
+    font-weight: 600;
+}
+
+.form-control, input, textarea {
+    background: var(--vibrant-white);
+    border: 2px solid var(--vibrant-gray);
+    color: var(--vibrant-dark);
+    transition: all 0.3s ease;
+}
+
+.form-control:focus, input:focus, textarea:focus {
+    border-color: var(--vibrant-teal);
+    box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.1);
+    background: var(--vibrant-light);
+}
+
+/* Cards */
+.card, .journal-form-modern, .recent-entries-modern {
+    background: var(--vibrant-white);
+    border: 1px solid var(--vibrant-gray);
+    box-shadow: 0 8px 25px var(--vibrant-shadow);
+    backdrop-filter: blur(10px);
+}
+
+.card-header {
+    background: var(--gradient-primary);
+    color: var(--vibrant-white);
+    border-bottom: 1px solid var(--vibrant-teal);
+}
+
+/* Microjournal Specific */
+.mood-option {
+    background: var(--vibrant-light);
+    border: 2px solid var(--vibrant-gray);
+    color: var(--vibrant-dark);
+    transition: all 0.3s ease;
+}
+
+.mood-option:hover {
+    border-color: var(--vibrant-teal);
+    background: var(--vibrant-white);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px var(--vibrant-shadow);
+}
+
+.mood-option.selected {
+    background: var(--vibrant-teal);
+    color: var(--vibrant-white);
+    border-color: var(--vibrant-teal);
+    box-shadow: 0 6px 20px var(--vibrant-glow-teal);
+}
+
+.severity-slider {
+    background: var(--vibrant-gray);
+}
+
+.severity-slider::-webkit-slider-thumb {
+    background: var(--vibrant-teal);
+    box-shadow: 0 2px 6px var(--vibrant-shadow);
+}
+
+.severity-slider::-moz-range-thumb {
+    background: var(--vibrant-teal);
+    box-shadow: 0 2px 6px var(--vibrant-shadow);
+}
+
+/* Heatmap Specific */
+.map-container {
+    background: var(--vibrant-white);
+    border: 2px solid var(--vibrant-gray);
+    box-shadow: 0 8px 25px var(--vibrant-shadow);
+}
+
+.heatmap-legend {
+    background: var(--vibrant-light);
+    border: 1px solid var(--vibrant-gray);
+}
+
+.heatmap-legend .legend-item {
+    color: var(--vibrant-dark);
+}
+
+/* Assistant Specific */
+.chat-container {
+    background: var(--vibrant-white);
+    border: 1px solid var(--vibrant-gray);
+}
+
+.message {
+    background: var(--vibrant-light);
+    color: var(--vibrant-dark);
+}
+
+.message.user {
+    background: var(--vibrant-purple);
+    color: var(--vibrant-white);
+}
+
+.message.assistant {
+    background: var(--vibrant-teal);
+    color: var(--vibrant-white);
+}
+
+/* SOS Specific */
+.sos-container {
+    background: var(--gradient-warm);
+}
+
+.sos-button {
+    background: var(--gradient-warm);
+    color: var(--vibrant-white);
+    border: 3px solid var(--vibrant-white);
+    box-shadow: 0 8px 25px rgba(244, 63, 94, 0.3);
+}
+
+.sos-button:hover {
+    background: linear-gradient(135deg, var(--vibrant-danger) 0%, var(--vibrant-rose) 100%);
+    transform: scale(1.05);
+    box-shadow: 0 12px 35px rgba(244, 63, 94, 0.4);
+}
+
+/* Notifications */
+.notification {
+    background: var(--vibrant-purple);
+    color: var(--vibrant-white);
+    border: 1px solid var(--vibrant-teal);
+    box-shadow: 0 8px 25px var(--vibrant-shadow);
+}
+
+.notification.success {
+    background: var(--vibrant-success);
+    color: var(--vibrant-white);
+}
+
+.notification.error {
+    background: var(--vibrant-danger);
+    color: var(--vibrant-white);
+}
+
+.notification.info {
+    background: var(--vibrant-info);
+    color: var(--vibrant-white);
+}
+
+/* Animations */
+@keyframes vibrantFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes vibrantGlow {
+    0%, 100% {
+        box-shadow: 0 4px 15px var(--vibrant-shadow);
+    }
+    50% {
+        box-shadow: 0 8px 25px var(--vibrant-glow);
+    }
+}
+
+@keyframes vibrantPulse {
+    0%, 100% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.05);
+    }
+}
+
+/* Apply vibrant animations */
+.page {
+    animation: vibrantFadeIn 0.6s ease-out;
+}
+
+.circular-label:hover {
+    animation: vibrantPulse 2s ease-in-out infinite;
+}
+
+/* Special effects for different elements */
+.home-wireframe {
+    animation: vibrantGlow 4s ease-in-out infinite;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .app-title {
+        font-size: 1.5rem;
+    }
+    
+    .circular-label {
+        font-size: 0.8rem;
+    }
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+    :root {
+        --vibrant-purple: #6d28d9;
+        --vibrant-dark: #000000;
+        --vibrant-white: #ffffff;
+    }
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+    * {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+/* Dark mode support */
+@media (prefers-color-scheme: dark) {
+    :root {
+        --vibrant-light: #0f172a;
+        --vibrant-white: #1e293b;
+        --vibrant-dark: #f1f5f9;
+    }
+}
+

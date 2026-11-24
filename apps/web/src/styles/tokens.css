@@ -1,0 +1,144 @@
+/* MOTHER:001 design tokens
+   Look: warm off-white canvas, white cards with hairline borders, black pill controls,
+   gradient "material" hero cards (dusk / ember / sky / peach), big numbers with grey decimals,
+   colour tick bars, round dials. Dark theme is deep ink with a violet glow. */
+
+:root {
+  color-scheme: light;
+
+  /* colour */
+  --bg: #f2f0ed;
+  --canvas: #f7f6f4;
+  --surface: #ffffff;
+  --surface-2: #f5f4f2;
+  --surface-3: #ebe9e6;
+  --ink: #111114;
+  --ink-2: #4a4a52;
+  --muted: #94949c;
+  --line: rgba(17, 17, 20, 0.07);
+  --line-2: rgba(17, 17, 20, 0.13);
+  --accent: #e5254f;
+  --accent-ink: #ffffff;
+  --accent-soft: #fde7ec;
+  --success: #12a06a;
+  --success-soft: #e2f5ec;
+  --warning: #e98a0c;
+  --warning-soft: #fdf0db;
+  --info: #6e56cf;
+  --info-soft: #eeebfb;
+  --sky: #2f7bff;
+  --sky-soft: #e5efff;
+  --dark-card: #111114;
+  --on-dark: #ffffff;
+  --scrim: rgba(10, 10, 14, 0.38);
+  --glass-bg: rgba(255, 255, 255, 0.72);
+  --glass-line: rgba(255, 255, 255, 0.6);
+
+  /* ambient page glow (static, never animated) */
+  --glow-a: rgba(255, 160, 110, 0.22);
+  --glow-b: rgba(130, 118, 255, 0.16);
+
+  /* gradient materials, taken from the reference images */
+  --g-dusk: radial-gradient(120% 90% at 90% 115%, #8a7bff 0%, rgba(138, 123, 255, 0) 55%),
+    linear-gradient(165deg, #06060d 0%, #15113a 46%, #3c30b8 100%);
+  --g-ember: radial-gradient(120% 80% at 50% 125%, #ffb04a 0%, rgba(255, 176, 74, 0) 62%),
+    linear-gradient(180deg, #2b0704 0%, #8e1f0a 42%, #ef6c25 100%);
+  --g-sky: radial-gradient(100% 80% at 85% 115%, #53c8ff 0%, rgba(83, 200, 255, 0) 60%),
+    linear-gradient(170deg, #03071a 0%, #0b2785 55%, #2c78ff 100%);
+  --g-peach: radial-gradient(120% 90% at 20% 0%, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0) 50%),
+    linear-gradient(170deg, #b4470c 0%, #e5731d 55%, #f7a54c 100%);
+  --g-rose: radial-gradient(120% 90% at 85% 115%, #ff7aa0 0%, rgba(255, 122, 160, 0) 58%),
+    linear-gradient(165deg, #1d040c 0%, #7d1033 50%, #e5254f 100%);
+  --g-mint: radial-gradient(120% 90% at 85% 115%, #5ef0b8 0%, rgba(94, 240, 184, 0) 58%),
+    linear-gradient(165deg, #02110c 0%, #0a4f3b 52%, #1fae7c 100%);
+  --g-violet: linear-gradient(160deg, #241a5e 0%, #5b4bd6 60%, #a99bff 100%);
+
+  /* type */
+  --font-ui: "Plus Jakarta Sans Variable", "Noto Sans Telugu Variable", "Noto Sans Devanagari Variable", system-ui,
+    -apple-system, "Segoe UI", sans-serif;
+  --font-num: "Inter Tight Variable", "Plus Jakarta Sans Variable", system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+  --fs-xs: 0.75rem;
+  --fs-sm: 0.875rem;
+  --fs-md: 1rem;
+  --fs-lg: 1.25rem;
+  --fs-xl: 1.75rem;
+  --fs-2xl: 2.5rem;
+  --fs-hero: clamp(3.25rem, 8vw, 5.5rem);
+
+  /* shape */
+  --r-xs: 8px;
+  --r-sm: 12px;
+  --r-md: 16px;
+  --r-lg: 22px;
+  --r-xl: 28px;
+  --r-2xl: 36px;
+  --r-pill: 999px;
+  --shadow-card: 0 1px 0 rgba(0, 0, 0, 0.02), 0 10px 30px -12px rgba(20, 20, 30, 0.1);
+  --shadow-lift: 0 2px 0 rgba(0, 0, 0, 0.02), 0 22px 44px -18px rgba(20, 20, 30, 0.22);
+  --shadow-pop: 0 24px 60px -12px rgba(15, 15, 25, 0.28), 0 2px 8px rgba(15, 15, 25, 0.06);
+  --shadow-hero: 0 30px 60px -28px rgba(30, 20, 90, 0.55);
+
+  /* space (4-pt grid) */
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 32px;
+  --s7: 48px;
+
+  /* motion — critically damped feel, no bounce on normal UI */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.645, 0.045, 0.355, 1);
+  --ease-press: cubic-bezier(0.3, 0, 0.5, 1);
+  --dur-1: 120ms;
+  --dur-2: 200ms;
+  --dur-3: 320ms;
+  --dur-4: 480ms;
+  --dur-5: 700ms;
+
+  --tabbar-h: 72px;
+  --topbar-h: 64px;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #09090c;
+  --canvas: #0e0e12;
+  --surface: #15151a;
+  --surface-2: #1c1c22;
+  --surface-3: #25252c;
+  --ink: #f4f4f6;
+  --ink-2: #c2c2ca;
+  --muted: #7d7d88;
+  --line: rgba(255, 255, 255, 0.07);
+  --line-2: rgba(255, 255, 255, 0.13);
+  --accent-soft: rgba(229, 37, 79, 0.16);
+  --success-soft: rgba(18, 160, 106, 0.16);
+  --warning-soft: rgba(233, 138, 12, 0.16);
+  --info-soft: rgba(110, 86, 207, 0.2);
+  --sky-soft: rgba(47, 123, 255, 0.18);
+  --dark-card: #1f1f26;
+  --scrim: rgba(0, 0, 0, 0.55);
+  --glass-bg: rgba(22, 22, 28, 0.72);
+  --glass-line: rgba(255, 255, 255, 0.08);
+  --glow-a: rgba(120, 90, 255, 0.16);
+  --glow-b: rgba(255, 90, 80, 0.07);
+  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.02), 0 10px 30px -12px rgba(0, 0, 0, 0.6);
+  --shadow-lift: 0 22px 44px -18px rgba(0, 0, 0, 0.7);
+  --shadow-pop: 0 24px 60px -12px rgba(0, 0, 0, 0.7);
+}
+
+html[data-scale="large"] { font-size: 112.5%; }
+html[data-scale="xl"] { font-size: 125%; }
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-1: 0ms;
+    --dur-2: 0ms;
+    --dur-3: 0ms;
+    --dur-4: 0ms;
+    --dur-5: 0ms;
+  }
+}

@@ -1,0 +1,262 @@
+/* New Color Palette - Based on the provided palette */
+:root {
+    --black: #0A100D;           /* Deep black */
+    --light-grey: #B9BAA3;      /* Muted light grey / sage green */
+    --off-white: #D6D5C9;       /* Very light grey / off-white */
+    --red-maroon: #A22C29;      /* Rich red / maroon */
+    --dark-red: #902923;        /* Dark brownish red */
+}
+
+/* Update body background */
+body {
+    background: var(--off-white);
+    color: var(--black);
+}
+
+/* Header Styling */
+.app-header {
+    background: var(--black);
+    border-bottom: 1px solid rgba(214, 213, 201, 0.1);
+    box-shadow: 0 2px 20px rgba(10, 16, 13, 0.3);
+}
+
+.app-title {
+    font-family: 'Dancing Script', cursive;
+    background: linear-gradient(135deg, var(--red-maroon) 0%, var(--light-grey) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    font-size: 1.8rem;
+}
+
+.app-logo i {
+    color: var(--red-maroon);
+    font-size: 1.5rem;
+}
+
+.settings-btn {
+    background: none;
+    border: none;
+    color: var(--off-white);
+    font-size: 1.2rem;
+    cursor: pointer;
+    transition: color 0.2s ease;
+}
+
+.settings-btn:hover {
+    color: var(--red-maroon);
+}
+
+/* Home Wireframe Background */
+.home-wireframe {
+    background: linear-gradient(135deg, var(--black) 0%, var(--dark-red) 100%);
+}
+
+/* Silhouette Image */
+.silhouette-image {
+    filter: drop-shadow(0 8px 20px rgba(10, 16, 13, 0.3));
+}
+
+.silhouette-image:hover {
+    filter: drop-shadow(0 8px 20px rgba(162, 44, 41, 0.5));
+}
+
+/* Circular Labels */
+.circular-label {
+    background: var(--off-white);
+    color: var(--black);
+    border: 2px solid var(--red-maroon);
+    box-shadow: 0 4px 15px rgba(10, 16, 13, 0.1);
+}
+
+.circular-label:active {
+    box-shadow: 0 2px 10px rgba(10, 16, 13, 0.2);
+}
+
+/* Bottom Navigation */
+.bottom-nav-wireframe {
+    background: var(--black);
+    border-top: 1px solid rgba(214, 213, 201, 0.1);
+    box-shadow: 0 -2px 20px rgba(10, 16, 13, 0.3);
+}
+
+.bottom-nav-wireframe .nav-item i {
+    color: var(--off-white);
+}
+
+.bottom-nav-wireframe .nav-item.active i {
+    color: var(--red-maroon);
+}
+
+.bottom-nav-wireframe .nav-item.emergency i {
+    color: var(--red-maroon);
+}
+
+/* Page Headers */
+.page-header h2 {
+    color: var(--black);
+}
+
+/* Buttons */
+.btn {
+    background: var(--red-maroon);
+    color: var(--off-white);
+    border: 2px solid var(--red-maroon);
+}
+
+.btn:hover {
+    background: var(--dark-red);
+    border-color: var(--dark-red);
+}
+
+.btn-secondary {
+    background: var(--light-grey);
+    color: var(--black);
+    border: 2px solid var(--light-grey);
+}
+
+.btn-secondary:hover {
+    background: var(--red-maroon);
+    color: var(--off-white);
+    border-color: var(--red-maroon);
+}
+
+.btn-danger {
+    background: var(--red-maroon);
+    color: var(--off-white);
+    border: 2px solid var(--red-maroon);
+}
+
+.btn-danger:hover {
+    background: var(--dark-red);
+    border-color: var(--dark-red);
+}
+
+/* Form Elements */
+.form-group label {
+    color: var(--black);
+}
+
+.form-control {
+    background: var(--off-white);
+    border: 2px solid var(--light-grey);
+    color: var(--black);
+}
+
+.form-control:focus {
+    border-color: var(--red-maroon);
+    box-shadow: 0 0 0 3px rgba(162, 44, 41, 0.1);
+}
+
+/* Cards */
+.card {
+    background: var(--off-white);
+    border: 1px solid var(--light-grey);
+    box-shadow: 0 4px 15px rgba(10, 16, 13, 0.1);
+}
+
+.card-header {
+    background: var(--light-grey);
+    color: var(--black);
+    border-bottom: 1px solid var(--red-maroon);
+}
+
+/* Microjournal Specific */
+.mood-selector .mood-option {
+    background: var(--off-white);
+    border: 2px solid var(--light-grey);
+    color: var(--black);
+}
+
+.mood-selector .mood-option.selected {
+    background: var(--red-maroon);
+    color: var(--off-white);
+    border-color: var(--red-maroon);
+}
+
+.severity-slider {
+    background: var(--light-grey);
+}
+
+.severity-slider::-webkit-slider-thumb {
+    background: var(--red-maroon);
+}
+
+.severity-slider::-moz-range-thumb {
+    background: var(--red-maroon);
+}
+
+/* Heatmap Specific */
+.map-container {
+    background: var(--off-white);
+    border: 2px solid var(--light-grey);
+}
+
+.heatmap-legend {
+    background: var(--off-white);
+    border: 1px solid var(--light-grey);
+}
+
+.heatmap-legend .legend-item {
+    color: var(--black);
+}
+
+/* Assistant Specific */
+.chat-container {
+    background: var(--off-white);
+    border: 1px solid var(--light-grey);
+}
+
+.message {
+    background: var(--light-grey);
+    color: var(--black);
+}
+
+.message.user {
+    background: var(--red-maroon);
+    color: var(--off-white);
+}
+
+/* SOS Specific */
+.sos-container {
+    background: linear-gradient(135deg, var(--red-maroon) 0%, var(--dark-red) 100%);
+}
+
+.sos-button {
+    background: var(--red-maroon);
+    color: var(--off-white);
+    border: 3px solid var(--off-white);
+}
+
+.sos-button:hover {
+    background: var(--dark-red);
+    transform: scale(1.05);
+}
+
+/* Notifications */
+.notification {
+    background: var(--red-maroon);
+    color: var(--off-white);
+    border: 1px solid var(--black);
+}
+
+.notification.success {
+    background: var(--light-grey);
+    color: var(--black);
+}
+
+.notification.error {
+    background: var(--red-maroon);
+    color: var(--off-white);
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .app-title {
+        font-size: 1.5rem;
+    }
+    
+    .circular-label {
+        font-size: 0.7rem;
+    }
+}

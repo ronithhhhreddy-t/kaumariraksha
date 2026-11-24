@@ -1,0 +1,67 @@
+/* Soft Image-based Silhouette Styling */
+
+/* Silhouette Image - Direct styling without container */
+.silhouette-image {
+    width: 250px;
+    height: 300px;
+    object-fit: contain;
+    object-position: center;
+    transition: all 0.4s ease;
+    filter: drop-shadow(0 4px 15px var(--soft-shadow-dark));
+    position: relative;
+}
+
+/* Add transparent fading effect at the bottom */
+.silhouette-image::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 60px;
+    background: linear-gradient(to top, rgba(255, 255, 255, 0.8) 0%, rgba(255, 255, 255, 0.4) 30%, transparent 100%);
+    pointer-events: none;
+    border-radius: 0 0 50% 50%;
+}
+
+/* Hover Effect */
+.silhouette-image:hover {
+    transform: scale(1.01);
+    filter: drop-shadow(0 6px 20px var(--soft-glow));
+}
+
+.silhouette-image:hover::after {
+    background: linear-gradient(to top, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0.5) 30%, transparent 100%);
+}
+
+/* Add subtle animation */
+@keyframes gentleFloat {
+    0%, 100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-3px);
+    }
+}
+
+.silhouette-image {
+    animation: gentleFloat 4s ease-in-out infinite;
+}
+
+/* Responsive adjustments */
+@media (max-width: 480px) {
+    .silhouette-image {
+        width: 200px;
+        height: 240px;
+    }
+    
+    .silhouette-image::after {
+        height: 50px;
+    }
+}
+
+/* Ensure the image maintains its aspect ratio */
+.silhouette-image {
+    max-width: 100%;
+    max-height: 100%;
+}

@@ -1,0 +1,162 @@
+{
+ "title": "MOTHER:001",
+ "width": 1920,
+ "height": 1080,
+ "fps": 60,
+ "duration": 195,
+ "video_bitrate": 16000000,
+ "audio_bitrate": 192000,
+ "scenes": [
+  [
+   "open",
+   0,
+   8
+  ],
+  [
+   "problem",
+   8,
+   15
+  ],
+  [
+   "title",
+   15,
+   21
+  ],
+  [
+   "today",
+   21,
+   30
+  ],
+  [
+   "voice",
+   30,
+   42
+  ],
+  [
+   "falsealarm",
+   42,
+   54
+  ],
+  [
+   "fakecall",
+   54,
+   60
+  ],
+  [
+   "codeword",
+   60,
+   67
+  ],
+  [
+   "walk",
+   67,
+   77
+  ],
+  [
+   "escalate",
+   77,
+   85
+  ],
+  [
+   "shieldgrid",
+   85,
+   95
+  ],
+  [
+   "zero",
+   95,
+   104
+  ],
+  [
+   "map",
+   104,
+   112
+  ],
+  [
+   "cab",
+   112,
+   120
+  ],
+  [
+   "mapgrid",
+   120,
+   130
+  ],
+  [
+   "mother",
+   130,
+   140
+  ],
+  [
+   "mothergrid",
+   140,
+   149
+  ],
+  [
+   "yojana",
+   149,
+   158
+  ],
+  [
+   "vault",
+   158,
+   166
+  ],
+  [
+   "sakhi",
+   166,
+   174
+  ],
+  [
+   "sakhigrid",
+   174,
+   182
+  ],
+  [
+   "future",
+   182,
+   189
+  ],
+  [
+   "end",
+   189,
+   195
+  ]
+ ],
+ "hits": [
+  33.1,
+  49.3,
+  64.2,
+  76.0,
+  107.0,
+  116.6,
+  135.0,
+  163.2,
+  193.0
+ ],
+ "moods": {
+  "open": "night",
+  "problem": "tension",
+  "title": "title",
+  "today": "bright",
+  "voice": "pulse",
+  "falsealarm": "pulse",
+  "fakecall": "pulse",
+  "codeword": "pulse",
+  "walk": "quiet",
+  "escalate": "pulse",
+  "shieldgrid": "bright",
+  "zero": "night",
+  "map": "mid",
+  "cab": "mid",
+  "mapgrid": "bright",
+  "mother": "warm",
+  "mothergrid": "bright",
+  "yojana": "warm",
+  "vault": "mid",
+  "sakhi": "warm",
+  "sakhigrid": "bright",
+  "future": "bright",
+  "end": "end"
+ }
+}

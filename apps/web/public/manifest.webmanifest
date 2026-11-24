@@ -1,0 +1,11 @@
+{
+  "name": "MOTHER:001",
+  "short_name": "MOTHER:001",
+  "description": "Safety, maternal-care and welfare companion — Protect · Locate · Nurture · Empower",
+  "start_url": "./#/home",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f2f0ed",
+  "theme_color": "#f2f0ed",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}

@@ -1,0 +1,33 @@
+{
+  "name": "@mother/core",
+  "version": "3.0.0",
+  "private": true,
+  "description": "Pure logic and data shared by the MOTHER:001 web, mobile, watch and admin apps. No platform APIs.",
+  "type": "module",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./data": "./src/data/index.ts",
+    "./i18n": "./src/i18n/index.ts",
+    "./agent": "./src/agent/index.ts",
+    "./sakhi": "./src/sakhi/index.ts",
+    "./models": "./src/models/index.ts",
+    "./crypto": "./src/crypto.ts",
+    "./content-pack": "./src/content-pack.ts",
+    "./*": "./src/*"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "vectors": "node --experimental-strip-types scripts/export-test-vectors.ts",
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "dependencies": {
+    "@noble/ciphers": "^2.4.0",
+    "@noble/curves": "^2.4.0",
+    "@noble/hashes": "^2.4.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.5"
+  }
+}

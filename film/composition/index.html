@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MOTHER:001 film</title>
+<style>
+  @font-face { font-family: "InterFilm"; src: url("../assets/fonts/inter-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; }
+  @font-face { font-family: "Jakarta"; src: url("../assets/fonts/plus-jakarta-sans-latin-wght-normal.woff2") format("woff2"); font-weight: 200 800; }
+  @font-face { font-family: "Tight"; src: url("../assets/fonts/inter-tight-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; }
+  @font-face { font-family: "Serif"; src: url("../assets/fonts/instrument-serif-latin-400-italic.woff2") format("woff2"); font-style: italic; font-weight: 400; }
+  @font-face { font-family: "InterDisplay"; src: url("../assets/fonts/inter-latin-opsz-normal.woff2") format("woff2"); font-weight: 100 900; }
+  html, body { margin: 0; background: #111; }
+  canvas { display: block; width: 1920px; height: 1080px; }
+  #hud { position: fixed; left: 8px; bottom: 8px; font: 12px Consolas, monospace; color: #888; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1920" height="1080"></canvas>
+<div id="hud"></div>
+<script type="importmap">{ "imports": { "three": "../lib/three.module.min.js", "three/addons/": "../lib/addons/" } }</script>
+<script src="../render/mp4mux.js"></script>
+<script src="../render/encode.js"></script>
+<script type="module">
+  import "./film.js";
+  // Preview through the render server: composition/index.html?t=24 (still) or ?play=1
+  const q = new URLSearchParams(location.search);
+  FILM.ready.then(() => {
+    if (q.has("play")) {
+      const t0 = performance.now() - (Number(q.get("t")) || 0) * 1000;
+      const loop = () => { const t = ((performance.now() - t0) / 1000) % FILM.duration; FILM.renderAt(t); document.getElementById("hud").textContent = t.toFixed(2) + "s"; requestAnimationFrame(loop); };
+      loop();
+    } else FILM.renderAt(Number(q.get("t")) || 0);
+  });
+</script>
+</body>
+</html>

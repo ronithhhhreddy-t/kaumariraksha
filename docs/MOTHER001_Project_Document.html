@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MOTHER:001 — Project Document</title>
+<style>
+  @page {
+    size: A4;
+    margin: 22mm 18mm 20mm 18mm;
+    @top-left { content: "MOTHER:001 — Project Document"; font: 7.5pt "Segoe UI", sans-serif; color: #777; }
+    @bottom-right { content: "Page " counter(page) " of " counter(pages); font: 7.5pt "Segoe UI", sans-serif; color: #777; }
+  }
+  body { font-family: "Segoe UI", "Inter", Arial, sans-serif; font-size: 10.5pt; line-height: 1.55; color: #222; margin: 0; }
+  h1, h2, h3 { font-family: Georgia, "Times New Roman", serif; font-weight: 400; color: #1a1a1a; }
+  h1 { font-size: 26pt; margin: 0 0 4pt; letter-spacing: -0.3pt; }
+  .subtitle { margin: 0 0 18pt; font-size: 11pt; }
+  .subtitle b { font-weight: 600; }
+  h2 { font-size: 17pt; margin: 22pt 0 8pt; page-break-after: avoid; }
+  h3 { font-size: 13pt; margin: 16pt 0 6pt; page-break-after: avoid; }
+  p { margin: 0 0 8pt; }
+  ul, ol { margin: 0 0 8pt; padding-left: 20pt; }
+  li { margin-bottom: 4pt; }
+  table { border-collapse: collapse; width: 100%; margin: 6pt 0 12pt; font-size: 9.8pt; }
+  th, td { border: 1px solid #ddd; padding: 5pt 7pt; text-align: left; vertical-align: top; }
+  th { background: #f3f3f3; font-weight: 400; color: #555; }
+  tr { page-break-inside: avoid; }
+  .narrow { width: 75%; }
+  .feature { margin: 0 0 10pt; page-break-inside: avoid; }
+  .feature h4 { font-size: 10.8pt; margin: 0 0 2pt; font-weight: 600; }
+  .feature p { margin: 0 0 2pt; }
+  .tag { display: inline-block; font-size: 7.8pt; font-weight: 600; padding: 0 5pt; border-radius: 3pt; margin-left: 5pt; vertical-align: 1px; }
+  .now { background: #e3f3e6; color: #1e6b31; }
+  .demo { background: #fdf0d8; color: #8a5a00; }
+  .plan { background: #e7eef9; color: #2a4f8a; }
+  .why { color: #444; }
+  .why b { color: #222; }
+  pre { background: #f6f6f4; padding: 9pt 11pt; border-radius: 4pt; font-family: Consolas, monospace; font-size: 8.6pt; line-height: 1.45; white-space: pre-wrap; }
+  code { font-family: Consolas, monospace; font-size: 9pt; background: #f3f3f3; padding: 0 3pt; border-radius: 2pt; }
+  .note { border-left: 3px solid #c9a227; padding: 4pt 10pt; background: #fcf9ee; margin: 8pt 0 12pt; }
+  .pb { page-break-before: always; }
+</style>
+</head>
+<body>
+
+<h1>MOTHER:001 — Project Document</h1>
+<p class="subtitle"><b>A safety, care and rights companion for women and children in Bharat.</b> Version 1.0 · November 2026</p>
+
+<h2>1. Executive summary</h2>
+<p>MOTHER:001 is a phone app that a woman can open on an ordinary day and also rely on during the worst moment of her life. It gets help to her when she is in danger, even on a forest road with no signal. It helps her through pregnancy and the first years of her child's life. And it tells her which government schemes, laws and helplines are already there for her, and how to use them.</p>
+<p>We built it around one simple idea: <b>a safety app that is only opened during an emergency is usually not set up when the emergency comes.</b> So MOTHER:001 is also useful every day, for vaccination reminders, check-ups, nutrition and scheme applications. When a real emergency happens, it is already installed, set up and trusted.</p>
+<p>The app speaks Telugu, Hindi and English, works by voice for people who can't read easily, and keeps working when the internet drops. Our pilot region is Visakhapatnam, including the Araku ghat roads where mobile signal disappears for long stretches.</p>
+
+<table class="narrow">
+  <tr><th>Fact</th><th>Value</th></tr>
+  <tr><td>Pillars</td><td>4: Protect, Locate, Nurture, Empower</td></tr>
+  <tr><td>Main screens</td><td>5 tabs: Shield, Safe Map, Mother, Yojana, Sakhi &amp; Vault</td></tr>
+  <tr><td>Features described</td><td>49, plus 7 ideas for later</td></tr>
+  <tr><td>Languages</td><td>Telugu, Hindi, English (voice and text)</td></tr>
+  <tr><td>Helplines connected</td><td>112, 181, 1098, 1930, 108, 14416</td></tr>
+  <tr><td>Pilot region</td><td>Visakhapatnam district, Andhra Pradesh</td></tr>
+  <tr><td>Run</td><td><code>npm start</code>, then http://localhost:3000</td></tr>
+</table>
+
+<h2>2. The problem</h2>
+<p>Women and children in India don't lack helplines or schemes. There are many. What fails is the path between a person in trouble and the help that already exists.</p>
+<ul>
+  <li><b>Panic apps fail exactly when they are needed.</b> They need internet, they need the phone to be unlocked, and they need the woman to have a free hand and a calm mind. On the road to Araku, none of that may be true.</li>
+  <li><b>False alarms kill trust.</b> An app that fires an SOS every time a TV serial has a scream scene soon gets ignored by the family, or switched off by the user.</li>
+  <li><b>Safety apps are forgotten.</b> People install them, never open them, and don't remember them in a crisis.</li>
+  <li><b>Mothers miss danger signs.</b> Bleeding, fits, a baby who stops feeding: these need help within hours, but many families don't know which signs are urgent. Vaccination dates get missed, and postpartum stress is rarely talked about.</li>
+  <li><b>Rights and schemes stay on paper.</b> A family entitled to maternity benefit or free legal aid often doesn't know it, doesn't know which documents to bring, or can't fill an English form.</li>
+  <li><b>New threats keep appearing:</b> "digital arrest" scam calls, morphed photos online, hidden trackers, and cab rides that go off route.</li>
+</ul>
+
+<h2>3. The solution</h2>
+<p>We put everything into one app with five tabs. Each tab handles one part of a woman's life and links to the others when needed.</p>
+<table>
+  <tr><th>Pillar</th><th>Tab</th><th>What it does</th></tr>
+  <tr><td>Protect</td><td>🛡️ Shield</td><td>Voice, sound and button SOS that tells real danger from TV noise, works offline, and keeps escalating until someone responds</td></tr>
+  <tr><td>Locate</td><td>🗺️ Safe Map</td><td>Shows how safe the current spot is, where the nearest help is, and checks on the user when the area turns risky</td></tr>
+  <tr><td>Nurture</td><td>🤱 Mother</td><td>Danger-sign checks for pregnancy and newborns, vaccination timeline, postpartum mood check-ins, local nutrition</td></tr>
+  <tr><td>Empower</td><td>📜 Yojana</td><td>Finds the schemes a family is eligible for, lists missing documents, fills the form in Telugu or English</td></tr>
+  <tr><td>Empower</td><td>💬 Sakhi &amp; Vault</td><td>Legal and scheme questions answered with sources, complaint drafts, scam checks, and a hidden vault for evidence</td></tr>
+</table>
+
+<h2>4. Who it is for</h2>
+<table>
+  <tr><th>Person</th><th>How they use MOTHER:001</th></tr>
+  <tr><td>Women travelling, studying or working</td><td>SOS, safe map, check-ins on late commutes, cab watch, scam checks</td></tr>
+  <tr><td>Pregnant women and new mothers</td><td>Danger-sign checks, vaccination timeline, mood check-ins, schemes like PMMVY</td></tr>
+  <tr><td>Parents of young children</td><td>Lost-child QR, missing-child pack, kids' safety mode</td></tr>
+  <tr><td>Women facing abuse at home</td><td>Calculator-disguised vault, safety plan, silent SOS, legal help</td></tr>
+  <tr><td>Trusted contacts (family, friends)</td><td>Receive alerts, live location, the AI incident summary and "reached safely" messages</td></tr>
+  <tr><td>ASHA and Anganwadi workers</td><td>See which mothers need a visit (planned)</td></tr>
+  <tr><td>Police and One Stop Centres</td><td>Get clear, short incident reports instead of a panicked phone call</td></tr>
+</table>
+
+<h2>5. Features by tab</h2>
+<p>For every feature we explain what it is and why we put it in. Each one also carries a label:</p>
+<p><span class="tag now">WORKS TODAY</span> already running in the prototype &nbsp; <span class="tag demo">IN THE DEMO</span> being built for the demo video &nbsp; <span class="tag plan">PLANNED</span> designed, built in the next phase</p>
+
+<h3>5.1 Shield — Protect</h3>
+
+<div class="feature"><h4>Hold-to-SOS button <span class="tag now">WORKS TODAY</span></h4>
+<p><b>What it is:</b> Press and hold the big SOS button for three seconds. The app shares the GPS location with trusted contacts and starts the emergency flow.</p>
+<p class="why"><b>Why it's here:</b> It's the simplest thing to do with shaking hands. The three-second hold stops accidental taps in a pocket or bag.</p></div>
+
+<div class="feature"><h4>Voice SOS in Telugu, Hindi and English <span class="tag now">ENGLISH WORKS</span><span class="tag demo">TELUGU &amp; HINDI IN DEMO</span></h4>
+<p><b>What it is:</b> Saying "Help me", "Kapadandi" or "Bachao" starts the SOS without touching the phone.</p>
+<p class="why"><b>Why it's here:</b> In a struggle, her hands may not be free. And she will shout in the language she thinks in, which for most of our users is not English.</p></div>
+
+<div class="feature"><h4>Silent decoy PIN <span class="tag now">WORKS TODAY</span></h4>
+<p><b>What it is:</b> A second PIN that looks like it cancels or unlocks normally, but silently sends an SOS.</p>
+<p class="why"><b>Why it's here:</b> If someone forces her to cancel the alert, she can appear to obey while help is still called.</p></div>
+
+<div class="feature"><h4>One trigger, many actions (Agentic SOS) <span class="tag now">PARTLY WORKS</span><span class="tag demo">FULL FLOW IN DEMO</span></h4>
+<p><b>What it is:</b> One SOS sends WhatsApp and SMS messages to trusted contacts, opens a call to 112, starts audio and video recording, and keeps streaming her live location. Today the contact alert, location and n8n automation already work.</p>
+<p class="why"><b>Why it's here:</b> In panic, nobody can do five things in the right order. The app does them all, together, in seconds.</p></div>
+
+<div class="feature"><h4>Scream and danger-sound detection (Safe Mode) <span class="tag now">WORKS TODAY</span></h4>
+<p><b>What it is:</b> When Safe Mode is on, the app listens for screams, gunshot-like bangs, sudden loud noises and aggressive shouting, and starts an SOS if it hears them. It calibrates to the room first. Later this moves to an on-device sound model (YAMNet).</p>
+<p class="why"><b>Why it's here:</b> Sometimes she can't press anything or say a word. The sound of the attack itself becomes the alarm.</p></div>
+
+<div class="feature"><h4>Smart false-alarm filter <span class="tag demo">IN THE DEMO</span></h4>
+<p><b>What it is:</b> Before an automatic SOS goes out, the app checks that the danger is real: sound, phone movement and location have to agree. It ignores TV, movies, songs and children playing. Section 6 explains how.</p>
+<p class="why"><b>Why it's here:</b> If an app cries wolf, families stop answering. Getting rid of false alarms is what makes the automatic SOS believable.</p></div>
+
+<div class="feature"><h4>Code-word SOS <span class="tag demo">IN THE DEMO</span></h4>
+<p><b>What it is:</b> She chooses an ordinary sentence, for example <i>"Amma, perugu teesukuravali"</i> ("Mom, I'll bring curd"). When the app hears it, it silently sends an SOS.</p>
+<p class="why"><b>Why it's here:</b> Shouting "help" can make an attacker more violent. A harmless sentence calls for help without him knowing.</p></div>
+
+<div class="feature"><h4>Fake incoming call <span class="tag demo">IN THE DEMO</span></h4>
+<p><b>What it is:</b> One tap, or a timer, makes the phone ring with a realistic "Amma calling" screen and a pre-recorded Telugu voice on the other end.</p>
+<p class="why"><b>Why it's here:</b> Many unsafe moments are not yet emergencies: an auto driver asking too many questions, a man who won't leave. A phone call is a polite, believable way out.</p></div>
+
+<div class="feature"><h4>AI escort call — "Walk With Me" <span class="tag demo">SIMPLE VERSION IN DEMO</span></h4>
+<p><b>What it is:</b> While she walks or rides home at night, an AI voice talks with her in Telugu, like a friend on the phone. It asks short questions now and then. If she stops answering, or says the code word, SOS starts.</p>
+<p class="why"><b>Why it's here:</b> Someone who is visibly on a call is a less likely target, and she doesn't feel alone. Unlike a real friend, the AI never gets tired, and it notices at once when something goes wrong.</p></div>
+
+<div class="feature"><h4>Contact escalation ladder <span class="tag demo">IN THE DEMO</span></h4>
+<p><b>What it is:</b> If the first trusted contact doesn't tap "I'm on it" within two minutes, the alert goes to the second contact, then the third, then to 112.</p>
+<p class="why"><b>Why it's here:</b> An SOS sent to one person is lost if that person's phone is on silent. The ladder makes sure a real human always picks it up.</p></div>
+
+<div class="feature"><h4>Silent tap replies <span class="tag plan">PLANNED</span></h4>
+<p><b>What it is:</b> After an SOS, the app or a responder can ask yes/no questions ("Are you hurt?", "Are you in a vehicle?"). She answers by tapping the screen: once for yes, twice for no. The phone vibrates to confirm.</p>
+<p class="why"><b>Why it's here:</b> She may be hiding, or someone may be listening. Responders still get answers without her making a sound.</p></div>
+
+<div class="feature"><h4>Snatch-proof evidence <span class="tag plan">PLANNED</span></h4>
+<p><b>What it is:</b> During an SOS, audio and video are uploaded in small pieces every few seconds instead of as one file at the end.</p>
+<p class="why"><b>Why it's here:</b> Attackers often grab or smash the phone first. Whatever was recorded until then is already safe.</p></div>
+
+<div class="feature"><h4>Quick-dial helplines <span class="tag demo">IN THE DEMO</span></h4>
+<p><b>What it is:</b> One-tap buttons for 112 (emergency), 181 (women's helpline), 1098 (Childline), 1930 (cyber crime), 108 (ambulance) and 14416 (Tele-MANAS mental health).</p>
+<p class="why"><b>Why it's here:</b> Most people know 100 and nothing else. The right helpline gets the right help faster.</p></div>
+
+<div class="feature"><h4>Shake or power-button SOS <span class="tag plan">PLANNED</span></h4>
+<p><b>What it is:</b> Shake the phone hard, or press the power button five times, to send an SOS without unlocking or looking at the screen.</p>
+<p class="why"><b>Why it's here:</b> It works from inside a pocket or bag, when taking the phone out would be noticed.</p></div>
+
+<div class="feature"><h4>Battery last-gasp <span class="tag plan">PLANNED</span></h4>
+<p><b>What it is:</b> When the battery drops to 5%, the app sends her last location and route to her trusted contacts.</p>
+<p class="why"><b>Why it's here:</b> A dead phone is one of the most common reasons families lose track of someone. This leaves a final trail.</p></div>
+
+<div class="feature"><h4>Night-drop and safe-shelter request <span class="tag plan">PLANNED</span></h4>
+<p><b>What it is:</b> A woman stuck late at night can request a safe drop or a shelter bed. The route, vehicle and destination are logged before the trip begins.</p>
+<p class="why"><b>Why it's here:</b> Missing the last bus shouldn't mean choosing between an unknown vehicle and a bus stand at midnight.</p></div>
+
+<div class="feature"><h4>Zero-signal failover (five layers) <span class="tag demo">SIMULATOR IN DEMO</span><span class="tag plan">FULL VERSION PLANNED</span></h4>
+<p><b>What it is:</b> For forest and ghat roads with no network, the app keeps working in five layers:</p>
+<ol>
+  <li><b>Arrival timer:</b> before the trip she sets an expected arrival time. If she doesn't check in, contacts are alerted.</li>
+  <li><b>Offline compass:</b> GPS works without internet. The app points to the nearest staffed check-post, police station or health centre and shows the distance.</li>
+  <li><b>Tiny SMS retries:</b> a 140-character SOS SMS that keeps retrying the moment even one bar of signal appears.</li>
+  <li><b>Bluetooth relay:</b> the SOS hops to nearby phones running MOTHER:001, which pass it on once they get signal.</li>
+  <li><b>Offline check-post QR pass:</b> a QR code with her trip details that check-post staff can scan without internet.</li>
+</ol>
+<p class="why"><b>Why it's here:</b> The places where help is hardest to reach are the ones where normal safety apps stop working. We start there.</p></div>
+
+<div class="feature"><h4>Accessibility SOS <span class="tag plan">PLANNED</span></h4>
+<p><b>What it is:</b> Vibration and visual alerts plus text-based SOS for deaf users, and fully voice-guided screens for blind users.</p>
+<p class="why"><b>Why it's here:</b> Women with disabilities face higher risk and are usually the last to be designed for.</p></div>
+
+<h3>5.2 Safe Map — Locate</h3>
+
+<div class="feature"><h4>Safety heatmap with fading reports <span class="tag now">WORKS TODAY</span></h4>
+<p><b>What it is:</b> A map of Visakhapatnam where people report unsafe spots by text or voice. Reports are coloured green, orange or red and slowly fade with time.</p>
+<p class="why"><b>Why it's here:</b> Local knowledge ("don't wait at that bus stop after 9") is valuable but stays in WhatsApp groups. Fading makes sure an area isn't marked "bad" forever because of one old incident.</p></div>
+
+<div class="feature"><h4>Help-point layers, saved for offline use <span class="tag demo">IN THE DEMO</span></h4>
+<p><b>What it is:</b> Map layers for the Sakhi One Stop Centre, night shelters, police stations, 24×7 health centres, Anganwadis and highway or forest check-posts, with phone numbers. All of it is saved on the phone.</p>
+<p class="why"><b>Why it's here:</b> In an emergency, "where is the nearest help?" is the first question, and the answer has to work without internet.</p></div>
+
+<div class="feature"><h4>"Am I Safe Here?" score <span class="tag demo">IN THE DEMO</span></h4>
+<p><b>What it is:</b> A live score from 0 to 100 for her current location: green, amber or red. Section 7 explains how it's calculated.</p>
+<p class="why"><b>Why it's here:</b> Most safety apps react after something happens. The score warns her before, so she can change route, share her location or move toward help.</p></div>
+
+<div class="feature"><h4>Safety check-ins <span class="tag demo">IN THE DEMO</span></h4>
+<p><b>What it is:</b> When the score turns red, the app asks "Are you okay?" every few minutes. She taps or says "I'm fine". Two missed check-ins alert her contacts with her location and a short audio clip.</p>
+<p class="why"><b>Why it's here:</b> If she's unconscious, restrained or her phone was taken, she can't press SOS. Silence itself becomes the signal.</p></div>
+
+<div class="feature"><h4>AI incident summary for police <span class="tag demo">IN THE DEMO</span></h4>
+<p><b>What it is:</b> When an SOS fires, the AI writes a short, clear report: who she is, where she is, when it started, what was heard, the route she took and her last check-in. It goes out with the alert.</p>
+<p class="why"><b>Why it's here:</b> Responders lose precious minutes piecing together a panicked call. A clear summary lets them act in seconds.</p></div>
+
+<div class="feature"><h4>Reached-safely alerts and unusual stops <span class="tag plan">PLANNED</span></h4>
+<p><b>What it is:</b> Contacts get an automatic "reached home safely" message. If her phone stops at an unknown place late at night for too long, the app starts a check-in.</p>
+<p class="why"><b>Why it's here:</b> It replaces the anxious "did you reach?" calls, and catches the one trip that didn't end well.</p></div>
+
+<div class="feature"><h4>Cab and auto watch <span class="tag plan">PLANNED</span></h4>
+<p><b>What it is:</b> She scans the vehicle's number plate with the camera. The plate, route and destination are shared, and the app alerts her if the vehicle goes off route or stops unexpectedly.</p>
+<p class="why"><b>Why it's here:</b> Many cases begin with a vehicle taking a "shortcut". Catching the turn early makes the difference.</p></div>
+
+<div class="feature"><h4>Safer route suggestion <span class="tag plan">PLANNED</span></h4>
+<p><b>What it is:</b> Routes that prefer main roads, busier areas and paths that pass help-points, rather than just the shortest route.</p>
+<p class="why"><b>Why it's here:</b> Map apps optimise for time. At 11 pm, a few extra minutes on a lit main road is worth it.</p></div>
+
+<div class="feature"><h4>24×7 safe spaces network <span class="tag plan">PLANNED</span></h4>
+<p><b>What it is:</b> Pharmacies, petrol bunks, hospitals and shops that sign up as walk-in safe spaces, marked on the map.</p>
+<p class="why"><b>Why it's here:</b> Police stations are far apart. A lit shop with people inside is often the nearest real refuge.</p></div>
+
+<div class="feature"><h4>Cyclone and flood mode <span class="tag plan">PLANNED</span></h4>
+<p><b>What it is:</b> Weather alerts for coastal Andhra, with the nearest relief shelters. Pregnant women, newborns and children are flagged for priority help.</p>
+<p class="why"><b>Why it's here:</b> Visakhapatnam is cyclone-prone, and mothers and small children are the most vulnerable during evacuations.</p></div>
+
+<div class="feature"><h4>Lost-child QR (BalaSuraksha) <span class="tag plan">PLANNED</span></h4>
+<p><b>What it is:</b> A QR tag on a child's bag or ID card. Anyone who scans it can alert the parent, and the parent gets the scan location. The child's details are never shown publicly.</p>
+<p class="why"><b>Why it's here:</b> At festivals, beaches and bus stands, a child gets separated in seconds. A stranger who wants to help needs a way to reach the parent.</p></div>
+
+<div class="feature"><h4>Fake report and fake GPS checks <span class="tag plan">PLANNED</span></h4>
+<p><b>What it is:</b> Map reports only count if the reporter was actually near the place, and an area turns red only after several different people agree. Fake-location apps are detected during shared trips.</p>
+<p class="why"><b>Why it's here:</b> A safety map is only useful if it can't be gamed, whether by spam or by someone faking a location.</p></div>
+
+<h3>5.3 Mother — Nurture</h3>
+
+<div class="feature"><h4>MatruKavach danger-sign check <span class="tag demo">IN THE DEMO</span></h4>
+<p><b>What it is:</b> A simple checklist, by voice or tap, of urgent signs in pregnancy and in newborns: heavy bleeding, fits, severe headache, high fever, a baby who won't feed. A red flag shows a one-tap 108 ambulance button.</p>
+<p class="why"><b>Why it's here:</b> Many maternal and newborn deaths happen because nobody realised a sign was urgent. The app doesn't diagnose. It just says "this needs a doctor now".</p></div>
+
+<div class="feature"><h4>MCP card and vaccination timeline <span class="tag demo">TIMELINE IN DEMO</span><span class="tag plan">CARD SCAN PLANNED</span></h4>
+<p><b>What it is:</b> The mother scans her Mother &amp; Child Protection (MCP) card. The app builds the child's vaccination and check-up timeline and reminds her by voice in Telugu or Hindi.</p>
+<p class="why"><b>Why it's here:</b> The paper card gets lost or forgotten in a drawer. A reminder on the phone means fewer missed vaccines. It's also the daily reason to open the app.</p></div>
+
+<div class="feature"><h4>Manasu — postpartum mood check-in <span class="tag demo">IN THE DEMO</span></h4>
+<p><b>What it is:</b> Short, gentle questions about sleep, mood and stress. If the answers show high risk, it offers Tele-MANAS (14416) and a trusted contact.</p>
+<p class="why"><b>Why it's here:</b> Postpartum depression is common and rarely talked about at home. A private check-in is easier than saying it out loud.</p></div>
+
+<div class="feature"><h4>Poshan Thali — local nutrition <span class="tag plan">PLANNED</span></h4>
+<p><b>What it is:</b> Low-cost meal plans for pregnancy and breastfeeding, using foods common in Andhra Pradesh and Telangana.</p>
+<p class="why"><b>Why it's here:</b> Generic diet charts suggest foods families can't afford or don't eat. Local, budget meals are actually followed.</p></div>
+
+<div class="feature"><h4>ASHA and Anganwadi link <span class="tag plan">PLANNED</span></h4>
+<p><b>What it is:</b> With one tap, she can share her check-up status with her local ASHA worker.</p>
+<p class="why"><b>Why it's here:</b> ASHA workers are the backbone of maternal care in villages. Connecting to them works better than building a parallel system.</p></div>
+
+<div class="feature"><h4>Kids' safety mode <span class="tag plan">PLANNED</span></h4>
+<p><b>What it is:</b> Short voice stories that teach safe and unsafe touch, a "my safe adults" list, and a very simple SOS a child can use on a basic phone or watch.</p>
+<p class="why"><b>Why it's here:</b> Children often can't name what happened to them. Teaching words and safe adults early is real protection.</p></div>
+
+<h3>5.4 Yojana — Schemes</h3>
+
+<div class="feature"><h4>Scheme finder <span class="tag demo">IN THE DEMO</span></h4>
+<p><b>What it is:</b> A few simple questions (pregnant? daughter's age? income?) and the app lists the schemes she is eligible for. These include central schemes such as PMMVY, Janani Suraksha Yojana, Sukanya Samriddhi Yojana, Mission Vatsalya, Mission Shakti and NALSA free legal aid, plus Andhra Pradesh and Telangana schemes.</p>
+<p class="why"><b>Why it's here:</b> Money and support meant for her often go unclaimed simply because she never heard of them.</p></div>
+
+<div class="feature"><h4>Document checklist <span class="tag demo">IN THE DEMO</span></h4>
+<p><b>What it is:</b> For each scheme, the exact documents needed, with the ones she already has ticked off.</p>
+<p class="why"><b>Why it's here:</b> A wasted trip to an office because of one missing paper is the most common reason people give up.</p></div>
+
+<div class="feature"><h4>Application form filler <span class="tag plan">PLANNED</span></h4>
+<p><b>What it is:</b> She scans her documents, and the app fills the application in Telugu or English and makes a printable PDF.</p>
+<p class="why"><b>Why it's here:</b> Forms in a language she doesn't read well shouldn't stand between her and her rights.</p></div>
+
+<h3>5.5 Sakhi &amp; Vault — Rights</h3>
+
+<div class="feature"><h4>Safety journal <span class="tag now">WORKS TODAY</span></h4>
+<p><b>What it is:</b> A quick diary, by text or voice, where she logs how she feels and what happened, with a mood (safe, unsafe, danger) and severity. The AI reads the tone, and entries can be anonymous.</p>
+<p class="why"><b>Why it's here:</b> Harassment is often a pattern, not one event. A dated record helps her see it, and helps her prove it later.</p></div>
+
+<div class="feature"><h4>Sakhi assistant <span class="tag now">CHAT WORKS</span><span class="tag plan">SOURCED LEGAL ANSWERS PLANNED</span></h4>
+<p><b>What it is:</b> A chat companion for emotional support and practical guidance. In the next phase it answers legal and scheme questions with the exact law or official document it's quoting, and says so when it doesn't know.</p>
+<p class="why"><b>Why it's here:</b> A woman asking "can my husband take my child?" at midnight deserves an answer she can trust and check, not a guess.</p></div>
+
+<div class="feature"><h4>Complaint drafter <span class="tag plan">PLANNED</span></h4>
+<p><b>What it is:</b> Drafts a complaint to the police, a One Stop Centre or a workplace committee (POSH) in Telugu and English, using her journal entries and evidence.</p>
+<p class="why"><b>Why it's here:</b> Writing a formal complaint is intimidating. A clear first draft helps her take the step.</p></div>
+
+<div class="feature"><h4>Scam and "digital arrest" call checker <span class="tag demo">IN THE DEMO</span></h4>
+<p><b>What it is:</b> She describes a suspicious call ("he says he is from CBI and wants money to stop my arrest"). The app recognises known scam patterns, tells her plainly it's a scam, and offers to call 1930.</p>
+<p class="why"><b>Why it's here:</b> Women, older people and first-time internet users are prime targets of these scams, and the scammers depend on panic. A calm second opinion breaks the spell.</p></div>
+
+<div class="feature"><h4>Missing-child first-hour pack <span class="tag demo">IN THE DEMO</span></h4>
+<p><b>What it is:</b> One tap prepares the child's latest photo, description, clothes and last known location, as a ready message for police and 1098.</p>
+<p class="why"><b>Why it's here:</b> The first hour matters most, and it's exactly when a parent is least able to think clearly.</p></div>
+
+<div class="feature"><h4>Calculator-disguised vault <span class="tag demo">IN THE DEMO</span></h4>
+<p><b>What it is:</b> The app can look like a working calculator. Entering the real PIN opens the vault. Entering the duress PIN shows harmless content and silently alerts her contacts.</p>
+<p class="why"><b>Why it's here:</b> For women facing abuse at home, an abuser who finds a safety app on her phone is a danger in itself.</p></div>
+
+<div class="feature"><h4>Tamper-proof evidence <span class="tag plan">PLANNED</span></h4>
+<p><b>What it is:</b> Every recording, photo and journal entry is stamped with the time and a digital fingerprint (SHA-256) that shows it hasn't been changed. Everything can be exported as one dossier, ready for the electronic-evidence certificate under Section 63 of the Bharatiya Sakshya Adhiniyam, 2023.</p>
+<p class="why"><b>Why it's here:</b> Evidence that can be questioned is often dismissed. Proving it hasn't been edited makes it count.</p></div>
+
+<div class="feature"><h4>Help with morphed photos and online harassment <span class="tag plan">PLANNED</span></h4>
+<p><b>What it is:</b> Step-by-step help to save evidence, report on cybercrime.gov.in and ask platforms to take content down.</p>
+<p class="why"><b>Why it's here:</b> Victims of morphed or leaked photos often freeze from shame and don't know where to begin. Clear steps help them act quickly.</p></div>
+
+<div class="feature"><h4>Hidden tracker scan <span class="tag plan">PLANNED</span></h4>
+<p><b>What it is:</b> Scans for unknown Bluetooth trackers that keep moving with her.</p>
+<p class="why"><b>Why it's here:</b> Cheap trackers slipped into a bag are a growing tool for stalkers.</p></div>
+
+<div class="feature"><h4>Domestic violence safety plan <span class="tag plan">PLANNED</span></h4>
+<p><b>What it is:</b> An escape-bag checklist (documents, money, medicines), safe contacts, the local Protection Officer under the Protection of Women from Domestic Violence Act, 2005, and shelter details. All of it stays hidden in the vault.</p>
+<p class="why"><b>Why it's here:</b> Leaving an abusive home is the most dangerous moment. Planning quietly ahead makes it safer.</p></div>
+
+<h2>6. How we stop false alarms</h2>
+<p>An automatic SOS is only useful if people believe it. If a TV serial can set it off, they won't. So MOTHER:001 sends an automatic SOS only when <b>at least two of three independent signals agree</b>:</p>
+<table>
+  <tr><th>Signal</th><th>What we check</th><th>Why it filters out fake triggers</th></tr>
+  <tr><td>🎙️ Sound</td><td>A scream or distress sound is heard</td><td>On its own, this is never enough</td></tr>
+  <tr><td>📱 Movement</td><td>The phone falls, is snatched, or she is running or struggling</td><td>During a TV scream, the phone is lying still on a table</td></tr>
+  <tr><td>📍 Place and time</td><td>Late night, a red zone on the map, off her usual route, away from home</td><td>The same sound at home at 8 pm is much less likely to be danger</td></tr>
+</table>
+<p>On top of that, the app looks for clues that a sound is fake:</p>
+<table>
+  <tr><th>Fake source</th><th>How we spot it</th></tr>
+  <tr><td>TV or speaker</td><td>Sound from a speaker is compressed: little deep bass, a flat volume and no breathing. Speaker-like sound gets a lower score.</td></tr>
+  <tr><td>A movie or serial</td><td>Movies have many screams at a steady level over several minutes. A real attack is one sudden spike, followed by changes in movement and location.</td></tr>
+  <tr><td>Her own phone playing media</td><td>If the phone itself is playing YouTube or music, that audio is ignored.</td></tr>
+  <tr><td>Someone else's voice</td><td>With an optional voice sample, a scream that matches her voice counts for more than a stranger's voice on TV.</td></tr>
+  <tr><td>Kids playing, festivals</td><td>A calibration step learns the normal noise of her home. Diwali and Sankranti crackers count as loud noise, not gunshots.</td></tr>
+</table>
+<p><b>A 10-second way out.</b> Before an automatic SOS goes out, the phone vibrates and shows a 10-second countdown. Her real PIN cancels it. The duress PIN looks like a cancel but sends the SOS anyway. If nobody does anything, the SOS goes out.</p>
+
+<h2>7. How "Am I Safe Here?" works</h2>
+<p>The score is a weighted mix of things the phone already knows:</p>
+<table>
+  <tr><th>Factor</th><th>Effect on the score</th></tr>
+  <tr><td>Time of day</td><td>Late night lowers it</td></tr>
+  <tr><td>Recent reports nearby</td><td>More, and more recent, unsafe reports lower it. Old reports fade.</td></tr>
+  <tr><td>Distance to help</td><td>Being close to a police station, One Stop Centre or 24×7 safe space raises it</td></tr>
+  <tr><td>Isolation</td><td>Being far from a main road or other people lowers it</td></tr>
+  <tr><td>Signal and battery</td><td>Weak signal or low battery lowers it and gets offline mode ready</td></tr>
+  <tr><td>Off her planned route, or an unusual stop</td><td>Lowers it sharply</td></tr>
+</table>
+<ul>
+  <li><b>🟢 Green:</b> nothing changes.</li>
+  <li><b>🟡 Amber:</b> the nearest help-point appears with distance and direction, and the app suggests sharing her live location.</li>
+  <li><b>🔴 Red:</b> check-ins start, sound detection becomes more sensitive, and on forest or ghat roads the app switches to zero-signal mode before the signal is lost.</li>
+</ul>
+
+<h2>8. How the features work together</h2>
+<ol>
+  <li><b>Safe Map → Shield:</b> a red score makes sound detection more sensitive and starts check-ins.</li>
+  <li><b>Shield → contacts → 112:</b> one SOS goes up the escalation ladder until a person responds.</li>
+  <li><b>Shield → AI incident summary:</b> location, sounds, route and check-ins become one short report for responders.</li>
+  <li><b>Shield → Vault:</b> every SOS recording is fingerprinted and saved as evidence.</li>
+  <li><b>Journal → complaint drafter:</b> dated journal entries become the facts in a complaint.</li>
+  <li><b>Mother → Shield:</b> a red-flag danger sign leads straight to 108.</li>
+  <li><b>Mother → Yojana:</b> a pregnancy logged in the Mother tab brings up maternity schemes like PMMVY.</li>
+  <li><b>Heatmap → Safe Map score:</b> reports from the community feed into everyone's safety score.</li>
+</ol>
+
+<h2>9. Architecture</h2>
+<pre>Phone: MOTHER:001 web app (installable, works offline)
+   ├── Shield        SOS engine, sound detection, false-alarm filter, check-ins
+   ├── Safe Map      heatmap, help-point layers, safety score, route watch
+   ├── Mother        danger-sign checks, vaccination timeline, mood check-ins
+   ├── Yojana        scheme rules, document checklist, form filler
+   ├── Sakhi &amp; Vault assistant, scam checker, encrypted vault, evidence fingerprints
+   └── Location &amp; offline store   one shared GPS service + saved maps and help-points
+        │
+        ▼  (only when online and allowed)
+n8n automations  →  WhatsApp / SMS alerts, escalation ladder, incident summary
+Supabase         →  account, backup of unlocked vault, legal and scheme documents</pre>
+<p><b>Key design choices</b></p>
+<ul>
+  <li><b>Offline first:</b> anything needed in an emergency (SOS, help-points, compass, SMS) works without internet.</li>
+  <li><b>On the phone, not in the cloud:</b> sound is analysed on the device. Audio is uploaded only during an SOS.</li>
+  <li><b>One location service:</b> every tab uses the same GPS and the same saved map, so switching from online to offline is smooth.</li>
+  <li><b>Connect, don't replace:</b> we link to 112, 181, 1098, 108, 14416, One Stop Centres and ASHA workers instead of building parallel services.</li>
+</ul>
+
+<h3>Technology</h3>
+<table class="narrow">
+  <tr><th>Layer</th><th>Technology</th></tr>
+  <tr><td>App</td><td>HTML, CSS, JavaScript; installable web app with offline support (service worker)</td></tr>
+  <tr><td>Maps</td><td>Leaflet with OpenStreetMap; offline data in IndexedDB</td></tr>
+  <tr><td>Sound</td><td>Web Audio API today; YAMNet with TensorFlow.js on the phone next</td></tr>
+  <tr><td>Voice</td><td>Speech recognition and speech output in Telugu, Hindi and English</td></tr>
+  <tr><td>Reading documents</td><td>Tesseract.js for MCP cards, documents and number plates</td></tr>
+  <tr><td>AI</td><td>Language model for the assistant and incident summaries, answering from verified legal and scheme documents</td></tr>
+  <tr><td>Automation</td><td>n8n webhooks for alerts and escalation</td></tr>
+  <tr><td>Backend</td><td>Supabase (database, login, document search)</td></tr>
+  <tr><td>Android features</td><td>A native wrapper (Capacitor) for power-button SOS, background listening and Bluetooth scans</td></tr>
+</table>
+
+<h2>10. Privacy and honesty</h2>
+<ul>
+  <li>Her location is shared only during an SOS, a shared trip or a check-in she missed. Never otherwise.</li>
+  <li>Map reports are anonymous, fade with time, and are shown as trends, so no neighbourhood gets labelled for good.</li>
+  <li>The vault is encrypted on the phone and only syncs when she unlocks it and chooses to.</li>
+  <li>The danger-sign check gives guidance, not a diagnosis. It always points to a doctor or 108.</li>
+  <li>The demo's map reports are sample data and are labelled that way. Help-point addresses and numbers will be checked with district officials before any real launch.</li>
+  <li>We don't claim results we haven't measured. Detection accuracy will be published once we've tested on real recordings.</li>
+</ul>
+
+<h2>11. Demo video plan (about 3 minutes)</h2>
+<table>
+  <tr><th>Time</th><th>Scene</th><th>What we show</th><th>What we say</th></tr>
+  <tr><td>0:00</td><td>Hook</td><td>A dark ghat road; the phone shows "No signal"</td><td>"On this road, a normal safety app stops working. MOTHER:001 doesn't."</td></tr>
+  <tr><td>0:15</td><td>Meet the app</td><td>The five tabs</td><td>"One app to protect, locate, nurture and empower, in Telugu, Hindi and English."</td></tr>
+  <tr><td>0:30</td><td>Voice SOS</td><td>She says "Kapadandi"; contacts get alerts, location and recording start</td><td>"One word in her own language, and five things happen at once."</td></tr>
+  <tr><td>0:50</td><td>False-alarm test ⭐</td><td>A TV scream plays: "speaker sound, ignored". Then a scream plus a shaken phone: countdown, then SOS</td><td>"Most apps panic at a TV serial. Ours checks sound, movement and place together."</td></tr>
+  <tr><td>1:15</td><td>Walk With Me ⭐</td><td>AI voice chatting in Telugu; she stops answering, the alert starts</td><td>"She's never walking alone, and the moment she goes quiet, help is called."</td></tr>
+  <tr><td>1:35</td><td>Safety score and check-in</td><td>The map turns red at night; "Are you okay?" pop-up; nearest help-point</td><td>"The app knows where help is, and checks on her before something happens."</td></tr>
+  <tr><td>1:55</td><td>Escalation and summary ⭐</td><td>Contact 1 doesn't answer, contact 2 gets it; the AI incident summary appears</td><td>"An SOS is never lost, and responders understand the situation in seconds."</td></tr>
+  <tr><td>2:10</td><td>Zero signal</td><td>Offline simulator: compass to a check-post, SMS waiting to send</td><td>"No internet? The compass points to help, and the SMS keeps trying."</td></tr>
+  <tr><td>2:25</td><td>Mother</td><td>Vaccination timeline; "baby not feeding" turns red; the 108 button</td><td>"Every day, it helps her care for her baby. That's why it's always ready."</td></tr>
+  <tr><td>2:40</td><td>Yojana and Sakhi</td><td>Eligible schemes; a "digital arrest" call flagged as a scam</td><td>"Know your schemes, know your rights, and spot the scam."</td></tr>
+  <tr><td>2:50</td><td>Vault</td><td>A calculator opens the vault</td><td>"Hidden in plain sight."</td></tr>
+  <tr><td>2:57</td><td>Close</td><td>Logo</td><td>"MOTHER:001. Protect. Locate. Nurture. Empower."</td></tr>
+</table>
+<p><b>Recording tips:</b> record on a phone, or a browser set to mobile size. Use the existing demo buttons for the scream and gunshot sounds so they work every time. Add captions in English and Telugu. Keep one clear action per scene.</p>
+
+<h2>12. Roadmap</h2>
+<table>
+  <tr><th>#</th><th>Next step</th><th>What it adds</th></tr>
+  <tr><td>1</td><td>Demo build (before the video)</td><td>Telugu/Hindi voice SOS, false-alarm filter, safety score and check-ins, escalation ladder, incident summary, help-point layers, offline simulator, Mother timeline and danger signs, scheme finder, scam checker, calculator vault</td></tr>
+  <tr><td>2</td><td>On-device sound model</td><td>YAMNet on the phone for more accurate scream detection, tested on real recordings</td></tr>
+  <tr><td>3</td><td>Android app</td><td>Power-button SOS, background listening, Bluetooth relay and tracker scans</td></tr>
+  <tr><td>4</td><td>Reading documents</td><td>MCP card scan, document scan for schemes, number-plate scan for cab watch</td></tr>
+  <tr><td>5</td><td>Legal and scheme answers with sources</td><td>The Sakhi assistant answers from verified laws and official scheme documents</td></tr>
+  <tr><td>6</td><td>Evidence dossier</td><td>Fingerprinted recordings exported as one court-ready file</td></tr>
+  <tr><td>7</td><td>Pilot in Visakhapatnam</td><td>Verified help-points, partnerships with a One Stop Centre, police and ASHA workers</td></tr>
+</table>
+
+<h3>Ideas for later</h3>
+<table>
+  <tr><th>Idea</th><th>Why it matters</th></tr>
+  <tr><td>Missed-call SOS for basic phones</td><td>A woman without a smartphone gives a missed call to one number, and her contacts get an SMS. This is real "Bharat" reach.</td></tr>
+  <tr><td>Sakhi volunteer network</td><td>Verified women volunteers within 500 m get the alert and can reach her before the police do.</td></tr>
+  <tr><td>Low-literacy mode</td><td>Only icons and voice, no reading needed.</td></tr>
+  <tr><td>Smartwatch or earbud trigger</td><td>A triple-tap on an earbud or watch sends an SOS.</td></tr>
+  <tr><td>ASHA dashboard</td><td>Health workers see which mothers in their area need a visit.</td></tr>
+  <tr><td>Safety trends for police</td><td>Anonymous hotspot trends by time and type, to plan patrols. Never personal data.</td></tr>
+  <tr><td>Child-marriage reporting</td><td>Anonymous reports sent to 1098 and the local Child Marriage Prohibition Officer.</td></tr>
+</table>
+
+<h2>13. Impact</h2>
+<ul>
+  <li><b>Women:</b> help arrives faster, alarms are trusted, and protection keeps working with no signal.</li>
+  <li><b>Mothers:</b> danger signs are caught earlier, vaccines aren't missed, and mental health gets attention.</li>
+  <li><b>Children:</b> lost children are found faster, and kids learn the words and the people to go to.</li>
+  <li><b>Families:</b> benefits they're entitled to actually reach them.</li>
+  <li><b>Government services:</b> more people reach the helplines and centres that already exist, with better information.</li>
+</ul>
+
+<h2>14. How to run</h2>
+<ol>
+  <li>Install Node.js.</li>
+  <li>Open the project folder and run <code>npm install</code>, then <code>npm start</code>.</li>
+  <li>The app opens at http://localhost:3000. For Safe Mode (microphone), use <code>npm run start-https</code> and allow microphone access.</li>
+</ol>
+
+</body>
+</html>

@@ -1,0 +1,29 @@
+{
+  "name": "mother001",
+  "private": true,
+  "version": "3.0.0",
+  "description": "MOTHER:001 — safety, maternal-care and welfare companion for women and children (Protect · Locate · Nurture · Empower)",
+  "license": "MIT",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "test": "npm run test -w @mother/core && npm run test -w @mother/web && npm run test -w @mother/admin",
+    "test:core": "npm run test -w @mother/core",
+    "vectors": "npm run vectors -w @mother/core",
+    "web": "npm run dev -w @mother/web",
+    "web:build": "npm run build -w @mother/web",
+    "admin": "npm run dev -w @mother/admin",
+    "admin:build": "npm run build -w @mother/admin",
+    "ios": "npm run ios -w @mother/mobile",
+    "typecheck": "npm run typecheck -w @mother/core"
+  },
+  "engines": {
+    "node": ">=22.13"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.7"
+  }
+}

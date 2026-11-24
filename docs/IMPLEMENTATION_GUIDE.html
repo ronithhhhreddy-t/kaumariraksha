@@ -1,0 +1,1575 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>MOTHER:001 — Implementation Guide</title><style>@page{size:A4;margin:18mm 15mm 18mm 15mm;@top-left{content:"MOTHER:001 — Implementation Guide";font:7.5pt "Segoe UI";color:#888}@bottom-right{content:"Page " counter(page) " of " counter(pages);font:7.5pt "Segoe UI";color:#888}}
+body{font-family:"Segoe UI",Arial,sans-serif;font-size:9.6pt;line-height:1.5;color:#1d1d20}
+h1{font-family:Georgia,serif;font-weight:400;font-size:24pt;margin:0 0 8pt}h2{font-family:Georgia,serif;font-weight:400;font-size:16pt;margin:20pt 0 6pt;page-break-after:avoid;border-top:1px solid #e6e6e6;padding-top:10pt}
+h3{font-size:11.5pt;margin:14pt 0 4pt;page-break-after:avoid}table{border-collapse:collapse;width:100%;margin:6pt 0 10pt;font-size:8.6pt}th,td{border:1px solid #e1e1e1;padding:4pt 6pt;vertical-align:top;text-align:left}th{background:#f4f3f1;font-weight:600}tr{page-break-inside:avoid}
+code{font-family:Consolas,monospace;font-size:8.4pt;background:#f4f3f1;padding:0 3pt;border-radius:3pt}pre{background:#f6f6f4;padding:8pt 10pt;border-radius:6pt;white-space:pre-wrap;page-break-inside:avoid}pre code{background:none;padding:0}
+blockquote{border-left:3px solid #e0245e;margin:8pt 0;padding:2pt 10pt;color:#444}hr{border:0;border-top:1px solid #e6e6e6}li{margin-bottom:2pt}</style></head><body><h1>MOTHER:001 — Implementation Guide</h1>
+<p><strong>For whoever builds next (a person or a new Claude session).</strong> This guide explains how to rebuild the MOTHER:001 app
+with the new dashboard-style UI and how to build every feature in the product. Read sections 0–4 first, then build in
+the order of section 13.</p>
+<p>Companion documents in this folder:</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>MOTHER001_Project_Document.pdf</code> / <code>.html</code></td>
+<td>The product document: all 49 features, what each is and why it exists</td>
+</tr>
+<tr>
+<td><code>design/ui-reference-dashboard.png</code></td>
+<td><strong>The look to copy</strong> for the whole app UI</td>
+</tr>
+<tr>
+<td><code>../film/</code></td>
+<td>The demo film project (see section 15)</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>0. Ground rules for the rebuild</h2>
+<ol>
+<li><strong>Change the UI, not the content.</strong> Keep every text, label, feature name, helpline and flow described in the project
+document. Only the visual design, layout and code structure change.</li>
+<li><strong>Every feature must be reachable from the menu.</strong> No hidden pages. The menu (section 4) lists every page.</li>
+<li><strong>Every page must work end to end.</strong> Where a feature needs native Android or a paid service, build the web version
+<strong>plus a clearly labelled demo mode</strong> so it still works on stage (see &quot;Demo mode&quot; in each feature).</li>
+<li><strong>Never call real emergency numbers during development or demos.</strong> A global <code>DEMO_MODE</code> switch routes 112/108/181
+calls and SMS to a test number (section 5.9).</li>
+<li><strong>Offline first.</strong> Anything used in an emergency must work with no internet.</li>
+<li><strong>Telugu, Hindi, English</strong> for every screen and every voice prompt.</li>
+<li><strong>No secrets in the browser.</strong> API keys (LLM, WhatsApp, SMS) live only in n8n or Supabase Edge Functions.</li>
+</ol>
+<hr>
+<h2>1. Where the project stands today</h2>
+<h3>1.1 Files</h3>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Role</th>
+<th>Keep?</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>index.html</code></td>
+<td>Single page with 5 sections: <code>home</code>, <code>microjournal</code>, <code>heatmap</code>, <code>assistant</code>, <code>sos</code>, and a bottom nav</td>
+<td>Replace with the new app shell</td>
+</tr>
+<tr>
+<td><code>script.js</code> (~3,150 lines)</td>
+<td>All logic: journal, heatmap, assistant, Safe Mode audio detection, SOS, n8n calls</td>
+<td>Split into modules (section 2.3); keep the logic</td>
+</tr>
+<tr>
+<td><code>styles.css</code>, <code>mother001-styles.css</code>, <code>wireframe-styles.css</code>, <code>soft-palette.css</code>, <code>image-silhouette.css</code>, <code>modern-microjournal.css</code>, <code>enhanced-heatmap.css</code></td>
+<td>7 stylesheets stacked on top of each other</td>
+<td>Replace with the design system (section 3)</td>
+</tr>
+<tr>
+<td><code>classical-palette.css</code>, <code>new-color-palette.css</code>, <code>vibrant-palette.css</code></td>
+<td>Unused palettes</td>
+<td>Delete</td>
+</tr>
+<tr>
+<td><code>test-safe-mode.html</code></td>
+<td>Safe Mode test page</td>
+<td>Move to <code>/dev/</code></td>
+</tr>
+<tr>
+<td><code>sw.js</code></td>
+<td>Empty service worker</td>
+<td>Replace with Workbox (section 2)</td>
+</tr>
+<tr>
+<td><code>public/girl-silhouette.png</code></td>
+<td>Home illustration</td>
+<td>Optional</td>
+</tr>
+<tr>
+<td><code>film/</code></td>
+<td>Demo film built in code</td>
+<td>Separate; see section 15</td>
+</tr>
+</tbody></table>
+<h3>1.2 What already works (keep the logic)</h3>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Where in <code>script.js</code></th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Microjournal: text and voice entry, mood, severity, AI sentiment, anonymous mode, local storage (<code>mother001_journal_entries</code>)</td>
+<td><code>initializeMicrojournal</code>, <code>saveJournalEntry</code>, <code>analyzeAdvancedSentiment</code></td>
+</tr>
+<tr>
+<td>Heatmap with Leaflet, filters, time decay, sample data</td>
+<td><code>initializeHeatmap</code>, <code>initializeEnhancedHeatmap</code>, <code>updateMapMarkers</code></td>
+</tr>
+<tr>
+<td>Assistant chat through the n8n webhook, intent and emotion detection, voice input</td>
+<td><code>initializeAssistant</code>, <code>processUserMessage</code>, <code>sendUserMessageToN8N</code></td>
+</tr>
+<tr>
+<td>Safe Mode: microphone analysis for screams, gunshots, loud noises, aggressive speech; calibration; threat log (<code>mother001_threat_logs</code>)</td>
+<td><code>activateSafeMode</code>, <code>analyzeAudioForThreats</code>, <code>detectScreams</code>, <code>calibrateAudio</code></td>
+</tr>
+<tr>
+<td>SOS: press-and-hold, silent SOS (decoy PIN), voice SOS (&quot;Help me&quot;), contact notification, n8n emergency webhook</td>
+<td><code>initializeSOS</code>, <code>triggerSOS</code>, <code>contactTrustedContacts</code>, <code>sendEmergencyToN8N</code></td>
+</tr>
+<tr>
+<td>Theme toggle, demo triggers for scream, gunshot and aggressive speech</td>
+<td><code>toggleTheme</code>, <code>triggerDemoScream</code>, ...</td>
+</tr>
+</tbody></table>
+<h3>1.3 Known bugs to fix first</h3>
+<table>
+<thead>
+<tr>
+<th>Bug</th>
+<th>Where</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SOS page renders blank on phones</td>
+<td><code>#sos</code> section + stacked CSS</td>
+<td>Goes away with the new shell; test at 390×844</td>
+</tr>
+<tr>
+<td>Heatmap opens on Bengaluru, not Visakhapatnam</td>
+<td><code>script.js:1059</code> and sample data at lines 1076–1080, 1121+</td>
+<td>Centre on Visakhapatnam (17.6868, 83.2185), zoom 13; move sample data to <code>data/demo-reports.json</code> with Vizag coordinates</td>
+</tr>
+<tr>
+<td>Assistant greeting shows twice</td>
+<td>Assistant init adds the welcome message again</td>
+<td>Add the greeting once, from one place</td>
+</tr>
+<tr>
+<td>n8n webhook URL hard-coded in client code</td>
+<td><code>script.js:795</code></td>
+<td>Move to <code>config.js</code> built from env (<code>VITE_N8N_URL</code>); add a shared secret header checked in n8n</td>
+</tr>
+<tr>
+<td>Fonts, icons and Leaflet load from CDNs</td>
+<td><code>index.html</code></td>
+<td>Self-host them so the app works offline</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>2. Tech stack</h2>
+<h3>2.1 Choices</h3>
+<table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>Tool</th>
+<th>Why</th>
+<th>Used for</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Build</td>
+<td><strong>Vite</strong></td>
+<td>Fast dev server, ES modules, env variables, PWA plugin</td>
+<td>Whole app</td>
+</tr>
+<tr>
+<td>UI code</td>
+<td><strong>Vanilla JavaScript (ES modules) + Web Components where useful</strong></td>
+<td>Current code is vanilla; no framework rewrite needed</td>
+<td>Pages, components</td>
+</tr>
+<tr>
+<td>Routing</td>
+<td>Small hash router (<code>#/shield/sos</code>)</td>
+<td>Works offline and from a file host</td>
+<td>Section 4</td>
+</tr>
+<tr>
+<td>Styling</td>
+<td><strong>CSS custom properties (design tokens)</strong>, one stylesheet system</td>
+<td>Section 3; replaces 10 CSS files</td>
+<td>Everything</td>
+</tr>
+<tr>
+<td>Fonts</td>
+<td><strong>Plus Jakarta Sans</strong> (UI), <strong>Inter Tight</strong> (big numbers, headings), <strong>Noto Sans Telugu</strong>, <strong>Noto Sans Devanagari</strong> — self-hosted with <code>@fontsource</code></td>
+<td>Clean dashboard look; Indic scripts render properly offline</td>
+<td>Everything</td>
+</tr>
+<tr>
+<td>Icons</td>
+<td><strong>Lucide</strong> (SVG, self-hosted)</td>
+<td>Thin, consistent, matches the reference</td>
+<td>Everything</td>
+</tr>
+<tr>
+<td>Maps</td>
+<td><strong>Leaflet 1.9</strong> + OpenStreetMap tiles; <strong>Leaflet.heat</strong> for the heatmap</td>
+<td>Already used; free</td>
+<td>Safe Map</td>
+</tr>
+<tr>
+<td>Offline storage</td>
+<td><strong>IndexedDB via Dexie.js</strong></td>
+<td>Structured, large, works offline</td>
+<td>All data</td>
+</tr>
+<tr>
+<td>Encryption</td>
+<td><strong>Web Crypto API</strong>: AES-GCM, key from PIN via PBKDF2 (≥ 200,000 iterations)</td>
+<td>No extra library</td>
+<td>Vault, journal</td>
+</tr>
+<tr>
+<td>Hashing</td>
+<td>Web Crypto <code>SHA-256</code></td>
+<td>Tamper-proof evidence</td>
+<td>Vault</td>
+</tr>
+<tr>
+<td>PWA / offline</td>
+<td><strong>Workbox</strong> (<code>vite-plugin-pwa</code>)</td>
+<td>Precache app, cache map tiles and data</td>
+<td>Offline mode</td>
+</tr>
+<tr>
+<td>Voice</td>
+<td><strong>Web Speech API</strong>: <code>SpeechRecognition</code> (<code>te-IN</code>, <code>hi-IN</code>, <code>en-IN</code>) and <code>speechSynthesis</code></td>
+<td>Built into Chrome on Android</td>
+<td>Voice SOS, Walk With Me, triage</td>
+</tr>
+<tr>
+<td>Sound AI</td>
+<td><strong>TensorFlow.js + YAMNet</strong> in a Web Worker, audio from an <code>AudioWorklet</code></td>
+<td>On-device, 521 sound classes including Screaming, Gunshot, Television</td>
+<td>Scream detection, false-alarm filter</td>
+</tr>
+<tr>
+<td>OCR</td>
+<td><strong>Tesseract.js</strong> with <code>eng</code>, <code>tel</code>, <code>hin</code> language data (self-hosted)</td>
+<td>On-device</td>
+<td>MCP card, documents, number plates</td>
+</tr>
+<tr>
+<td>QR</td>
+<td><code>qrcode</code> (make) + <code>BarcodeDetector</code> API with <code>html5-qrcode</code> fallback (scan)</td>
+<td></td>
+<td>Lost-child QR, check-post pass</td>
+</tr>
+<tr>
+<td>PDF</td>
+<td><strong>pdf-lib</strong></td>
+<td>Fill and create PDFs in the browser</td>
+<td>Scheme forms, evidence dossier, complaint</td>
+</tr>
+<tr>
+<td>Backend</td>
+<td><strong>Supabase</strong>: Postgres, Auth (phone OTP), Storage, Realtime, <strong>pgvector</strong>, Edge Functions</td>
+<td>One service for data, files, search</td>
+<td>Sync, reports, Sakhi RAG</td>
+</tr>
+<tr>
+<td>Automation</td>
+<td><strong>n8n</strong> (already in use)</td>
+<td>Visual workflows, timers, retries</td>
+<td>SOS dispatch, escalation, summaries</td>
+</tr>
+<tr>
+<td>LLM</td>
+<td><strong>Claude API</strong> called only from n8n or Edge Functions: <code>claude-sonnet-5-5</code> for Sakhi answers and incident summaries, <code>claude-haiku-5-5</code> for fast classification (scam check, triage wording)</td>
+<td>Quality + speed; key never in the browser</td>
+<td>Sakhi, summaries, scam check, Walk With Me replies</td>
+</tr>
+<tr>
+<td>Embeddings</td>
+<td>A multilingual embedding model (for example multilingual-e5) stored in pgvector</td>
+<td>Telugu/Hindi/English search</td>
+<td>Sakhi RAG</td>
+</tr>
+<tr>
+<td>Messaging</td>
+<td>Demo: <code>wa.me</code> links and <code>sms:</code> / <code>tel:</code> URIs. Production: WhatsApp Business Cloud API and an Indian SMS provider (MSG91 or Twilio)</td>
+<td>Commercial SMS in India needs TRAI <strong>DLT registration</strong> of sender ID and templates</td>
+<td>SOS alerts</td>
+</tr>
+<tr>
+<td>Android</td>
+<td><strong>Capacitor</strong> + plugins (background geolocation, Bluetooth LE, foreground service)</td>
+<td>Features the web cannot do (section 5.10)</td>
+<td>Phase 4</td>
+</tr>
+<tr>
+<td>Testing</td>
+<td><strong>Vitest</strong> (logic), <strong>Playwright</strong> (pages, offline mode, phone viewport), Lighthouse (PWA)</td>
+<td></td>
+<td>Section 14</td>
+</tr>
+</tbody></table>
+<h3>2.2 Folder structure</h3>
+<pre><code>MOTHER001/
+  index.html                 app shell only
+  vite.config.js
+  .env.example               VITE_N8N_URL, VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY, VITE_DEMO_MODE
+  public/
+    fonts/  icons/  models/yamnet/  tesseract/  data/
+  src/
+    main.js                  boot: load settings, i18n, router, service worker
+    router.js                hash router + route table (section 4.3)
+    config.js                env + DEMO_MODE
+    styles/
+      tokens.css  base.css  components.css  pages/*.css
+    i18n/  en.json te.json hi.json
+    core/                    shared services (section 5)
+      storage.js  crypto.js  location.js  contacts.js  voice.js  notify.js
+      alerts.js   offline-pack.js  n8n.js  supabase.js  permissions.js  settings.js
+    ai/
+      sound-worker.js  fusion.js  safety-score.js  ocr.js  scam-rules.js
+    components/              ui building blocks (section 3.4)
+    pages/
+      home/  shield/  map/  mother/  yojana/  sakhi/  settings/
+    data/                    JSON packs (section 11)
+  docs/
+  film/
+</code></pre>
+<h3>2.3 How to split today&#39;s <code>script.js</code></h3>
+<table>
+<thead>
+<tr>
+<th>New module</th>
+<th>Move these functions</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>pages/sakhi/journal.js</code></td>
+<td><code>initializeMicrojournal</code>, <code>saveJournalEntry</code>, <code>loadJournalEntries</code>, <code>updateJournalHistory</code>, <code>analyzeSentiment</code>, <code>analyzeAdvancedSentiment</code></td>
+</tr>
+<tr>
+<td><code>pages/map/heatmap.js</code></td>
+<td><code>initializeHeatmap</code>, <code>initializeEnhancedHeatmap</code>, <code>addSafetyMarker</code>, <code>updateMapMarkers</code>, <code>updateMapStats</code>, <code>setupHeatmapControls</code>, <code>searchLocation</code></td>
+</tr>
+<tr>
+<td><code>pages/sakhi/assistant.js</code></td>
+<td><code>initializeAssistant</code>, <code>processUserMessage</code>, <code>generate*Response</code>, <code>detectIntent</code>, <code>detectEmotion</code></td>
+</tr>
+<tr>
+<td><code>core/n8n.js</code></td>
+<td><code>sendToN8NWebhook</code>, <code>sendUserMessageToN8N</code>, <code>sendEmergencyToN8N</code>, <code>sendThreatDetectionToN8N</code>, <code>sendSystemStatusToN8N</code>, <code>sendVoiceInputToN8N</code></td>
+</tr>
+<tr>
+<td><code>ai/sound-worker.js</code> + <code>pages/shield/safe-mode.js</code></td>
+<td><code>activateSafeMode</code>, <code>analyzeAudioForThreats</code>, <code>detectScreams</code>, <code>detectGunshots</code>, <code>detectLoudNoises</code>, <code>detectAggressiveSpeech</code>, <code>calibrateAudio</code>, <code>processAudio</code></td>
+</tr>
+<tr>
+<td><code>core/alerts.js</code> + <code>pages/shield/sos.js</code></td>
+<td><code>initializeSOS</code>, <code>triggerSOS</code>, <code>activateSOS</code>, <code>triggerAutomaticSOS</code>, <code>contactTrustedContacts</code>, <code>showEmergencyOptions</code>, <code>dismissEmergency</code></td>
+</tr>
+<tr>
+<td><code>core/voice.js</code></td>
+<td><code>initializeSpeechRecognition</code>, <code>startVoiceInput</code>, <code>stopVoiceInput</code>, <code>setSpeechLanguage</code></td>
+</tr>
+<tr>
+<td><code>core/location.js</code></td>
+<td><code>getCurrentLocation</code>, <code>getCurrentLocationForContext</code></td>
+</tr>
+</tbody></table>
+<hr>
+<h2>3. Design system (copy the reference dashboard)</h2>
+<p>Open <code>design/ui-reference-dashboard.png</code>. Its look: a warm off-white page, white rounded cards with hairline borders, a
+raspberry-red accent used sparingly, black pill controls, round avatars in pills, very large numbers with grey
+decimals, hatched (striped) bars, and a left sidebar tree.</p>
+<h3>3.1 Tokens (<code>src/styles/tokens.css</code>)</h3>
+<pre><code class="language-css">:root {
+  /* colour */
+  --bg: #f4f3f1;            /* page */
+  --surface: #ffffff;       /* cards */
+  --surface-2: #f7f7f6;     /* inner panels, inputs */
+  --ink: #141414;           /* main text, black controls */
+  --ink-2: #4a4a4f;         /* secondary text */
+  --muted: #9b9ba1;         /* labels, decimals */
+  --line: #ececec;          /* hairline borders */
+  --accent: #e0245e;        /* raspberry: SOS, badges, active nav */
+  --accent-soft: #fde8ee;
+  --success: #18a473;  --success-soft: #e4f5ee;
+  --warning: #f5a524;  --warning-soft: #fdf2dc;
+  --info: #6e56cf;     --info-soft: #eeebfb;
+  --dark-card: #141414;     /* highlight card, like &quot;Best deal&quot; */
+
+  /* type */
+  --font-ui: &quot;Plus Jakarta Sans&quot;, &quot;Noto Sans Telugu&quot;, &quot;Noto Sans Devanagari&quot;, system-ui, sans-serif;
+  --font-num: &quot;Inter Tight&quot;, &quot;Plus Jakarta Sans&quot;, sans-serif;
+  --fs-xs: 12px; --fs-sm: 14px; --fs-md: 16px; --fs-lg: 20px; --fs-xl: 28px; --fs-2xl: 40px; --fs-hero: 56px;
+
+  /* shape */
+  --r-sm: 10px; --r-md: 16px; --r-lg: 24px; --r-xl: 32px; --r-pill: 999px;
+  --shadow-card: 0 1px 0 rgba(0,0,0,.02), 0 8px 24px rgba(20,20,20,.05);
+  --shadow-pop: 0 16px 40px rgba(20,20,20,.12);
+
+  /* space (4-pt grid) */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px;
+
+  /* motion (from the motion-design skill) */
+  --ease-out: cubic-bezier(.165, .84, .44, 1);     /* enter/exit */
+  --ease-in-out: cubic-bezier(.645, .045, .355, 1); /* move/morph */
+  --dur-1: 120ms; --dur-2: 180ms; --dur-3: 240ms; --dur-4: 300ms;
+}
+[data-theme=&quot;dark&quot;] { --bg:#0f0f11; --surface:#17171a; --surface-2:#1e1e22; --ink:#f4f4f5; --ink-2:#c4c4ca; --muted:#7b7b84; --line:#26262b; }
+@media (prefers-reduced-motion: reduce) { :root { --dur-1:0ms; --dur-2:0ms; --dur-3:0ms; --dur-4:0ms; } }
+</code></pre>
+<h3>3.2 Typography rules</h3>
+<ul>
+<li>Page title: <code>--fs-2xl</code>, weight 600, colour <code>--muted</code> (like &quot;New report&quot; in the reference).</li>
+<li>Big numbers: <code>--font-num</code>, <code>--fs-hero</code>, weight 700; decimals or units in <code>--muted</code> (<code>82</code> then <code>/100</code> in grey).</li>
+<li>Card labels: <code>--fs-sm</code>, <code>--ink-2</code>. Body: <code>--fs-md</code>. Never smaller than 12 px.</li>
+<li>Telugu and Hindi text needs about 1.15× line height; test every screen in <code>te</code>.</li>
+</ul>
+<h3>3.3 Motion rules</h3>
+<ul>
+<li>Enter: opacity 0→1, <code>translateY(8px)</code>→0, scale .98→1, <code>--dur-3</code>, <code>--ease-out</code>. Exit is faster (<code>--dur-2</code>).</li>
+<li>Bottom sheets: slide up <code>--dur-4</code>. Toasts: <code>--dur-2</code>.</li>
+<li>No bounce on normal UI. The only exceptions are the SOS confirmation and &quot;Reached safely&quot;.</li>
+<li>Respect <code>prefers-reduced-motion</code>.</li>
+</ul>
+<h3>3.4 Components (<code>src/components/</code>)</h3>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Looks like (reference)</th>
+<th>Spec</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>AppShell</code></td>
+<td>Whole frame</td>
+<td>Desktop ≥1024px: icon rail (64px) + sidebar tree (260px) + content. Phone: top bar + content + bottom tab bar + menu drawer</td>
+</tr>
+<tr>
+<td><code>IconRail</code></td>
+<td>Round icons on the far left; active one is a raspberry circle</td>
+<td>48px circles, active = <code>--accent</code> with white icon</td>
+</tr>
+<tr>
+<td><code>SidebarTree</code></td>
+<td>&quot;Dashboard › Shared with me › …&quot; tree with + buttons and red count badges</td>
+<td>Sections, collapsible groups, items, count badge (raspberry, white text)</td>
+</tr>
+<tr>
+<td><code>TopBar</code></td>
+<td>&quot;+&quot; button and avatar pills</td>
+<td>Page title, trusted-contact avatar pills, language switch, SOS shortcut</td>
+</tr>
+<tr>
+<td><code>Card</code></td>
+<td>White, <code>--r-lg</code>, hairline border, <code>--shadow-card</code></td>
+<td>Padding 20px; header row (title + optional &quot;Filters&quot; pill)</td>
+</tr>
+<tr>
+<td><code>DarkCard</code></td>
+<td>&quot;Best deal&quot; black card</td>
+<td><code>--dark-card</code>, white text, star or arrow button</td>
+</tr>
+<tr>
+<td><code>StatNumber</code></td>
+<td>&quot;$528,976.82&quot;</td>
+<td>Big number + grey part + delta badge (<code>+7.9%</code> in raspberry pill)</td>
+</tr>
+<tr>
+<td><code>Pill</code> / <code>AvatarPill</code></td>
+<td>&quot;Armin A.&quot; pills</td>
+<td>Height 40, <code>--r-pill</code>, border <code>--line</code>; avatar 28px circle with initials</td>
+</tr>
+<tr>
+<td><code>Badge</code></td>
+<td>Red &quot;2&quot;, &quot;7&quot;, &quot;$27,335.09&quot;</td>
+<td>Raspberry filled, white text, <code>--fs-xs</code>, weight 700</td>
+</tr>
+<tr>
+<td><code>Segmented</code></td>
+<td>&quot;Revenue / Leads / W/L&quot;</td>
+<td>Black active pill with white text, others plain</td>
+</tr>
+<tr>
+<td><code>Toggle</code></td>
+<td>&quot;Timeframe&quot; black toggle</td>
+<td>44×24, black when on</td>
+</tr>
+<tr>
+<td><code>ListRow</code></td>
+<td>&quot;Dribbble $227,459 43%&quot; rows</td>
+<td>Icon, label, value, grey % chip; 56px tall; whole row tappable</td>
+</tr>
+<tr>
+<td><code>HatchedBar</code></td>
+<td>Striped bars in the charts</td>
+<td>CSS <code>repeating-linear-gradient(135deg, …)</code> for &quot;planned / projected&quot; values</td>
+</tr>
+<tr>
+<td><code>Sparkline</code></td>
+<td>&quot;Sales dynamic&quot; line</td>
+<td>SVG polyline with a gradient under it</td>
+</tr>
+<tr>
+<td><code>BottomSheet</code>, <code>Modal</code>, <code>Toast</code></td>
+<td>Popups</td>
+<td>White, <code>--r-xl</code> top corners, <code>--shadow-pop</code></td>
+</tr>
+<tr>
+<td><code>Timeline</code></td>
+<td>Vaccination and escalation steps</td>
+<td>Dots + lines + status badges</td>
+</tr>
+<tr>
+<td><code>ChatBubble</code></td>
+<td>Assistant and Walk With Me</td>
+<td>User: <code>--ink</code> bubble, white text. App: <code>--surface-2</code></td>
+</tr>
+<tr>
+<td><code>StatusTag</code></td>
+<td>Feature status</td>
+<td>&quot;Works today&quot; / &quot;Demo&quot; / &quot;Planned&quot; (only in settings → About)</td>
+</tr>
+<tr>
+<td><code>EmptyState</code>, <code>Skeleton</code></td>
+<td>Loading/empty</td>
+<td>Every list has both</td>
+</tr>
+</tbody></table>
+<h3>3.5 How each screen should look</h3>
+<p>Every page follows the reference layout:</p>
+<ol>
+<li>Grey page title + one-line description.</li>
+<li>A <strong>hero row</strong>: one big <code>StatNumber</code> or status, a delta <code>Badge</code>, and 2–3 small cards on the right (one may be a <code>DarkCard</code>).</li>
+<li>A <strong>pill row</strong> (contacts, filters or categories, like the avatar pills with percentages).</li>
+<li>A <strong>grid of cards</strong>: lists on the left, chart or map in the middle, a ranked list on the right (on phones these stack).</li>
+</ol>
+<hr>
+<h2>4. Navigation: every page is in the menu</h2>
+<h3>4.1 Phone</h3>
+<ul>
+<li><strong>Bottom tab bar</strong> (5 tabs): Shield · Safe Map · Mother · Yojana · Sakhi. A floating raspberry <strong>SOS</strong> button sits
+above the bar on every screen (hold 3 s).</li>
+<li><strong>Menu drawer</strong> (top-left button): the full sidebar tree below, so every page is one tap away.</li>
+<li>Each tab opens its overview page; the sub-pages appear as cards on the overview and in the drawer.</li>
+</ul>
+<h3>4.2 Desktop / tablet (≥1024 px)</h3>
+<p>Icon rail + sidebar tree exactly like the reference. &quot;Starred&quot; and &quot;Recent&quot; at the top hold the user&#39;s pinned and
+recently used pages. Red badges show counts (missed check-ins, due vaccines, missing documents).</p>
+<h3>4.3 Route table (complete)</h3>
+<table>
+<thead>
+<tr>
+<th>Menu group</th>
+<th>Page</th>
+<th>Route</th>
+<th>Features on the page</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>—</td>
+<td>Home (dashboard)</td>
+<td><code>#/home</code></td>
+<td>Safety score, trusted contacts, today&#39;s reminders, quick actions, &quot;Working today&quot; status</td>
+</tr>
+<tr>
+<td><strong>Shield</strong></td>
+<td>Shield overview</td>
+<td><code>#/shield</code></td>
+<td>Cards for every Shield page, Safe Mode state</td>
+</tr>
+<tr>
+<td></td>
+<td>SOS</td>
+<td><code>#/shield/sos</code></td>
+<td>Hold-to-SOS, agentic SOS, quick status of what was sent</td>
+</tr>
+<tr>
+<td></td>
+<td>Voice SOS &amp; code word</td>
+<td><code>#/shield/voice</code></td>
+<td>Voice SOS (te/hi/en), code-word setup and test</td>
+</tr>
+<tr>
+<td></td>
+<td>Safe Mode (sound detection)</td>
+<td><code>#/shield/safe-mode</code></td>
+<td>Scream/danger detection, false-alarm filter, calibration, threat log</td>
+</tr>
+<tr>
+<td></td>
+<td>Walk With Me</td>
+<td><code>#/shield/walk</code></td>
+<td>AI escort call, check-ins during the walk</td>
+</tr>
+<tr>
+<td></td>
+<td>Fake call</td>
+<td><code>#/shield/fake-call</code></td>
+<td>Schedule or trigger a fake incoming call</td>
+</tr>
+<tr>
+<td></td>
+<td>Trusted contacts &amp; escalation</td>
+<td><code>#/shield/contacts</code></td>
+<td>Contacts, order of the escalation ladder, test alert</td>
+</tr>
+<tr>
+<td></td>
+<td>Quick dial</td>
+<td><code>#/shield/helplines</code></td>
+<td>112, 181, 1098, 1930, 108, 14416, 15100</td>
+</tr>
+<tr>
+<td></td>
+<td>Zero-signal mode</td>
+<td><code>#/shield/offline</code></td>
+<td>Trip timer, offline compass, SMS queue, Bluetooth relay, check-post QR pass</td>
+</tr>
+<tr>
+<td></td>
+<td>Night drop &amp; shelter</td>
+<td><code>#/shield/night-drop</code></td>
+<td>Request a safe drop or shelter bed</td>
+</tr>
+<tr>
+<td></td>
+<td>Triggers</td>
+<td><code>#/shield/triggers</code></td>
+<td>Shake SOS, power-button SOS (Android), battery last-gasp, silent tap replies</td>
+</tr>
+<tr>
+<td></td>
+<td>Accessibility</td>
+<td><code>#/shield/accessibility</code></td>
+<td>Deaf-friendly and blind-friendly SOS modes</td>
+</tr>
+<tr>
+<td><strong>Safe Map</strong></td>
+<td>Map</td>
+<td><code>#/map</code></td>
+<td>Heatmap, help-point layers, &quot;Am I safe here?&quot; score</td>
+</tr>
+<tr>
+<td></td>
+<td>Report an incident</td>
+<td><code>#/map/report</code></td>
+<td>Text/voice report, category, severity</td>
+</tr>
+<tr>
+<td></td>
+<td>Trips &amp; cab watch</td>
+<td><code>#/map/trip</code></td>
+<td>Plate scan, route watch, deviation alerts, reached-safely</td>
+</tr>
+<tr>
+<td></td>
+<td>Safer route</td>
+<td><code>#/map/route</code></td>
+<td>Route options ranked by safety</td>
+</tr>
+<tr>
+<td></td>
+<td>Safe spaces</td>
+<td><code>#/map/safe-spaces</code></td>
+<td>24×7 shops/pharmacies, sign-up form for shops</td>
+</tr>
+<tr>
+<td></td>
+<td>Cyclone &amp; flood</td>
+<td><code>#/map/disaster</code></td>
+<td>Alerts, relief shelters, priority list</td>
+</tr>
+<tr>
+<td></td>
+<td>Lost-child QR</td>
+<td><code>#/map/child-qr</code></td>
+<td>Make the QR tag, scan page, scan history</td>
+</tr>
+<tr>
+<td><strong>Mother</strong></td>
+<td>Mother overview</td>
+<td><code>#/mother</code></td>
+<td>Child profile, next vaccine, mood, today&#39;s meal</td>
+</tr>
+<tr>
+<td></td>
+<td>MatruKavach danger signs</td>
+<td><code>#/mother/danger-signs</code></td>
+<td>Voice/tap triage, 108 hand-off</td>
+</tr>
+<tr>
+<td></td>
+<td>MCP card &amp; vaccines</td>
+<td><code>#/mother/vaccines</code></td>
+<td>Card scan, timeline, reminders</td>
+</tr>
+<tr>
+<td></td>
+<td>Manasu check-in</td>
+<td><code>#/mother/manasu</code></td>
+<td>Mood questions, Tele-MANAS hand-off</td>
+</tr>
+<tr>
+<td></td>
+<td>Poshan Thali</td>
+<td><code>#/mother/nutrition</code></td>
+<td>Local budget meals</td>
+</tr>
+<tr>
+<td></td>
+<td>ASHA link</td>
+<td><code>#/mother/asha</code></td>
+<td>Share status with ASHA worker</td>
+</tr>
+<tr>
+<td></td>
+<td>Kids&#39; safety mode</td>
+<td><code>#/mother/kids</code></td>
+<td>Safe-touch stories, safe adults, child SOS</td>
+</tr>
+<tr>
+<td><strong>Yojana</strong></td>
+<td>Scheme finder</td>
+<td><code>#/yojana</code></td>
+<td>Eligibility questions, results</td>
+</tr>
+<tr>
+<td></td>
+<td>Scheme detail</td>
+<td><code>#/yojana/:id</code></td>
+<td>Benefits, documents checklist, how to apply, official link</td>
+</tr>
+<tr>
+<td></td>
+<td>My applications</td>
+<td><code>#/yojana/applications</code></td>
+<td>Filled forms (PDF), status</td>
+</tr>
+<tr>
+<td><strong>Sakhi &amp; Vault</strong></td>
+<td>Sakhi assistant</td>
+<td><code>#/sakhi</code></td>
+<td>Chat with sourced legal/scheme answers (the current assistant)</td>
+</tr>
+<tr>
+<td></td>
+<td>Safety journal</td>
+<td><code>#/sakhi/journal</code></td>
+<td>The current microjournal</td>
+</tr>
+<tr>
+<td></td>
+<td>Complaint drafter</td>
+<td><code>#/sakhi/complaint</code></td>
+<td>Drafts for police, OSC, POSH, PWDVA</td>
+</tr>
+<tr>
+<td></td>
+<td>Scam checker</td>
+<td><code>#/sakhi/scam</code></td>
+<td>Describe or paste a message, get a verdict</td>
+</tr>
+<tr>
+<td></td>
+<td>Missing-child pack</td>
+<td><code>#/sakhi/missing-child</code></td>
+<td>One-tap pack for police and 1098</td>
+</tr>
+<tr>
+<td></td>
+<td>Online harassment help</td>
+<td><code>#/sakhi/online-harm</code></td>
+<td>Morphed photos, takedown steps</td>
+</tr>
+<tr>
+<td></td>
+<td>Tracker scan</td>
+<td><code>#/sakhi/tracker-scan</code></td>
+<td>Unknown Bluetooth tracker scan (Android)</td>
+</tr>
+<tr>
+<td></td>
+<td>DV safety plan</td>
+<td><code>#/sakhi/safety-plan</code></td>
+<td>Escape checklist, Protection Officer, shelters</td>
+</tr>
+<tr>
+<td></td>
+<td>Vault</td>
+<td><code>#/vault</code></td>
+<td>Hidden vault, evidence, dossier export</td>
+</tr>
+<tr>
+<td><strong>Settings</strong></td>
+<td>Profile &amp; language</td>
+<td><code>#/settings</code></td>
+<td>Name, language, medical info, theme</td>
+</tr>
+<tr>
+<td></td>
+<td>PINs &amp; disguise</td>
+<td><code>#/settings/security</code></td>
+<td>Real PIN, duress PIN, calculator disguise on/off</td>
+</tr>
+<tr>
+<td></td>
+<td>Offline pack</td>
+<td><code>#/settings/offline</code></td>
+<td>Download district pack, last update</td>
+</tr>
+<tr>
+<td></td>
+<td>Permissions</td>
+<td><code>#/settings/permissions</code></td>
+<td>Mic, location, notifications, motion</td>
+</tr>
+<tr>
+<td></td>
+<td>Demo mode</td>
+<td><code>#/settings/demo</code></td>
+<td>Test number, simulators</td>
+</tr>
+<tr>
+<td></td>
+<td>About &amp; feature status</td>
+<td><code>#/settings/about</code></td>
+<td>Every feature with its status</td>
+</tr>
+<tr>
+<td>(hidden entry)</td>
+<td>Calculator disguise</td>
+<td><code>#/calc</code></td>
+<td>Only when disguise is on; the real app opens after the PIN</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>5. Shared services (<code>src/core/</code>) — build these before the pages</h2>
+<h3>5.1 <code>storage.js</code> (Dexie / IndexedDB)</h3>
+<p>Stores: <code>settings</code>, <code>contacts</code>, <code>journal</code> (encrypted), <code>reports</code>, <code>incidents</code>, <code>trips</code>, <code>checkins</code>, <code>helpPoints</code>,
+<code>schemes</code>, <code>applications</code>, <code>children</code>, <code>vaccines</code>, <code>moods</code>, <code>vault</code> (encrypted), <code>smsQueue</code>, <code>threatLog</code>.
+Migrate the two existing localStorage keys (<code>mother001_journal_entries</code>, <code>mother001_threat_logs</code>) on first run.</p>
+<h3>5.2 <code>crypto.js</code></h3>
+<p><code>deriveKey(pin, salt)</code> with PBKDF2-SHA-256 → AES-GCM key; <code>encrypt(obj)</code> / <code>decrypt(blob)</code>; <code>sha256(file)</code>.
+The key lives only in memory while the vault is unlocked. The duress PIN derives a different key that opens a decoy
+store and calls <code>alerts.silent()</code>.</p>
+<h3>5.3 <code>location.js</code></h3>
+<p>One GPS service for every page: <code>watch()</code> with <code>enableHighAccuracy</code>, the last fix cached in memory and IndexedDB,
+<code>distanceTo(point)</code> (haversine), <code>bearingTo(point)</code>, and <code>onChange(cb)</code>. GPS works without internet. While an SOS is
+active it streams a fix every 5 s to n8n (or queues it).</p>
+<h3>5.4 <code>contacts.js</code></h3>
+<p>Trusted contacts with order (ladder), relation, phone, WhatsApp yes/no, and a test-alert button.</p>
+<h3>5.5 <code>voice.js</code></h3>
+<p><code>listen({lang, keywords, onMatch})</code> with <code>SpeechRecognition</code> (continuous; restart when it ends) and <code>speak(text, lang)</code>
+with <code>speechSynthesis</code> (choose a <code>te-IN</code> / <code>hi-IN</code> voice if installed). Keyword matching is fuzzy: lowercase,
+transliteration-tolerant (for example &quot;kapadandi&quot;, &quot;kaapaadandi&quot;, &quot;కాపాడండి&quot;). Note: Chrome&#39;s recognition needs
+internet; offline it falls back to sound detection and buttons.</p>
+<h3>5.6 <code>alerts.js</code> — the SOS engine</h3>
+<pre><code>trigger({source, silent=false})
+  1. create incident {id, startedAt, source, location}
+  2. start recording (MediaRecorder: audio, plus video if allowed), upload in 5-second chunks (5.7)
+  3. notify contacts: WhatsApp (wa.me link / API), SMS (sms: URI / API) — message ≤ 140 chars + map link
+  4. call 112 (tel: link; in DEMO_MODE the test number)
+  5. stream location every 5 s
+  6. POST to n8n /sos with the incident; n8n runs the escalation ladder and the AI summary (section 8)
+  7. if offline: put the SMS in smsQueue and start offline mode (5.8)
+silent: no screen change, no sound, same steps
+cancel(pin): real PIN cancels; duress PIN looks like cancel but keeps going
+</code></pre>
+<h3>5.7 Evidence upload</h3>
+<p><code>MediaRecorder</code> with <code>timeslice: 5000</code>; every chunk is hashed (SHA-256), saved in the vault, and uploaded to Supabase
+Storage when online. The hash list is stored with the incident.</p>
+<h3>5.8 <code>offline-pack.js</code></h3>
+<p>Downloads the district pack: help points JSON, helplines, schemes, danger signs, map tiles for the city centre and the
+Araku road at zoom 12–15 (keep the tile count small and respect the OpenStreetMap tile policy, or use a tile provider
+that allows offline caching). Shows &quot;last updated&quot; in Settings.</p>
+<h3>5.9 <code>config.js</code> and Demo mode</h3>
+<p><code>DEMO_MODE</code> (from env and a Settings switch). When on: every <code>tel:</code>/<code>sms:</code>/WhatsApp goes to <code>DEMO_PHONE</code>, a banner
+&quot;Demo mode&quot; shows at the top, and simulators (offline, BLE relay, cab deviation, check-post scan) are enabled.</p>
+<h3>5.10 Web vs Android (be honest in the UI)</h3>
+<table>
+<thead>
+<tr>
+<th>Capability</th>
+<th>Web (PWA)</th>
+<th>Needs Android (Capacitor)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>GPS, compass bearing, maps offline</td>
+<td>Yes</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Microphone sound detection</td>
+<td>Yes, while the app is open</td>
+<td>Background / screen-off listening (foreground service, type <code>microphone</code>)</td>
+</tr>
+<tr>
+<td>Shake detection</td>
+<td>Yes (<code>DeviceMotionEvent</code>)</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Battery level</td>
+<td>Yes in Chrome (<code>navigator.getBattery</code>)</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Send SMS silently</td>
+<td>No (opens SMS app)</td>
+<td>Yes, but Google Play only allows SMS permission for default SMS apps; use a server SMS API instead</td>
+</tr>
+<tr>
+<td>Auto-call 112</td>
+<td>No (opens dialer)</td>
+<td>Opens dialer too; real auto-call needs special permission</td>
+</tr>
+<tr>
+<td>Power-button presses</td>
+<td>No</td>
+<td>Yes (screen on/off broadcasts in a foreground service)</td>
+</tr>
+<tr>
+<td>Bluetooth relay (advertise)</td>
+<td>No</td>
+<td>Yes (BLE advertising plugin)</td>
+</tr>
+<tr>
+<td>Tracker scan</td>
+<td>No</td>
+<td>Yes (BLE scan)</td>
+</tr>
+<tr>
+<td>Background geofencing</td>
+<td>No</td>
+<td>Yes (background geolocation plugin)</td>
+</tr>
+<tr>
+<td>Detect fake GPS</td>
+<td>Heuristics only</td>
+<td><code>Location.isMock()</code></td>
+</tr>
+</tbody></table>
+<hr>
+<h2>6. Feature build specs — Shield</h2>
+<p>Each feature: <strong>Page</strong>, <strong>What the user sees</strong>, <strong>How to build</strong>, <strong>Data</strong>, <strong>Demo mode</strong>, <strong>Done when</strong>.</p>
+<h3>6.1 Hold-to-SOS (works today)</h3>
+<ul>
+<li><strong>Page:</strong> floating SOS button everywhere; <code>#/shield/sos</code>.</li>
+<li><strong>User sees:</strong> a raspberry ring fills for 3 s while held; then the SOS status sheet lists each action with a tick.</li>
+<li><strong>Build:</strong> pointerdown starts a 3 s timer with a CSS ring (<code>conic-gradient</code>); pointerup before 3 s cancels; then
+<code>alerts.trigger({source:&#39;button&#39;})</code>. Haptic <code>navigator.vibrate([60,40,60])</code>.</li>
+<li><strong>Done when:</strong> a quick tap does nothing; a 3 s hold shows the status sheet; DEMO_MODE contacts receive the message.</li>
+</ul>
+<h3>6.2 Voice SOS in Telugu, Hindi, English (English works today)</h3>
+<ul>
+<li><strong>Page:</strong> <code>#/shield/voice</code>.</li>
+<li><strong>Build:</strong> <code>voice.listen({lang, keywords:{te:[&#39;kapadandi&#39;,&#39;కాపాడండి&#39;], hi:[&#39;bachao&#39;,&#39;बचाओ&#39;], en:[&#39;help me&#39;]}})</code>.
+Require the keyword twice within 4 s <strong>or</strong> once plus a scream from the sound model (avoids false triggers).</li>
+<li><strong>Done when:</strong> saying the keyword in each language triggers SOS; normal talk does not.</li>
+</ul>
+<h3>6.3 Silent decoy PIN (works today)</h3>
+<ul>
+<li><strong>Page:</strong> <code>#/settings/security</code>; used in the cancel dialog and on the calculator.</li>
+<li><strong>Build:</strong> see 5.2/5.6. The duress PIN shows &quot;SOS cancelled&quot; but calls <code>alerts.trigger({silent:true})</code>.</li>
+</ul>
+<h3>6.4 One trigger, many actions (agentic SOS)</h3>
+<ul>
+<li><strong>Page:</strong> the SOS status sheet.</li>
+<li><strong>Build:</strong> 5.6. The sheet shows five rows (WhatsApp, SMS, 112, Recording, Live location) that tick as each step
+resolves; failures show a retry button.</li>
+<li><strong>Done when:</strong> all five rows tick in DEMO_MODE; with the network off, SMS shows &quot;Queued&quot;.</li>
+</ul>
+<h3>6.5 Scream and danger-sound detection (Safe Mode) (works today, upgrade)</h3>
+<ul>
+<li><strong>Page:</strong> <code>#/shield/safe-mode</code>.</li>
+<li><strong>Build:</strong> keep today&#39;s frequency logic as the fallback. Add YAMNet in <code>ai/sound-worker.js</code>: <code>AudioWorklet</code> → 16 kHz
+mono frames of 0.975 s → model → class scores. Watch the classes named &quot;Screaming&quot;, &quot;Shout&quot;, &quot;Yell&quot;, &quot;Crying,
+sobbing&quot;, &quot;Gunshot, gunfire&quot;, &quot;Glass&quot;, &quot;Shatter&quot; (look them up by name in <code>yamnet_class_map.csv</code>).</li>
+<li><strong>Done when:</strong> the live meter reacts; a scream recording sets &quot;Sound&quot; to true.</li>
+</ul>
+<h3>6.6 Smart false-alarm filter</h3>
+<ul>
+<li><strong>Page:</strong> inside Safe Mode; explained on a card.</li>
+<li><strong>Build (<code>ai/fusion.js</code>):</strong><pre><code>sound  = max(scream classes) ≥ 0.5 for 2 of the last 3 frames
+speakerPenalty = YAMNet &quot;Television&quot; or &quot;Radio&quot; or &quot;Music&quot; score ≥ 0.3, or the phone itself is playing media
+repeated = more than 3 scream events in 5 min at similar loudness  → likely a movie
+motion = accelerometer magnitude spike &gt; 2.5 g, or running cadence, or phone falling (free-fall &lt; 0.3 g then impact)
+context = night (21:00–05:00) or safety score &lt; 45 or off planned route or away from home
+signals = sound(and not speakerPenalty and not repeated) + motion + context
+if signals ≥ 2 → 10-second countdown (vibrate, full-screen) → SOS unless real PIN entered
+</code></pre>
+Optional voice enrolment: store an average MFCC profile of the user&#39;s voice; a scream that matches adds weight.
+Calibration (existing <code>calibrateAudio</code>) learns home noise. Festival mode: during Diwali/Sankranti dates, &quot;Gunshot&quot; alone never counts.</li>
+<li><strong>Done when:</strong> a TV scream with the phone still at home → &quot;Ignored: speaker audio&quot;; a scream + shaking phone at night → countdown.</li>
+</ul>
+<h3>6.7 Code-word SOS</h3>
+<ul>
+<li><strong>Page:</strong> <code>#/shield/voice</code> (set the sentence, test it).</li>
+<li><strong>Build:</strong> the user records/types a sentence; <code>voice.listen</code> matches it fuzzily (≥ 80 % token match). Match →
+<code>alerts.trigger({silent:true, source:&#39;codeword&#39;})</code>. Nothing changes on screen.</li>
+<li><strong>Done when:</strong> saying the sentence sends a silent SOS; the screen stays unchanged.</li>
+</ul>
+<h3>6.8 Fake incoming call</h3>
+<ul>
+<li><strong>Page:</strong> <code>#/shield/fake-call</code>; also a quick action on Home.</li>
+<li><strong>Build:</strong> a full-screen &quot;incoming call&quot; page styled like the phone&#39;s dialer (name, photo, Accept/Decline),
+ringtone audio, vibration pattern. On Accept, play a pre-recorded Telugu voice track (record 3 versions:
+Amma, Anna, office) and show a call timer. Trigger now or after 10 s / 30 s / 1 min.</li>
+<li><strong>Done when:</strong> the call rings on time and the voice plays after Accept.</li>
+</ul>
+<h3>6.9 AI escort call — Walk With Me</h3>
+<ul>
+<li><strong>Page:</strong> <code>#/shield/walk</code>.</li>
+<li><strong>Build:</strong> start → choose destination (or home) → the app speaks a short line every 45–90 s
+(<code>voice.speak</code>) and listens for a reply (<code>voice.listen</code>). Lines come from n8n (LLM, short and calm, in the chosen
+language) with a local fallback list. No reply → &quot;Sravani?&quot; → &quot;Are you okay? Say &#39;I&#39;m fine&#39;&quot; → two missed → alert
+family via the escalation ladder. Code word works during the walk. Earbuds recommended.</li>
+<li><strong>Done when:</strong> a full walk can be simulated; staying silent for two prompts sends the alert.</li>
+</ul>
+<h3>6.10 Contact escalation ladder</h3>
+<ul>
+<li><strong>Page:</strong> <code>#/shield/contacts</code>.</li>
+<li><strong>Build:</strong> n8n workflow <code>sos-escalation</code>: send to contact 1 with an &quot;I&#39;m on it&quot; link (a Supabase row update);
+Wait 2 min; if not acknowledged → contact 2 → contact 3 → 112 (production: through an approved service; demo: test
+number). The app shows the ladder live (Supabase Realtime on <code>incidents</code>).</li>
+<li><strong>Done when:</strong> with nobody tapping &quot;I&#39;m on it&quot;, the alert moves down the ladder every 2 minutes.</li>
+</ul>
+<h3>6.11 Silent tap replies</h3>
+<ul>
+<li><strong>Page:</strong> inside the SOS status sheet (&quot;Answer questions silently&quot;).</li>
+<li><strong>Build:</strong> a full-screen tap area; questions come from responders (n8n → Realtime) or a fixed list; 1 tap = yes,
+2 taps within 600 ms = no; the phone vibrates once for yes, twice for no; answers are added to the incident.</li>
+</ul>
+<h3>6.12 Snatch-proof evidence</h3>
+<ul>
+<li>See 5.7. The status sheet shows &quot;Evidence: 12 chunks saved&quot;.</li>
+</ul>
+<h3>6.13 Quick-dial helplines</h3>
+<ul>
+<li><strong>Page:</strong> <code>#/shield/helplines</code>.</li>
+<li><strong>Data:</strong> <code>data/helplines.json</code>: 112 Emergency, 181 Women Helpline, 1098 Childline, 1930 Cyber Crime, 108 Ambulance,
+14416 Tele-MANAS, 15100 NALSA legal aid. Each row: name, number, what it is for, languages. <code>tel:</code> links.</li>
+</ul>
+<h3>6.14 Shake / power-button SOS</h3>
+<ul>
+<li><strong>Page:</strong> <code>#/shield/triggers</code>.</li>
+<li><strong>Build:</strong> web: <code>DeviceMotionEvent</code>, 3 shakes &gt; 2.5 g within 1.5 s → countdown. Android: power button 5× in 3 s.</li>
+</ul>
+<h3>6.15 Battery last-gasp</h3>
+<ul>
+<li><strong>Build:</strong> <code>navigator.getBattery()</code>; at ≤ 5 % (once per charge cycle) send the last location and route to contacts.</li>
+</ul>
+<h3>6.16 Night drop &amp; safe-shelter request</h3>
+<ul>
+<li><strong>Page:</strong> <code>#/shield/night-drop</code>.</li>
+<li><strong>Build:</strong> form (where are you, where to, people, need a bed?) → nearest open shelter from help points → request goes
+to n8n (to a partner phone number or email in production). The trip is logged before it starts (6.17 / 7.3).</li>
+</ul>
+<h3>6.17 Zero-signal failover (five layers)</h3>
+<ul>
+<li><strong>Page:</strong> <code>#/shield/offline</code>.</li>
+<li><strong>Build:</strong><ol>
+<li><strong>Arrival timer:</strong> before the trip set expected arrival; the server (n8n Wait node) alerts contacts if no
+check-in by ETA + 10 min. Works even if the phone is offline, because the timer runs on the server.</li>
+<li><strong>Offline compass:</strong> nearest staffed help point from the offline pack; distance + bearing (5.3) and the device
+heading (<code>deviceorientationabsolute</code>) → an arrow.</li>
+<li><strong>SMS retries:</strong> a 140-character SOS (name, lat/long, time, &quot;SOS&quot;) in <code>smsQueue</code>; retry when <code>online</code> event or
+every 30 s (Android sends directly; web opens the SMS app).</li>
+<li><strong>Bluetooth relay:</strong> Android only; web shows a simulator in Demo mode.</li>
+<li><strong>Check-post QR pass:</strong> a QR with trip details (name, vehicle, from/to, ETA, contact) that check-post staff scan.</li>
+</ol>
+</li>
+<li><strong>Done when:</strong> with network off, the compass points correctly and the SMS waits in the queue, then sends when back online.</li>
+</ul>
+<h3>6.18 Accessibility SOS</h3>
+<ul>
+<li><strong>Page:</strong> <code>#/shield/accessibility</code>.</li>
+<li><strong>Build:</strong> deaf mode: flashing screen + vibration alerts, text-only SOS with a typed message; blind mode: all
+screens readable with screen readers (labels on every control), voice-guided SOS, large hit targets.</li>
+</ul>
+<hr>
+<h2>7. Feature build specs — Safe Map</h2>
+<h3>7.1 Safety heatmap (works today, fix the city)</h3>
+<ul>
+<li><strong>Page:</strong> <code>#/map</code>.</li>
+<li><strong>Build:</strong> Leaflet + Leaflet.heat. Weight of a report = severity × e^(−age_hours / 72). Reports older than 30 days are
+hidden. Filters as pills (All, Safe, Unsafe, Danger, Last 24 h). Data from Supabase <code>reports</code> + local reports.</li>
+</ul>
+<h3>7.2 Help-point layers (offline)</h3>
+<ul>
+<li><strong>Build:</strong> layer toggles as pills: One Stop Centre, police, night shelters, 24×7 PHCs, Anganwadis, check-posts,
+safe spaces. Data from the offline pack (<code>data/help-points-vizag.json</code>, section 11).</li>
+</ul>
+<h3>7.3 &quot;Am I safe here?&quot; score</h3>
+<ul>
+<li><strong>Build (<code>ai/safety-score.js</code>):</strong><pre><code>score = 100
+      − 25 × night(t)                       // 1 between 21:00 and 05:00, ramps at the edges
+      − min(30, 6 × Σ recentReportWeight within 500 m)
+      − min(20, 8 × km to nearest staffed help point)
+      − 10 × isolated                        // &gt; 150 m from a main road (offline road data) or no reports/users around
+      − 10 × (signal weak or battery &lt; 15 %)
+      − 25 × offRoute
+clamp 0..100;  ≥ 65 green, 45–64 amber, &lt; 45 red
+</code></pre>
+Show the number big (<code>StatNumber</code>) with the reasons listed under it. Red → start check-ins (7.4) and raise Safe Mode sensitivity.</li>
+</ul>
+<h3>7.4 Safety check-ins</h3>
+<ul>
+<li><strong>Build:</strong> every 3 min in red zones: notification + in-app sheet &quot;Are you okay?&quot; with a big &quot;I&#39;m fine&quot; button and voice
+reply. Two missed → escalation ladder (6.10) with a 10 s audio clip.</li>
+</ul>
+<h3>7.5 AI incident summary for police</h3>
+<ul>
+<li><strong>Build:</strong> n8n receives the incident (location trail, missed check-ins, sound events, route) → Claude
+(<code>claude-sonnet-5-5</code>) with a fixed template:<pre><code>Write a factual incident summary for emergency responders in &lt;=8 short lines.
+Fields: Who, Where (place name + lat/long), When, What was detected, Route, Last check-in, Shared with.
+Use only the data given. If a field is unknown write &quot;unknown&quot;. No guesses, no advice.
+</code></pre>
+The summary is attached to every alert and shown on the incident page.</li>
+</ul>
+<h3>7.6 Reached-safely alerts and unusual stops</h3>
+<ul>
+<li><strong>Build:</strong> geofences around home/work/college (radius 100 m). Entering home after a trip → &quot;Reached home safely&quot;
+to contacts. Stationary &gt; 15 min at an unknown place between 22:00 and 05:00 → check-in. Web: while the app is open;
+Android: background.</li>
+</ul>
+<h3>7.7 Cab and auto watch</h3>
+<ul>
+<li><strong>Page:</strong> <code>#/map/trip</code>.</li>
+<li><strong>Build:</strong> scan the plate with the camera → Tesseract.js → clean the text → validate with
+<code>^[A-Z]{2}\s?\d{1,2}\s?[A-Z]{1,3}\s?\d{4}$</code> (or BH series <code>^\d{2}\s?BH\s?\d{4}\s?[A-Z]{1,2}$</code>); allow manual edit.
+Save trip (plate, from, to, planned route from OSRM or a routing API, ETA). Watch: distance from the planned
+polyline &gt; 300 m for 2 fixes, or stopped &gt; 2 min outside traffic → check-in; no answer → escalation. Share trip link with contacts.</li>
+</ul>
+<h3>7.8 Safer route</h3>
+<ul>
+<li><strong>Build:</strong> get 2–3 alternative routes (OSRM / GraphHopper), score each segment with the safety score inputs
+(reports, help points nearby, main road); show &quot;Safer&quot; and &quot;Fastest&quot; with minutes difference.</li>
+</ul>
+<h3>7.9 24×7 safe spaces</h3>
+<ul>
+<li><strong>Build:</strong> a sign-up form for shops (name, address, hours, phone, photo); admin approval in Supabase; shown as a layer.</li>
+</ul>
+<h3>7.10 Cyclone and flood mode</h3>
+<ul>
+<li><strong>Build:</strong> a cyclone alert feed (from official IMD/APSDMA bulletins entered by an admin or a feed if available) →
+banner + nearest relief shelters; pregnant women and newborns registered in the Mother tab are flagged &quot;priority&quot; in the
+shared list (only with consent).</li>
+</ul>
+<h3>7.11 Lost-child QR (BalaSuraksha)</h3>
+<ul>
+<li><strong>Page:</strong> <code>#/map/child-qr</code>.</li>
+<li><strong>Build:</strong> a QR with a link <code>https://&lt;app&gt;/found/&lt;random-id&gt;</code> (no personal data in the QR). The scan page asks the
+finder to share location and press &quot;Notify parent&quot; → push/SMS to the parent with the scan location.</li>
+</ul>
+<h3>7.12 Fake report and fake GPS checks</h3>
+<ul>
+<li><strong>Build:</strong> a report counts only if the reporter&#39;s last GPS fix was within 300 m in the last 30 min; an area turns red only
+with reports from ≥ 2 different users; rate limit 5 reports/day/user; trust score per user. Fake GPS: on web flag
+impossible speeds (&gt; 200 km/h between fixes) and constant accuracy values; Android uses <code>isMock()</code>.</li>
+</ul>
+<hr>
+<h2>8. Feature build specs — Mother</h2>
+<h3>8.1 MatruKavach danger-sign check</h3>
+<ul>
+<li><strong>Page:</strong> <code>#/mother/danger-signs</code>.</li>
+<li><strong>Data (<code>data/danger-signs.json</code>, have a health professional review it):</strong> pregnancy — heavy bleeding, severe headache
+or blurred vision, fits, high fever, severe belly pain, baby moving less, swelling of face/hands; newborn — not feeding,
+fits, fast breathing, chest drawing in, fever or very cold, very sleepy/floppy, yellow palms/soles.</li>
+<li><strong>Build:</strong> checklist by tap or voice (match spoken words to signs with a keyword list per language). Any sign → red
+card &quot;Danger sign · see a doctor now&quot; + <strong>Call 108</strong> + nearest 24×7 PHC from help points. Always show: &quot;This is not a diagnosis.&quot;</li>
+</ul>
+<h3>8.2 MCP card scan and vaccination timeline</h3>
+<ul>
+<li><strong>Page:</strong> <code>#/mother/vaccines</code>.</li>
+<li><strong>Build:</strong> camera → Tesseract (<code>eng+tel</code>) → find the child&#39;s date of birth and filled vaccine dates; the user confirms.
+Build the timeline from the National Immunization Schedule (<code>data/vaccines.json</code>; verify against the current MoHFW
+schedule): birth (BCG, OPV-0, Hep-B birth dose), 6 weeks, 10 weeks, 14 weeks, 9–12 months, 16–24 months, 5–6 years.
+Reminders 2 days and on the day (notification + voice in the chosen language). Hatched bars for upcoming doses.</li>
+</ul>
+<h3>8.3 Manasu — postpartum mood check-in</h3>
+<ul>
+<li><strong>Build:</strong> a short weekly questionnaire (use a validated screening tool such as EPDS with the publisher&#39;s terms in mind)
+shown as friendly cards; high score or a self-harm answer → immediate Tele-MANAS 14416 button and a trusted contact.</li>
+</ul>
+<h3>8.4 Poshan Thali</h3>
+<ul>
+<li><strong>Build:</strong> <code>data/meals.json</code> with local AP/Telangana meals for pregnancy and breastfeeding (budget per day, ingredients,
+iron/protein sources). Weekly plan; mark eaten.</li>
+</ul>
+<h3>8.5 ASHA link</h3>
+<ul>
+<li><strong>Build:</strong> the mother saves her ASHA worker&#39;s number; &quot;Share status&quot; sends next due vaccine, last danger-sign check
+and due date by WhatsApp/SMS. Later: ASHA dashboard (section 12).</li>
+</ul>
+<h3>8.6 Kids&#39; safety mode</h3>
+<ul>
+<li><strong>Build:</strong> a child-safe area: 5 short voice stories (safe/unsafe touch, saying no, telling a safe adult) in te/hi/en,
+a &quot;my safe adults&quot; list with photos, and one big SOS button that alerts the parent.</li>
+</ul>
+<hr>
+<h2>9. Feature build specs — Yojana</h2>
+<h3>9.1 Scheme finder</h3>
+<ul>
+<li><strong>Page:</strong> <code>#/yojana</code>.</li>
+<li><strong>Data (<code>data/schemes.json</code>):</strong> each scheme: id, name (te/hi/en), level (central/state), who qualifies (rules), benefits,
+documents, how to apply, official link, last verified date. Start with PMMVY, Janani Suraksha Yojana, Sukanya Samriddhi
+Yojana, Mission Vatsalya, Mission Shakti (One Stop Centre, 181), NALSA free legal aid; add Andhra Pradesh and Telangana
+schemes <strong>only from official government pages</strong>, with the link stored.</li>
+<li><strong>Build:</strong> questions one per card (pregnant? child&#39;s age and gender? income? state? BPL card?); a rule engine evaluates
+each scheme&#39;s <code>eligibility</code> (JSON logic); results sorted &quot;Eligible&quot;, &quot;Maybe&quot;, &quot;Not eligible&quot; with reasons.</li>
+</ul>
+<h3>9.2 Document checklist</h3>
+<ul>
+<li><strong>Build:</strong> per scheme, the list of documents; the user ticks what she has or scans it (stored in the vault); missing
+ones in raspberry. A red badge on the menu counts missing documents.</li>
+</ul>
+<h3>9.3 Application form filler</h3>
+<ul>
+<li><strong>Build:</strong> official forms as PDFs in <code>public/forms/</code>; field mapping JSON per form; values from the profile + OCR;
+pdf-lib fills and saves a PDF to the vault. Telugu labels on a separate helper sheet if the form is English-only.</li>
+</ul>
+<hr>
+<h2>10. Feature build specs — Sakhi &amp; Vault</h2>
+<h3>10.1 Safety journal (works today)</h3>
+<ul>
+<li><strong>Page:</strong> <code>#/sakhi/journal</code>. Restyle only; keep logic. Entries encrypted at rest (5.2); each entry gets a SHA-256 hash.</li>
+</ul>
+<h3>10.2 Sakhi assistant with sources (chat works today)</h3>
+<ul>
+<li><strong>Page:</strong> <code>#/sakhi</code>.</li>
+<li><strong>Build:</strong> keep the n8n chat. Add RAG: corpus of official texts (PWDVA 2005, POSH Act 2013, POCSO 2012, the relevant
+parts of BNS 2023 and BNSS 2023, Dowry Prohibition Act 1961, Prohibition of Child Marriage Act 2006, IT Act sections on
+privacy and obscene content, BSA 2023 section 63, and the scheme pages) → chunks of ~500 tokens with section numbers →
+embeddings in pgvector. n8n: embed question → top 6 chunks → Claude with the rule &quot;answer only from these sources;
+cite the act and section; if the sources do not answer, say so and suggest 181/15100&quot;. Show each source as a chip.</li>
+<li><strong>Done when:</strong> every answer has at least one source chip, or says it does not know.</li>
+</ul>
+<h3>10.3 Complaint drafter</h3>
+<ul>
+<li><strong>Page:</strong> <code>#/sakhi/complaint</code>.</li>
+<li><strong>Build:</strong> pick type (police complaint, One Stop Centre, POSH internal committee, PWDVA application to the Protection
+Officer) → guided questions → Claude drafts in Telugu and English from the answers and selected journal entries →
+editable → PDF (pdf-lib) → share. Label: &quot;Draft — check before submitting.&quot;</li>
+</ul>
+<h3>10.4 Scam / &quot;digital arrest&quot; call checker</h3>
+<ul>
+<li><strong>Page:</strong> <code>#/sakhi/scam</code>.</li>
+<li><strong>Build:</strong> first local rules (<code>ai/scam-rules.js</code>): mentions of CBI/police/customs/courier + arrest + payment/UPI/gift
+card/stay on video call/secrecy → &quot;Scam&quot; with reasons. Then optional <code>claude-haiku-5-5</code> check via n8n for unclear
+cases. Result card: verdict, the red flags found, buttons &quot;Call 1930&quot; and &quot;Report on cybercrime.gov.in&quot;.</li>
+</ul>
+<h3>10.5 Missing-child first-hour pack</h3>
+<ul>
+<li><strong>Build:</strong> child profiles (photo, age, height, marks) stored ahead of time; one tap → pick clothes today → last known
+location → a shareable card image + text for police/1098 + WhatsApp share.</li>
+</ul>
+<h3>10.6 Online harassment and morphed-photo help</h3>
+<ul>
+<li><strong>Build:</strong> step-by-step page: save evidence (screenshots → vault with hash), report on cybercrime.gov.in and 1930,
+platform takedown links, StopNCII guidance for intimate images, and emotional support (14416).</li>
+</ul>
+<h3>10.7 Hidden tracker scan (Android)</h3>
+<ul>
+<li><strong>Build:</strong> BLE scan for known tracker advertisement patterns; a device seen at 3+ different places over 30 min → alert
+with &quot;how to find it&quot;. Web shows an explanation and a link to the Android app.</li>
+</ul>
+<h3>10.8 Domestic violence safety plan</h3>
+<ul>
+<li><strong>Build:</strong> checklist (documents, money, medicines, phone charger, spare keys), safe contacts, local Protection Officer and
+shelter numbers (help points), code word with a neighbour. Stored only inside the vault.</li>
+</ul>
+<h3>10.9 Calculator-disguised vault</h3>
+<ul>
+<li><strong>Page:</strong> <code>#/calc</code> and <code>#/vault</code>.</li>
+<li><strong>Build:</strong> Settings switch &quot;Disguise as calculator&quot; changes the PWA icon/name (separate manifest) and opens <code>#/calc</code>. A
+working calculator; typing the real PIN followed by <code>=</code> opens the vault; the duress PIN opens the decoy and sends a
+silent SOS. Vault lists journal entries, recordings, scans, forms with their hashes. Auto-lock after 60 s in background.</li>
+</ul>
+<h3>10.10 Tamper-proof evidence dossier</h3>
+<ul>
+<li><strong>Build:</strong> select items → PDF with a cover page (owner, date range), each item&#39;s date, time, location and SHA-256, the
+hash of the whole bundle, and a blank template for the electronic-evidence certificate under BSA 2023 section 63
+(to be completed and signed by the person producing it). Files attached in a ZIP.</li>
+</ul>
+<hr>
+<h2>11. Data packs to prepare (<code>src/data/</code>)</h2>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Fields</th>
+<th>Source / rule</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>help-points-vizag.json</code></td>
+<td>id, type, name (te/en), lat, lng, phone, hours, staffed24x7, source, verified_on</td>
+<td><strong>Verify every entry</strong> with the official site or by phone; nothing unverified ships</td>
+</tr>
+<tr>
+<td><code>helplines.json</code></td>
+<td>number, name, purpose, languages</td>
+<td>Official helpline lists</td>
+</tr>
+<tr>
+<td><code>schemes.json</code></td>
+<td>see 9.1</td>
+<td>Official scheme pages only, with link and date</td>
+</tr>
+<tr>
+<td><code>danger-signs.json</code></td>
+<td>id, group (pregnancy/newborn), text te/hi/en, keywords te/hi/en</td>
+<td>MCP card / health expert review</td>
+</tr>
+<tr>
+<td><code>vaccines.json</code></td>
+<td>dose, age_days_min, age_days_max, notes</td>
+<td>MoHFW National Immunization Schedule (current version)</td>
+</tr>
+<tr>
+<td><code>meals.json</code></td>
+<td>name, ingredients, cost, nutrients, stage</td>
+<td>Nutritionist review</td>
+</tr>
+<tr>
+<td><code>scam-patterns.json</code></td>
+<td>pattern, words, explanation</td>
+<td>Cyber-crime advisories</td>
+</tr>
+<tr>
+<td><code>legal-corpus/</code></td>
+<td>act, section, text, language</td>
+<td>Official gazette / India Code</td>
+</tr>
+<tr>
+<td><code>demo-reports.json</code></td>
+<td>lat, lng, category, severity, time</td>
+<td>Clearly marked synthetic, Visakhapatnam coordinates</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>12. Backend (Supabase + n8n)</h2>
+<h3>12.1 Tables (all with Row Level Security: a user sees only her rows; contacts see only incidents shared with them)</h3>
+<pre><code>profiles(id, name, phone, language, medical_notes, created_at)
+contacts(id, user_id, name, phone, relation, order, whatsapp)
+incidents(id, user_id, started_at, source, status, summary, last_lat, last_lng, ack_by, ack_at)
+incident_events(id, incident_id, t, kind, data)          -- location, sound, checkin, tap_reply, chunk_hash
+trips(id, user_id, plate, from, to, route_geojson, eta, status)
+checkins(id, user_id, due_at, answered_at, trip_id)
+reports(id, user_id, lat, lng, category, severity, text, created_at, trust)
+help_points(id, type, name, lat, lng, phone, hours, staffed24x7, source, verified_on)
+safe_spaces(id, owner_phone, name, lat, lng, hours, approved)
+children(id, user_id, name, dob, gender)
+vaccine_doses(id, child_id, dose, due_on, given_on)
+applications(id, user_id, scheme_id, status, pdf_path)
+child_qr(id, user_id, child_id, token)  qr_scans(id, token, lat, lng, at)
+legal_chunks(id, act, section, lang, text, embedding vector)
+</code></pre>
+<h3>12.2 n8n workflows</h3>
+<table>
+<thead>
+<tr>
+<th>Workflow</th>
+<th>Trigger</th>
+<th>Steps</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>sos-dispatch</code></td>
+<td>POST <code>/sos</code></td>
+<td>Validate shared secret → write incident → WhatsApp/SMS to contact 1 → start <code>sos-escalation</code> → AI summary</td>
+</tr>
+<tr>
+<td><code>sos-escalation</code></td>
+<td>sub-workflow</td>
+<td>Wait 2 min → if not <code>ack_by</code> → next contact → … → 112 (production: approved service)</td>
+</tr>
+<tr>
+<td><code>incident-summary</code></td>
+<td>on new events</td>
+<td>Claude summary (7.5) → update <code>incidents.summary</code> → send to acknowledged contact</td>
+</tr>
+<tr>
+<td><code>trip-watch</code></td>
+<td>POST <code>/trip/start</code></td>
+<td>Wait until ETA + 10 min → if no check-in → alert</td>
+</tr>
+<tr>
+<td><code>checkin-timeout</code></td>
+<td>POST <code>/checkin/due</code></td>
+<td>Wait 3 min → if unanswered twice → escalate</td>
+</tr>
+<tr>
+<td><code>assistant</code></td>
+<td>existing <code>imahere</code> webhook</td>
+<td>Add RAG (10.2)</td>
+</tr>
+<tr>
+<td><code>walk-with-me</code></td>
+<td>POST <code>/walk/line</code></td>
+<td>Claude short line in the chosen language; fallback list</td>
+</tr>
+<tr>
+<td><code>scam-check</code></td>
+<td>POST <code>/scam</code></td>
+<td>Haiku classification with reasons</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>13. Build order (each phase ends with everything working)</h2>
+<table>
+<thead>
+<tr>
+<th>Phase</th>
+<th>Work</th>
+<th>Done when</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>0. Clean-up</strong></td>
+<td>Vite project, move code into modules (2.3), self-host fonts/icons/Leaflet, fix bugs (1.3), DEMO_MODE</td>
+<td>App runs from <code>npm run dev</code>; old features still work</td>
+</tr>
+<tr>
+<td><strong>1. Design system + shell</strong></td>
+<td>Tokens, components (3.4), AppShell, bottom tabs, menu drawer, desktop sidebar, router with <strong>all routes</strong> (4.3) — pages may start as styled placeholders with their real content</td>
+<td>Every menu item opens a styled page; phone and desktop layouts match the reference</td>
+</tr>
+<tr>
+<td><strong>2. Core services</strong></td>
+<td>storage, crypto, location, contacts, voice, alerts, offline pack, n8n, settings</td>
+<td>SOS works end to end in DEMO_MODE; data survives reload</td>
+</tr>
+<tr>
+<td><strong>3. Shield</strong></td>
+<td>6.1–6.18 (web parts + simulators)</td>
+<td>Each Shield page passes its &quot;Done when&quot;</td>
+</tr>
+<tr>
+<td><strong>4. Safe Map</strong></td>
+<td>7.1–7.12</td>
+<td>Map centred on Visakhapatnam; score, check-ins, trip watch work</td>
+</tr>
+<tr>
+<td><strong>5. Mother + Yojana</strong></td>
+<td>8.x, 9.x with reviewed data</td>
+<td>Triage, timeline, schemes, PDF work</td>
+</tr>
+<tr>
+<td><strong>6. Sakhi &amp; Vault</strong></td>
+<td>10.x</td>
+<td>Vault, disguise, RAG answers with sources</td>
+</tr>
+<tr>
+<td><strong>7. Backend + n8n</strong></td>
+<td>12.x</td>
+<td>Escalation ladder and summaries run on the server</td>
+</tr>
+<tr>
+<td><strong>8. Android (Capacitor)</strong></td>
+<td>Background mic, power button, BLE, geofences</td>
+<td>Native-only features work on a real phone</td>
+</tr>
+<tr>
+<td><strong>9. Polish</strong></td>
+<td>Telugu/Hindi everywhere, accessibility, Lighthouse PWA ≥ 90</td>
+<td>Section 14 checklist passes</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>14. Testing checklist</h2>
+<ul>
+<li><input disabled="" type="checkbox"> Every route in 4.3 opens from the menu on phone (390×844) and desktop (1440×900).</li>
+<li><input disabled="" type="checkbox"> Every page in <code>te</code>, <code>hi</code>, <code>en</code> — no clipped Telugu text.</li>
+<li><input disabled="" type="checkbox"> DevTools → Offline: SOS queues SMS, compass works, help points and map tiles load, vault opens.</li>
+<li><input disabled="" type="checkbox"> Microphone and location permissions denied → clear message and a working fallback.</li>
+<li><input disabled="" type="checkbox"> HTTPS (required for mic, motion, camera) — test with <code>npm run dev -- --https</code> or a tunnel.</li>
+<li><input disabled="" type="checkbox"> DEMO_MODE on: no real emergency number is ever opened.</li>
+<li><input disabled="" type="checkbox"> False-alarm test: TV scream → ignored; scream + shake at night → countdown.</li>
+<li><input disabled="" type="checkbox"> Escalation test: nobody acknowledges → ladder advances every 2 min.</li>
+<li><input disabled="" type="checkbox"> Vault: real PIN opens; duress PIN opens decoy and sends silent SOS; auto-lock.</li>
+<li><input disabled="" type="checkbox"> Sakhi: 10 test questions each show a source chip or &quot;I don&#39;t know&quot;.</li>
+<li><input disabled="" type="checkbox"> Lighthouse: PWA, accessibility ≥ 90; tap targets ≥ 44 px; contrast AA.</li>
+<li><input disabled="" type="checkbox"> Unit tests (Vitest) for fusion.js, safety-score.js, scam-rules.js, plate regex, crypto round-trip.</li>
+</ul>
+<h2>15. Demo film (<code>film/</code>)</h2>
+<ul>
+<li>Full film: <code>film/out/MOTHER001_full_film.mp4</code> (3:15, all features). 90-second cut: <code>film/out/MOTHER001_film_90s.mp4</code>.</li>
+<li>How it is built and re-rendered: <code>film/README.md</code>.</li>
+<li><strong>Pending (not done yet):</strong> restyle the film to this design system and shorten it to about 2:15. Measured problems:
+in most 2D scenes the frame stands still for 60–80 % of the scene, and every cut dips to black, which reads as lag.
+Planned fixes: constant slow camera/parallax motion in every scene, 0.4 s crossfades instead of black dips, shorter
+scenes, the app screens redrawn in the dashboard style, nicer 3D people and phone (bloom, studio lighting, rounded phone
+model; the add-ons are already copied into <code>film/lib/addons/</code>, fonts into <code>film/assets/fonts/</code>), and real CC0 sound
+effects (already decoded into <code>film/build/sfx/</code>; credits in the skills pack <code>sound-effects/TOP-PICKS.md</code>).</li>
+<li>Skills pack used for the film: <code>C:\Users\cherr\Downloads\skills.zip</code> (motion-design, apple-launch-film, sound-effects).</li>
+</ul>
+<h2>16. Privacy, safety and legal notes</h2>
+<ul>
+<li>Collect the minimum: location only during SOS, trips, missed check-ins. Say this on the permission screens.</li>
+<li>Health features give guidance, not diagnosis; always point to a doctor or 108.</li>
+<li>Legal answers cite sources and say &quot;This is information, not legal advice&quot;; offer 15100 / NALSA.</li>
+<li>Commercial SMS in India needs DLT registration; WhatsApp alerts need approved templates.</li>
+<li>Help points, schemes and helplines must carry a &quot;last verified&quot; date; re-verify before any public launch.</li>
+<li>Children&#39;s data: no personal details in QR codes; the parent controls all child data.</li>
+<li>Never ship demo data as real; label it &quot;Demo data&quot; on screen.</li>
+</ul>
+<h2>17. Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>OSC</td>
+<td>One Stop Centre (Sakhi) for women affected by violence</td>
+</tr>
+<tr>
+<td>MCP card</td>
+<td>Mother &amp; Child Protection card given at registration of pregnancy</td>
+</tr>
+<tr>
+<td>ASHA</td>
+<td>Accredited Social Health Activist (village health worker)</td>
+</tr>
+<tr>
+<td>PMMVY</td>
+<td>Pradhan Mantri Matru Vandana Yojana (maternity benefit)</td>
+</tr>
+<tr>
+<td>PWDVA</td>
+<td>Protection of Women from Domestic Violence Act, 2005</td>
+</tr>
+<tr>
+<td>BNS / BNSS / BSA</td>
+<td>Bharatiya Nyaya Sanhita / Nagarik Suraksha Sanhita / Sakshya Adhiniyam, 2023</td>
+</tr>
+<tr>
+<td>YAMNet</td>
+<td>A pre-trained sound classification model (521 classes)</td>
+</tr>
+<tr>
+<td>RAG</td>
+<td>Retrieval-augmented generation: answer using retrieved source text</td>
+</tr>
+<tr>
+<td>DLT</td>
+<td>TRAI&#39;s registration system for commercial SMS in India</td>
+</tr>
+<tr>
+<td>PWA</td>
+<td>Progressive Web App: installable, works offline</td>
+</tr>
+</tbody></table>
+</body></html>

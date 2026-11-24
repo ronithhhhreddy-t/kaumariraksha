@@ -1,0 +1,17 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>audio sync check</title></head><body>
+<script>
+  // Decode the audio track of a rendered MP4 and the source WAV, and report where the loudest transient falls in each.
+  // The difference is the AAC encoder delay, which the muxer compensates with an edit list.
+  async function peakTime(url, from, to) {
+    const ctx = new OfflineAudioContext(2, 48000, 48000);
+    const buf = await ctx.decodeAudioData(await (await fetch(url)).arrayBuffer());
+    const d = buf.getChannelData(0), a = Math.floor(from * buf.sampleRate), b = Math.min(d.length, Math.floor(to * buf.sampleRate));
+    let best = 0, at = a;
+    for (let i = a; i < b; i++) { const v = Math.abs(d[i]); if (v > best) { best = v; at = i; } }
+    // first sample that reaches half of the peak = onset
+    let on = a; for (let i = a; i < b; i++) if (Math.abs(d[i]) >= best * 0.5) { on = i; break; }
+    return { peak: at / buf.sampleRate, onset: on / buf.sampleRate, value: best, duration: buf.duration, rate: buf.sampleRate };
+  }
+  window.SYNC = { peakTime };
+</script></body></html>

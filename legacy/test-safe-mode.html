@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MOTHER:001 - Safe Mode Testing</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .test-container {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        .test-button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-size: 16px;
+            cursor: pointer;
+            margin: 10px;
+            transition: all 0.3s ease;
+        }
+        .test-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.3);
+        }
+        .test-button.danger {
+            background: #e53e3e;
+        }
+        .test-button.warning {
+            background: #ed8936;
+        }
+        .test-button.success {
+            background: #48bb78;
+        }
+        .status {
+            padding: 15px;
+            border-radius: 10px;
+            margin: 10px 0;
+            font-weight: 600;
+        }
+        .status.safe {
+            background: #c6f6d5;
+            color: #22543d;
+        }
+        .status.warning {
+            background: #fef5e7;
+            color: #744210;
+        }
+        .status.danger {
+            background: #fed7d7;
+            color: #742a2a;
+        }
+        .instructions {
+            background: #e6fffa;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid #38b2ac;
+            margin-bottom: 20px;
+        }
+        .audio-test {
+            background: #f7fafc;
+            padding: 20px;
+            border-radius: 10px;
+            border: 2px dashed #cbd5e0;
+            text-align: center;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>🛡️ MOTHER:001 Safe Mode Testing</h1>
+        <p>This page helps you test the Safe Mode functionality before using it in real situations.</p>
+        
+        <div class="instructions">
+            <h3>📋 Testing Instructions</h3>
+            <ol>
+                <li><strong>HTTPS Required</strong>: Make sure you're running the app with HTTPS (use <code>npm run dev</code>)</li>
+                <li><strong>Microphone Access</strong>: Grant microphone permissions when prompted</li>
+                <li><strong>Test Audio Levels</strong>: Use the buttons below to simulate different threat levels</li>
+                <li><strong>Monitor Console</strong>: Open browser developer tools to see detailed logs</li>
+            </ol>
+        </div>
+
+        <div class="audio-test">
+            <h3>🎤 Audio Testing</h3>
+            <p><strong>IMPORTANT:</strong> The Safe Mode system now has improved accuracy with calibration!</p>
+            
+            <div class="instructions">
+                <h4>📋 New Testing Process:</h4>
+                <ol>
+                    <li><strong>Activate Safe Mode</strong> in the main app</li>
+                    <li><strong>Wait 3 seconds</strong> for audio calibration (stay quiet!)</li>
+                    <li><strong>Test with actual sounds</strong> - the system now requires real audio input</li>
+                    <li><strong>Use debug functions</strong> in browser console for detailed monitoring</li>
+                </ol>
+            </div>
+            
+            <button class="test-button success" onclick="testSafeAudio()">
+                🔊 Test Safe Audio (Normal conversation)
+            </button>
+            
+            <button class="test-button warning" onclick="testLoudNoise()">
+                📢 Test Loud Noise (Level 2 Alert)
+            </button>
+            
+            <button class="test-button warning" onclick="testAggressiveSpeech()">
+                😠 Test Aggressive Speech (Level 3 Alert)
+            </button>
+            
+            <button class="test-button danger" onclick="testScream()">
+                😱 Test Scream Detection (Level 4 Alert)
+            </button>
+            
+            <button class="test-button danger" onclick="testGunshot()">
+                🔫 Test Gunshot Detection (Level 5 Alert)
+            </button>
+            
+            <button class="test-button" onclick="openDebugConsole()">
+                🔧 Open Debug Console
+            </button>
+        </div>
+
+        <div id="test-status" class="status safe">
+            Ready to test Safe Mode functionality
+        </div>
+
+        <div class="test-container">
+            <h3>🔧 Manual Testing Steps</h3>
+            <ol>
+                <li>Go to the main app and navigate to the Assistant page</li>
+                <li>Click the "Safe Mode" button to activate</li>
+                <li>Grant microphone permissions</li>
+                <li>Watch the threat indicator in the top-right corner</li>
+                <li>Test with different audio inputs (clapping, speaking loudly, etc.)</li>
+                <li>Verify emergency options appear for high threat levels</li>
+            </ol>
+        </div>
+
+        <div class="test-container">
+            <h3>📊 Expected Results</h3>
+            <ul>
+                <li><strong>Safe Mode Active</strong>: Button should turn red and pulse</li>
+                <li><strong>Threat Indicator</strong>: Should appear in top-right corner</li>
+                <li><strong>Level 0</strong>: No indicator (safe)</li>
+                <li><strong>Level 1-2</strong>: Orange/red indicator</li>
+                <li><strong>Level 3+</strong>: Emergency options overlay</li>
+                <li><strong>Level 4-5</strong>: Automatic SOS activation (2-second delay)</li>
+            </ul>
+        </div>
+
+        <div class="test-container">
+            <h3>🚨 Emergency Testing</h3>
+            <p><strong>Warning</strong>: Only test emergency features in safe environments!</p>
+            <button class="test-button danger" onclick="testEmergencyFlow()">
+                🆘 Test Emergency Flow (Safe Environment Only)
+            </button>
+        </div>
+    </div>
+
+    <script>
+        function updateStatus(message, type = 'safe') {
+            const status = document.getElementById('test-status');
+            status.textContent = message;
+            status.className = `status ${type}`;
+        }
+
+        function testSafeAudio() {
+            updateStatus('Testing safe audio levels...', 'safe');
+            console.log('🧪 Testing safe audio detection');
+            // Simulate normal conversation audio levels
+            setTimeout(() => {
+                updateStatus('✅ Safe audio test completed - should show Level 0 (Safe)', 'safe');
+            }, 2000);
+        }
+
+        function testLoudNoise() {
+            updateStatus('Testing loud noise detection...', 'warning');
+            console.log('🧪 Testing loud noise detection');
+            // Simulate loud noise audio levels
+            setTimeout(() => {
+                updateStatus('⚠️ Loud noise test completed - should show Level 2 (Medium Alert)', 'warning');
+            }, 2000);
+        }
+
+        function testAggressiveSpeech() {
+            updateStatus('Testing aggressive speech detection...', 'warning');
+            console.log('🧪 Testing aggressive speech detection');
+            // Simulate aggressive speech patterns
+            setTimeout(() => {
+                updateStatus('⚠️ Aggressive speech test completed - should show Level 3 (High Alert)', 'warning');
+            }, 2000);
+        }
+
+        function testScream() {
+            updateStatus('Testing scream detection...', 'danger');
+            console.log('🧪 Testing scream detection');
+            // Simulate scream audio patterns
+            setTimeout(() => {
+                updateStatus('🚨 Scream test completed - should show Level 4 (Critical) and trigger emergency options', 'danger');
+            }, 2000);
+        }
+
+        function testGunshot() {
+            updateStatus('Testing gunshot detection...', 'danger');
+            console.log('🧪 Testing gunshot detection');
+            // Simulate gunshot audio patterns
+            setTimeout(() => {
+                updateStatus('🚨 Gunshot test completed - should show Level 5 (Emergency) and trigger automatic SOS', 'danger');
+            }, 2000);
+        }
+
+        function testEmergencyFlow() {
+            updateStatus('Testing emergency response flow...', 'danger');
+            console.log('🧪 Testing emergency response flow');
+            
+            if (confirm('This will test the emergency flow. Only proceed in a safe environment. Continue?')) {
+                setTimeout(() => {
+                    updateStatus('🚨 Emergency flow test completed - verify emergency options appeared', 'danger');
+                }, 3000);
+            } else {
+                updateStatus('Emergency test cancelled', 'safe');
+            }
+        }
+
+        function openDebugConsole() {
+            updateStatus('Opening debug console...', 'safe');
+            console.log(`
+🔧 MOTHER:001 Debug Console
+==========================
+Available Debug Functions:
+- toggleDebugMode() - Toggle debug logging on/off
+- getAudioCalibration() - View current audio calibration status
+- resetAudioCalibration() - Reset audio calibration (useful for testing)
+
+Current Status:
+- Safe Mode Active: ${window.safeModeActive || false}
+- Debug Mode: ${window.debugMode || false}
+- Audio Calibrated: ${window.audioCalibration?.calibrated || false}
+
+Usage:
+1. Open browser developer tools (F12)
+2. Go to Console tab
+3. Type any of the debug functions above
+4. Press Enter to execute
+
+Example:
+> getAudioCalibration()
+> toggleDebugMode()
+> resetAudioCalibration()
+            `);
+            
+            // Try to open developer tools (works in some browsers)
+            if (window.chrome && window.chrome.runtime) {
+                // Chrome extension method
+                console.log('Please open developer tools manually (F12)');
+            } else {
+                // Try to focus console
+                console.log('Please open developer tools manually (F12) and go to Console tab');
+            }
+        }
+
+        // Console welcome message
+        console.log(`
+🛡️ MOTHER:001 Safe Mode Testing Environment
+==========================================
+This page helps you test the Safe Mode functionality.
+
+Testing Checklist:
+✅ HTTPS connection required
+✅ Microphone permissions granted
+✅ Safe Mode activated in main app
+✅ Audio input testing
+✅ Threat level verification
+✅ Emergency response testing
+
+Open browser developer tools to monitor detailed logs.
+        `);
+    </script>
+</body>
+</html>

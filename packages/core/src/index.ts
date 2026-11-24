@@ -1,0 +1,21 @@
+// @mother/core — pure logic and data shared by every MOTHER:001 app. No platform APIs in here.
+export * from './geo.ts';
+export * from './fusion.ts';
+export * from './safety-score.ts';
+export * from './scam-rules.ts';
+export * from './text.ts';
+export * from './voice-match.ts';
+export * from './pins.ts';
+export * from './sms.ts';
+export * from './ladder.ts';
+export * from './arrival.ts';
+export * from './reminders.ts';
+export * from './spring.ts';
+export * as crypto from './crypto.ts';
+export * as agent from './agent/index.ts';
+export * as sakhi from './sakhi/index.ts';
+export * as models from './models/index.ts';
+export * as pack from './content-pack.ts';
+export * as i18n from './i18n/index.ts';
+export * as data from './data/index.ts';
+export const CORE_VERSION = '3.0.0';

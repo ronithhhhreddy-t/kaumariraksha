@@ -1,0 +1,41 @@
+{
+  "name": "mother001-safety-app",
+  "version": "1.0.0",
+  "description": "AI-Powered Women Safety Companion with Live Voice Recording & Threat Detection",
+  "main": "index.html",
+  "scripts": {
+    "start": "npx live-server --port=3000 --open=/index.html",
+    "dev": "npx live-server --port=3000 --open=/index.html --watch=.",
+    "start-https": "npx live-server --port=3000 --open=/index.html --https",
+    "dev-https": "npx live-server --port=3000 --open=/index.html --watch=. --https",
+    "build": "echo 'Building MOTHER:001 Safety App...'",
+    "test": "echo 'Testing Safe Mode functionality...'"
+  },
+  "keywords": [
+    "safety", 
+    "women-safety", 
+    "ai", 
+    "voice-recording", 
+    "threat-detection", 
+    "emergency-response",
+    "web-audio-api",
+    "real-time-monitoring"
+  ],
+  "author": "MOTHER:001 Team",
+  "license": "MIT",
+  "devDependencies": {
+    "live-server": "^1.2.2"
+  },
+  "dependencies": {
+    "leaflet": "^1.9.4"
+  },
+  "browserslist": [
+    "> 1%",
+    "last 2 versions",
+    "not dead"
+  ],
+  "engines": {
+    "node": ">=14.0.0"
+  }
+ }
+

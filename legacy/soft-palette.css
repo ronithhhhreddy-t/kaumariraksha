@@ -1,0 +1,508 @@
+/* Soft & Subtle Color Palette - Easy on the Eyes Design */
+
+:root {
+    /* Primary Soft Colors */
+    --soft-sage: #9ca3af;             /* Muted sage - calm and natural */
+    --soft-lavender: #c4b5fd;         /* Soft lavender - gentle and soothing */
+    --soft-mint: #a7f3d0;             /* Soft mint - fresh but subtle */
+    
+    /* Secondary Soft Colors */
+    --soft-blue: #bfdbfe;             /* Soft blue - peaceful and trustworthy */
+    --soft-rose: #fecaca;             /* Soft rose - warm and caring */
+    --soft-peach: #fed7aa;            /* Soft peach - gentle and comforting */
+    
+    /* Accent Colors */
+    --soft-cyan: #a5f3fc;             /* Soft cyan - clear but gentle */
+    --soft-coral: #fbb6ce;            /* Soft coral - warm but muted */
+    --soft-lime: #d9f99d;             /* Soft lime - fresh but subtle */
+    --soft-amber: #fde68a;            /* Soft amber - warm but gentle */
+    
+    /* Neutral Tones */
+    --soft-dark: #374151;             /* Soft dark gray - readable but not harsh */
+    --soft-gray: #9ca3af;             /* Soft gray - balanced and neutral */
+    --soft-light: #f9fafb;            /* Very light gray - clean and airy */
+    --soft-white: #ffffff;            /* Pure white - clarity */
+    
+    /* Status Colors */
+    --soft-success: #86efac;          /* Soft success green */
+    --soft-warning: #fde047;          /* Soft warning yellow */
+    --soft-danger: #fca5a5;           /* Soft danger red */
+    --soft-info: #93c5fd;             /* Soft info blue */
+    
+    /* Gradient Combinations */
+    --gradient-primary: linear-gradient(135deg, var(--soft-sage) 0%, var(--soft-lavender) 100%);
+    --gradient-secondary: linear-gradient(135deg, var(--soft-rose) 0%, var(--soft-peach) 100%);
+    --gradient-accent: linear-gradient(135deg, var(--soft-blue) 0%, var(--soft-mint) 100%);
+    --gradient-warm: linear-gradient(135deg, var(--soft-coral) 0%, var(--soft-amber) 100%);
+    
+    /* Shadows and Effects */
+    --soft-shadow: rgba(156, 163, 175, 0.1);
+    --soft-shadow-dark: rgba(156, 163, 175, 0.15);
+    --soft-glow: rgba(156, 163, 175, 0.2);
+    --soft-glow-lavender: rgba(196, 181, 253, 0.2);
+    --soft-glow-rose: rgba(254, 202, 202, 0.2);
+}
+
+/* Global Body Styling */
+body {
+    background: var(--soft-light);
+    color: var(--soft-dark);
+    font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    line-height: 1.6;
+    font-weight: 400;
+}
+
+/* Header Styling */
+.app-header {
+    background: linear-gradient(135deg, var(--soft-white) 0%, var(--soft-light) 100%);
+    border-bottom: 1px solid var(--soft-gray);
+    box-shadow: 0 2px 15px var(--soft-shadow);
+    backdrop-filter: blur(20px);
+}
+
+.app-title {
+    font-family: 'Dancing Script', cursive;
+    background: linear-gradient(135deg, var(--soft-dark) 0%, var(--soft-sage) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    font-size: 1.8rem;
+    font-weight: 700;
+    text-shadow: 0 1px 2px var(--soft-shadow);
+}
+
+.app-logo i {
+    color: var(--soft-sage);
+    font-size: 1.5rem;
+    text-shadow: 0 1px 2px var(--soft-shadow);
+}
+
+.settings-btn {
+    background: none;
+    border: none;
+    color: var(--soft-sage);
+    font-size: 1.2rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    padding: 8px;
+    border-radius: 8px;
+}
+
+.settings-btn:hover {
+    color: var(--soft-lavender);
+    background: var(--soft-gray);
+    transform: scale(1.05);
+}
+
+/* Home Wireframe Background */
+.home-wireframe {
+    background: var(--gradient-primary);
+    position: relative;
+    overflow: hidden;
+}
+
+.home-wireframe::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: radial-gradient(circle at 20% 30%, rgba(254, 202, 202, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(167, 243, 208, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 50% 50%, rgba(196, 181, 253, 0.05) 0%, transparent 70%);
+    pointer-events: none;
+}
+
+/* Silhouette Image */
+.silhouette-image {
+    filter: drop-shadow(0 4px 15px var(--soft-shadow-dark));
+    transition: all 0.4s ease;
+}
+
+.silhouette-image:hover {
+    filter: drop-shadow(0 6px 20px var(--soft-glow));
+    transform: scale(1.01);
+}
+
+/* Circular Labels */
+.circular-label {
+    background: var(--soft-white);
+    color: var(--soft-dark);
+    border: 2px solid var(--soft-gray);
+    box-shadow: 0 3px 10px var(--soft-shadow);
+    transition: all 0.3s ease;
+    font-weight: 600;
+    backdrop-filter: blur(10px);
+}
+
+.circular-label:hover {
+    background: var(--soft-lavender);
+    color: var(--soft-white);
+    transform: scale(1.05);
+    box-shadow: 0 4px 15px var(--soft-glow-lavender);
+    border-color: var(--soft-white);
+}
+
+.circular-label:active {
+    transform: scale(0.98);
+}
+
+/* Different soft colors for each label */
+.circular-label.micro-journal {
+    border-color: var(--soft-rose);
+}
+
+.circular-label.micro-journal:hover {
+    background: var(--soft-rose);
+    box-shadow: 0 4px 15px var(--soft-glow-rose);
+}
+
+.circular-label.heat-map {
+    border-color: var(--soft-blue);
+}
+
+.circular-label.heat-map:hover {
+    background: var(--soft-blue);
+    box-shadow: 0 4px 15px rgba(191, 219, 254, 0.2);
+}
+
+.circular-label.assistant {
+    border-color: var(--soft-mint);
+}
+
+.circular-label.assistant:hover {
+    background: var(--soft-mint);
+    box-shadow: 0 4px 15px rgba(167, 243, 208, 0.2);
+}
+
+/* Bottom Navigation */
+.bottom-nav-wireframe {
+    background: linear-gradient(135deg, var(--soft-white) 0%, var(--soft-light) 100%);
+    border-top: 1px solid var(--soft-gray);
+    box-shadow: 0 -2px 15px var(--soft-shadow);
+    backdrop-filter: blur(20px);
+}
+
+.bottom-nav-wireframe .nav-item i {
+    color: var(--soft-sage);
+    transition: all 0.3s ease;
+}
+
+.bottom-nav-wireframe .nav-item span {
+    color: var(--soft-sage);
+    opacity: 0.9;
+    transition: all 0.3s ease;
+}
+
+.bottom-nav-wireframe .nav-item.active {
+    background: var(--soft-lavender);
+    border-radius: 12px;
+    box-shadow: 0 2px 8px var(--soft-glow-lavender);
+}
+
+.bottom-nav-wireframe .nav-item.active i,
+.bottom-nav-wireframe .nav-item.active span {
+    color: var(--soft-white);
+    opacity: 1;
+}
+
+.bottom-nav-wireframe .nav-item.emergency i {
+    color: var(--soft-danger);
+}
+
+.bottom-nav-wireframe .nav-item.emergency span {
+    color: var(--soft-danger);
+}
+
+.bottom-nav-wireframe .nav-item:hover {
+    background: var(--soft-gray);
+    transform: translateY(-1px);
+    box-shadow: 0 2px 6px var(--soft-shadow);
+}
+
+/* Page Headers */
+.page-header {
+    background: var(--gradient-accent);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+    box-shadow: 0 1px 5px var(--soft-shadow);
+}
+
+.page-header h2 {
+    color: var(--soft-white);
+    font-weight: 700;
+}
+
+.page-header p {
+    color: var(--soft-white);
+    opacity: 0.95;
+}
+
+/* Buttons */
+.btn {
+    background: var(--gradient-primary);
+    color: var(--soft-white);
+    border: 2px solid var(--soft-sage);
+    box-shadow: 0 2px 8px var(--soft-shadow);
+    transition: all 0.3s ease;
+    font-weight: 600;
+}
+
+.btn:hover {
+    background: var(--gradient-secondary);
+    border-color: var(--soft-rose);
+    transform: translateY(-1px);
+    box-shadow: 0 3px 12px var(--soft-glow-rose);
+}
+
+.btn-secondary {
+    background: var(--soft-white);
+    color: var(--soft-dark);
+    border: 2px solid var(--soft-gray);
+}
+
+.btn-secondary:hover {
+    background: var(--soft-dark);
+    color: var(--soft-white);
+    border-color: var(--soft-dark);
+}
+
+.btn-primary {
+    background: var(--gradient-warm);
+    color: var(--soft-white);
+    border: 2px solid var(--soft-coral);
+}
+
+.btn-primary:hover {
+    background: var(--gradient-accent);
+    border-color: var(--soft-blue);
+}
+
+/* Form Elements */
+.form-group label {
+    color: var(--soft-dark);
+    font-weight: 600;
+}
+
+.form-control, input, textarea {
+    background: var(--soft-white);
+    border: 2px solid var(--soft-gray);
+    color: var(--soft-dark);
+    transition: all 0.3s ease;
+}
+
+.form-control:focus, input:focus, textarea:focus {
+    border-color: var(--soft-lavender);
+    box-shadow: 0 0 0 3px rgba(196, 181, 253, 0.1);
+    background: var(--soft-light);
+}
+
+/* Cards */
+.card, .journal-form-modern, .recent-entries-modern {
+    background: var(--soft-white);
+    border: 1px solid var(--soft-gray);
+    box-shadow: 0 4px 15px var(--soft-shadow);
+    backdrop-filter: blur(10px);
+}
+
+.card-header {
+    background: var(--gradient-primary);
+    color: var(--soft-white);
+    border-bottom: 1px solid var(--soft-lavender);
+}
+
+/* Microjournal Specific */
+.mood-option {
+    background: var(--soft-light);
+    border: 2px solid var(--soft-gray);
+    color: var(--soft-dark);
+    transition: all 0.3s ease;
+}
+
+.mood-option:hover {
+    border-color: var(--soft-lavender);
+    background: var(--soft-white);
+    transform: translateY(-1px);
+    box-shadow: 0 2px 8px var(--soft-shadow);
+}
+
+.mood-option.selected {
+    background: var(--soft-lavender);
+    color: var(--soft-white);
+    border-color: var(--soft-lavender);
+    box-shadow: 0 3px 12px var(--soft-glow-lavender);
+}
+
+.severity-slider {
+    background: var(--soft-gray);
+}
+
+.severity-slider::-webkit-slider-thumb {
+    background: var(--soft-lavender);
+    box-shadow: 0 1px 3px var(--soft-shadow);
+}
+
+.severity-slider::-moz-range-thumb {
+    background: var(--soft-lavender);
+    box-shadow: 0 1px 3px var(--soft-shadow);
+}
+
+/* Heatmap Specific */
+.map-container {
+    background: var(--soft-white);
+    border: 2px solid var(--soft-gray);
+    box-shadow: 0 4px 15px var(--soft-shadow);
+}
+
+.heatmap-legend {
+    background: var(--soft-light);
+    border: 1px solid var(--soft-gray);
+}
+
+.heatmap-legend .legend-item {
+    color: var(--soft-dark);
+}
+
+/* Assistant Specific */
+.chat-container {
+    background: var(--soft-white);
+    border: 1px solid var(--soft-gray);
+}
+
+.message {
+    background: var(--soft-light);
+    color: var(--soft-dark);
+}
+
+.message.user {
+    background: var(--soft-sage);
+    color: var(--soft-white);
+}
+
+.message.assistant {
+    background: var(--soft-lavender);
+    color: var(--soft-white);
+}
+
+/* SOS Specific */
+.sos-container {
+    background: var(--gradient-warm);
+}
+
+.sos-button {
+    background: var(--gradient-warm);
+    color: var(--soft-white);
+    border: 3px solid var(--soft-white);
+    box-shadow: 0 4px 15px rgba(251, 182, 206, 0.2);
+}
+
+.sos-button:hover {
+    background: linear-gradient(135deg, var(--soft-danger) 0%, var(--soft-coral) 100%);
+    transform: scale(1.02);
+    box-shadow: 0 6px 20px rgba(252, 165, 165, 0.3);
+}
+
+/* Notifications */
+.notification {
+    background: var(--soft-sage);
+    color: var(--soft-white);
+    border: 1px solid var(--soft-lavender);
+    box-shadow: 0 4px 15px var(--soft-shadow);
+}
+
+.notification.success {
+    background: var(--soft-success);
+    color: var(--soft-dark);
+}
+
+.notification.error {
+    background: var(--soft-danger);
+    color: var(--soft-white);
+}
+
+.notification.info {
+    background: var(--soft-info);
+    color: var(--soft-white);
+}
+
+/* Animations */
+@keyframes softFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes softGlow {
+    0%, 100% {
+        box-shadow: 0 2px 8px var(--soft-shadow);
+    }
+    50% {
+        box-shadow: 0 4px 15px var(--soft-glow);
+    }
+}
+
+@keyframes softPulse {
+    0%, 100% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.02);
+    }
+}
+
+/* Apply soft animations */
+.page {
+    animation: softFadeIn 0.6s ease-out;
+}
+
+.circular-label:hover {
+    animation: softPulse 3s ease-in-out infinite;
+}
+
+/* Special effects for different elements */
+.home-wireframe {
+    animation: softGlow 6s ease-in-out infinite;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .app-title {
+        font-size: 1.5rem;
+    }
+    
+    .circular-label {
+        font-size: 0.8rem;
+    }
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+    :root {
+        --soft-sage: #6b7280;
+        --soft-dark: #000000;
+        --soft-white: #ffffff;
+    }
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+    * {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+/* Dark mode support */
+@media (prefers-color-scheme: dark) {
+    :root {
+        --soft-light: #1f2937;
+        --soft-white: #374151;
+        --soft-dark: #f9fafb;
+    }
+}

@@ -1,0 +1,444 @@
+/* Classical Color Palette - Cool, Safe, and Calm Design */
+
+:root {
+    /* Primary Classical Colors */
+    --classical-navy: #1e3a8a;        /* Deep navy blue - trust and stability */
+    --classical-slate: #475569;       /* Slate blue - calm and professional */
+    --classical-steel: #64748b;       /* Steel blue - modern and reliable */
+    
+    /* Secondary Classical Colors */
+    --classical-cream: #fefce8;       /* Warm cream - comfort and safety */
+    --classical-ivory: #f8fafc;       /* Pure ivory - clean and peaceful */
+    --classical-pearl: #e2e8f0;       /* Pearl gray - elegant and refined */
+    
+    /* Accent Colors */
+    --classical-gold: #d97706;        /* Warm gold - premium and trustworthy */
+    --classical-sage: #059669;        /* Sage green - growth and safety */
+    --classical-mint: #10b981;        /* Mint green - fresh and calming */
+    
+    /* Neutral Tones */
+    --classical-charcoal: #1e293b;    /* Deep charcoal - sophisticated */
+    --classical-stone: #94a3b8;       /* Stone gray - neutral and calm */
+    --classical-silver: #cbd5e1;      /* Silver - elegant and modern */
+    
+    /* Status Colors */
+    --classical-success: #059669;     /* Success green */
+    --classical-warning: #d97706;     /* Warning amber */
+    --classical-danger: #dc2626;      /* Danger red */
+    --classical-info: #0ea5e9;        /* Info blue */
+    
+    /* Shadows and Effects */
+    --classical-shadow: rgba(30, 58, 138, 0.1);
+    --classical-shadow-dark: rgba(30, 58, 138, 0.2);
+    --classical-glow: rgba(30, 58, 138, 0.3);
+}
+
+/* Global Body Styling */
+body {
+    background: var(--classical-ivory);
+    color: var(--classical-charcoal);
+    font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    line-height: 1.6;
+    font-weight: 400;
+}
+
+/* Header Styling */
+.app-header {
+    background: linear-gradient(135deg, var(--classical-navy) 0%, var(--classical-slate) 100%);
+    border-bottom: 1px solid var(--classical-pearl);
+    box-shadow: 0 4px 20px var(--classical-shadow);
+    backdrop-filter: blur(20px);
+}
+
+.app-title {
+    font-family: 'Dancing Script', cursive;
+    background: linear-gradient(135deg, var(--classical-gold) 0%, var(--classical-cream) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    font-size: 1.8rem;
+    font-weight: 700;
+    text-shadow: 0 2px 4px var(--classical-shadow);
+}
+
+.app-logo i {
+    color: var(--classical-gold);
+    font-size: 1.5rem;
+    text-shadow: 0 2px 4px var(--classical-shadow);
+}
+
+.settings-btn {
+    background: none;
+    border: none;
+    color: var(--classical-cream);
+    font-size: 1.2rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    padding: 8px;
+    border-radius: 8px;
+}
+
+.settings-btn:hover {
+    color: var(--classical-gold);
+    background: rgba(217, 119, 6, 0.1);
+    transform: scale(1.05);
+}
+
+/* Home Wireframe Background */
+.home-wireframe {
+    background: linear-gradient(135deg, var(--classical-navy) 0%, var(--classical-slate) 50%, var(--classical-steel) 100%);
+    position: relative;
+    overflow: hidden;
+}
+
+.home-wireframe::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: radial-gradient(circle at 30% 20%, rgba(217, 119, 6, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 70% 80%, rgba(5, 150, 105, 0.1) 0%, transparent 50%);
+    pointer-events: none;
+}
+
+/* Silhouette Image */
+.silhouette-image {
+    filter: drop-shadow(0 8px 25px var(--classical-shadow-dark));
+    transition: all 0.4s ease;
+}
+
+.silhouette-image:hover {
+    filter: drop-shadow(0 12px 35px var(--classical-glow));
+    transform: scale(1.02);
+}
+
+/* Circular Labels */
+.circular-label {
+    background: var(--classical-cream);
+    color: var(--classical-navy);
+    border: 2px solid var(--classical-gold);
+    box-shadow: 0 6px 20px var(--classical-shadow);
+    transition: all 0.3s ease;
+    font-weight: 600;
+    backdrop-filter: blur(10px);
+}
+
+.circular-label:hover {
+    background: var(--classical-gold);
+    color: var(--classical-cream);
+    transform: scale(1.1);
+    box-shadow: 0 8px 25px var(--classical-glow);
+    border-color: var(--classical-cream);
+}
+
+.circular-label:active {
+    transform: scale(0.95);
+}
+
+/* Bottom Navigation */
+.bottom-nav-wireframe {
+    background: linear-gradient(135deg, var(--classical-navy) 0%, var(--classical-slate) 100%);
+    border-top: 1px solid var(--classical-pearl);
+    box-shadow: 0 -4px 20px var(--classical-shadow);
+    backdrop-filter: blur(20px);
+}
+
+.bottom-nav-wireframe .nav-item i {
+    color: var(--classical-cream);
+    transition: all 0.3s ease;
+}
+
+.bottom-nav-wireframe .nav-item span {
+    color: var(--classical-cream);
+    opacity: 0.8;
+    transition: all 0.3s ease;
+}
+
+.bottom-nav-wireframe .nav-item.active {
+    background: rgba(217, 119, 6, 0.2);
+    border-radius: 12px;
+}
+
+.bottom-nav-wireframe .nav-item.active i,
+.bottom-nav-wireframe .nav-item.active span {
+    color: var(--classical-gold);
+    opacity: 1;
+}
+
+.bottom-nav-wireframe .nav-item.emergency i {
+    color: var(--classical-danger);
+}
+
+.bottom-nav-wireframe .nav-item.emergency span {
+    color: var(--classical-danger);
+}
+
+.bottom-nav-wireframe .nav-item:hover {
+    background: rgba(217, 119, 6, 0.1);
+    transform: translateY(-2px);
+}
+
+/* Page Headers */
+.page-header {
+    background: linear-gradient(135deg, var(--classical-cream) 0%, var(--classical-ivory) 100%);
+    border-bottom: 1px solid var(--classical-pearl);
+    box-shadow: 0 2px 10px var(--classical-shadow);
+}
+
+.page-header h2 {
+    color: var(--classical-navy);
+    font-weight: 700;
+}
+
+.page-header p {
+    color: var(--classical-slate);
+}
+
+/* Buttons */
+.btn {
+    background: linear-gradient(135deg, var(--classical-navy) 0%, var(--classical-slate) 100%);
+    color: var(--classical-cream);
+    border: 2px solid var(--classical-navy);
+    box-shadow: 0 4px 15px var(--classical-shadow);
+    transition: all 0.3s ease;
+    font-weight: 600;
+}
+
+.btn:hover {
+    background: linear-gradient(135deg, var(--classical-gold) 0%, var(--classical-sage) 100%);
+    border-color: var(--classical-gold);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px var(--classical-glow);
+}
+
+.btn-secondary {
+    background: var(--classical-cream);
+    color: var(--classical-navy);
+    border: 2px solid var(--classical-pearl);
+}
+
+.btn-secondary:hover {
+    background: var(--classical-navy);
+    color: var(--classical-cream);
+    border-color: var(--classical-navy);
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, var(--classical-gold) 0%, var(--classical-sage) 100%);
+    color: var(--classical-cream);
+    border: 2px solid var(--classical-gold);
+}
+
+.btn-primary:hover {
+    background: linear-gradient(135deg, var(--classical-sage) 0%, var(--classical-mint) 100%);
+    border-color: var(--classical-sage);
+}
+
+/* Form Elements */
+.form-group label {
+    color: var(--classical-navy);
+    font-weight: 600;
+}
+
+.form-control, input, textarea {
+    background: var(--classical-ivory);
+    border: 2px solid var(--classical-pearl);
+    color: var(--classical-charcoal);
+    transition: all 0.3s ease;
+}
+
+.form-control:focus, input:focus, textarea:focus {
+    border-color: var(--classical-gold);
+    box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.1);
+    background: var(--classical-cream);
+}
+
+/* Cards */
+.card, .journal-form-modern, .recent-entries-modern {
+    background: var(--classical-cream);
+    border: 1px solid var(--classical-pearl);
+    box-shadow: 0 8px 25px var(--classical-shadow);
+    backdrop-filter: blur(10px);
+}
+
+.card-header {
+    background: linear-gradient(135deg, var(--classical-navy) 0%, var(--classical-slate) 100%);
+    color: var(--classical-cream);
+    border-bottom: 1px solid var(--classical-gold);
+}
+
+/* Microjournal Specific */
+.mood-option {
+    background: var(--classical-ivory);
+    border: 2px solid var(--classical-pearl);
+    color: var(--classical-charcoal);
+    transition: all 0.3s ease;
+}
+
+.mood-option:hover {
+    border-color: var(--classical-gold);
+    background: var(--classical-cream);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px var(--classical-shadow);
+}
+
+.mood-option.selected {
+    background: var(--classical-gold);
+    color: var(--classical-cream);
+    border-color: var(--classical-gold);
+    box-shadow: 0 6px 20px var(--classical-glow);
+}
+
+.severity-slider {
+    background: var(--classical-pearl);
+}
+
+.severity-slider::-webkit-slider-thumb {
+    background: var(--classical-gold);
+    box-shadow: 0 2px 6px var(--classical-shadow);
+}
+
+.severity-slider::-moz-range-thumb {
+    background: var(--classical-gold);
+    box-shadow: 0 2px 6px var(--classical-shadow);
+}
+
+/* Heatmap Specific */
+.map-container {
+    background: var(--classical-cream);
+    border: 2px solid var(--classical-pearl);
+    box-shadow: 0 8px 25px var(--classical-shadow);
+}
+
+.heatmap-legend {
+    background: var(--classical-ivory);
+    border: 1px solid var(--classical-pearl);
+}
+
+.heatmap-legend .legend-item {
+    color: var(--classical-charcoal);
+}
+
+/* Assistant Specific */
+.chat-container {
+    background: var(--classical-cream);
+    border: 1px solid var(--classical-pearl);
+}
+
+.message {
+    background: var(--classical-ivory);
+    color: var(--classical-charcoal);
+}
+
+.message.user {
+    background: var(--classical-navy);
+    color: var(--classical-cream);
+}
+
+.message.assistant {
+    background: var(--classical-sage);
+    color: var(--classical-cream);
+}
+
+/* SOS Specific */
+.sos-container {
+    background: linear-gradient(135deg, var(--classical-danger) 0%, #b91c1c 100%);
+}
+
+.sos-button {
+    background: linear-gradient(135deg, var(--classical-danger) 0%, #b91c1c 100%);
+    color: var(--classical-cream);
+    border: 3px solid var(--classical-cream);
+    box-shadow: 0 8px 25px rgba(220, 38, 38, 0.3);
+}
+
+.sos-button:hover {
+    background: linear-gradient(135deg, #b91c1c 0%, #991b1b 100%);
+    transform: scale(1.05);
+    box-shadow: 0 12px 35px rgba(220, 38, 38, 0.4);
+}
+
+/* Notifications */
+.notification {
+    background: var(--classical-navy);
+    color: var(--classical-cream);
+    border: 1px solid var(--classical-gold);
+    box-shadow: 0 8px 25px var(--classical-shadow);
+}
+
+.notification.success {
+    background: var(--classical-sage);
+    color: var(--classical-cream);
+}
+
+.notification.error {
+    background: var(--classical-danger);
+    color: var(--classical-cream);
+}
+
+.notification.info {
+    background: var(--classical-info);
+    color: var(--classical-cream);
+}
+
+/* Animations */
+@keyframes classicalFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes classicalGlow {
+    0%, 100% {
+        box-shadow: 0 4px 15px var(--classical-shadow);
+    }
+    50% {
+        box-shadow: 0 8px 25px var(--classical-glow);
+    }
+}
+
+/* Apply classical animations */
+.page {
+    animation: classicalFadeIn 0.6s ease-out;
+}
+
+.circular-label:hover {
+    animation: classicalGlow 2s ease-in-out infinite;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .app-title {
+        font-size: 1.5rem;
+    }
+    
+    .circular-label {
+        font-size: 0.8rem;
+    }
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+    :root {
+        --classical-navy: #000080;
+        --classical-charcoal: #000000;
+        --classical-cream: #ffffff;
+    }
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+    * {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
