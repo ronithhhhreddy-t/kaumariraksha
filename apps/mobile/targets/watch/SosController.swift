@@ -19,6 +19,8 @@ final class SosController: NSObject, CLLocationManagerDelegate {
   private var countdownTimer: Timer?
   private var currentId: String?
   private var siren: Siren?
+  /// last SOS sent while the phone was unreachable — re-sent live (same id) when it comes back
+  private var pending: (id: String, body: [String: Any])?
 
   override init() {
     super.init()
@@ -36,9 +38,13 @@ final class SosController: NSObject, CLLocationManagerDelegate {
     model.hideActive = false
     model.sos = SosStatus(id: id, phase: "active", kind: kind.rawValue, silent: silent, startedAt: Date().timeIntervalSince1970 * 1000, steps: [], via: "phone")
     model.log.add("SOS started from the watch (\(source))\(silent ? ", silent" : "")", kind: "warn")
+    watchLog.notice("SOS start id=\(id, privacy: .public) source=\(source, privacy: .public) silent=\(silent) phoneReachable=\(PhoneLink.shared.reachable)")
     if !silent { Haptics.play(.sosStarted) }
-    loc.requestWhenInUseAuthorization()
-    loc.requestLocation()
+    // Never ask for permission in the middle of an SOS (a system alert would cover the screen and make the
+    // app inactive). The watch's own location is used only if it was allowed earlier; otherwise the
+    // iPhone's location is used.
+    if [.authorizedWhenInUse, .authorizedAlways].contains(loc.authorizationStatus) { loc.requestLocation() }
+    else { watchLog.notice("watch location not allowed — the iPhone's location is used") }
     deliver(id: id, source: source, silent: silent, kind: kind)
   }
 
@@ -65,9 +71,18 @@ final class SosController: NSObject, CLLocationManagerDelegate {
     let (r, g) = PinVerifier.verify(pin, real: model.context.pinReal, duress: model.context.pinDuress, guard: model.pinGuard, now: now)
     model.pinGuard = g
     switch r {
-    case .real, .nopin:
+    case .nopin:
+      // Without the PIN hash records the watch cannot tell the normal PIN from the SOS PIN, so it must
+      // not cancel anything (a coercer could otherwise cancel with any digits). Cancel on the iPhone.
+      watchLog.error("cancel refused: no PIN records on the watch")
+      Haptics.play(.error)
+      return .noPin
+    case .real:
       countdownTimer?.invalidate()
-      if let id = model.sos?.id ?? currentId { PhoneLink.shared.send("sos.cancel", ["pinType": "real"], id: id + ":cancel") }
+      if let id = model.sos?.id ?? currentId {
+        watchLog.notice("cancel → phone id=\(id, privacy: .public)")
+        PhoneLink.shared.send("sos.cancel", ["pinType": "real"], id: id + ":cancel")
+      } else { watchLog.notice("cancel: no SOS known on the watch, nothing sent") }
       model.log.add("Cancelled with the normal PIN", kind: "ok")
       model.countdownEndsAt = nil
       model.sos = nil
@@ -75,12 +90,15 @@ final class SosController: NSObject, CLLocationManagerDelegate {
       retryTimer?.invalidate()
       siren?.stop()
       Haptics.play(.cancelled)
-      return r == .nopin ? .noPin : .cancelled
+      return .cancelled
     case .duress:
       // Looks exactly like a cancel. The SOS keeps going silently.
       siren?.stop()
       if model.countdownEndsAt != nil { countdownTimer?.invalidate(); model.countdownEndsAt = nil; start(source: "duress-pin", silent: true, kind: model.pendingKind) }
-      if let id = model.sos?.id { PhoneLink.shared.send("sos.cancel", ["pinType": "duress"], id: id + ":duress") }
+      if let id = model.sos?.id {
+        watchLog.notice("duress → phone id=\(id, privacy: .public)")
+        PhoneLink.shared.send("sos.cancel", ["pinType": "duress"], id: id + ":duress")
+      }
       model.sos?.displayCancelled = true
       model.sos?.silent = true
       model.log.add("SOS PIN used — shown as cancelled, continuing silently", kind: "bad")
@@ -100,6 +118,7 @@ final class SosController: NSObject, CLLocationManagerDelegate {
   }
 
   private func step(_ text: String, _ state: String) {
+    watchLog.notice("step [\(state, privacy: .public)] \(text, privacy: .public)")
     let s = SosStep(id: UUID().uuidString, text: text, state: state, t: Date().timeIntervalSince1970 * 1000)
     model.sos?.steps.append(s)
     model.log.add(text, kind: state == "done" ? "ok" : state == "failed" ? "bad" : "info")
@@ -108,12 +127,25 @@ final class SosController: NSObject, CLLocationManagerDelegate {
   private func deliver(id: String, source: String, silent: Bool, kind: IncidentKind) {
     let body = payload(id: id, source: source, silent: silent, kind: kind)
     if PhoneLink.shared.reachable {
-      PhoneLink.shared.send("sos.trigger", body, id: id) { [weak self] r in
-        self?.step(r == "sent" ? self!.model.t("wViaPhone") : self!.model.t("wQueued"), r == "sent" ? "done" : "queued")
-        if r != "sent" { self?.fallbackChain(id: id, body: body, silent: silent) }
+      // WatchConnectivity can report "reachable" for a while after the iPhone dies, is switched off or is
+      // taken. If the iPhone hasn't acknowledged within 5 s, treat it as unreachable: the message is already
+      // queued (transferUserInfo) and the fallbacks start — server, call buttons, siren.
+      var settled = false
+      let settle: (String) -> Void = { [weak self] r in
+        guard let self, !settled else { return }
+        settled = true
+        if r == "sent" { self.step(self.model.t("wViaPhone"), "done"); return }
+        watchLog.notice("no acknowledgement from the iPhone (\(r, privacy: .public)) — queued + fallbacks")
+        self.model.sos?.via = "queued"
+        self.pending = (id, body)
+        self.step(self.model.t("wQueued"), "queued")
+        self.fallbackChain(id: id, body: body, silent: silent)
       }
+      PhoneLink.shared.send("sos.trigger", body, id: id) { r in settle(r) }
+      DispatchQueue.main.asyncAfter(deadline: .now() + 5) { settle("timeout") }
     } else {
       model.sos?.via = "queued"
+      pending = (id, body)
       PhoneLink.shared.send("sos.trigger", body, id: id) // transferUserInfo: delivered when the phone is back
       step(model.t("wQueued"), "queued")
       fallbackChain(id: id, body: body, silent: silent)
@@ -129,11 +161,11 @@ final class SosController: NSObject, CLLocationManagerDelegate {
         self.postToBackend(id: id, body: body)
       }
     } else {
-      step("No server set up — use the call buttons below", "manual")
+      step(model.t("wNoServer"), "manual")
     }
     if model.context.settings.siren && !silent && !model.context.settings.hapticOnly {
       siren = Siren(); siren?.start()
-      step("Siren on", "done")
+      step(model.t("wSirenOn"), "done")
     }
   }
 
@@ -154,7 +186,8 @@ final class SosController: NSObject, CLLocationManagerDelegate {
         if let h = resp as? HTTPURLResponse, (200..<300).contains(h.statusCode) {
           self.model.sos?.via = "server"; self.step(self.model.t("wViaServer"), "done")
         } else {
-          self.step("Server not reachable\(err.map { " (\($0.localizedDescription))" } ?? "") — retrying in 30 s", "failed")
+          watchLog.error("server post failed: \(err?.localizedDescription ?? "HTTP \((resp as? HTTPURLResponse)?.statusCode ?? 0)", privacy: .public)")
+          self.step(self.model.t("wServerRetry"), "failed")
         }
       }
     }.resume()
@@ -162,9 +195,14 @@ final class SosController: NSObject, CLLocationManagerDelegate {
 
   /// The iPhone is reachable again: queued transferUserInfo arrives by itself; the phone de-duplicates.
   func phoneCameBack() {
-    guard model.sos?.phase == "active" else { return }
-    model.log.add("iPhone reconnected — queued SOS delivered", kind: "ok")
-    if model.sos?.via == "queued" { model.sos?.via = "phone" }
+    guard model.sos?.phase == "active", let p = pending else { return }
+    // The queued transferUserInfo is delivered by the system when it chooses; send it live as well (same
+    // id — the phone de-duplicates, so this can never create a second incident).
+    watchLog.notice("iPhone reachable again — re-sending queued SOS live id=\(p.id, privacy: .public)")
+    PhoneLink.shared.send("sos.trigger", p.body, id: p.id) { [weak self] r in
+      guard let self else { return }
+      if r == "sent" { self.pending = nil; self.model.sos?.via = "phone"; self.step(self.model.t("wViaPhone"), "done") }
+    }
   }
 
   /// tel: links work on cellular watches or through the iPhone; a tap is always required.
@@ -178,6 +216,10 @@ final class SosController: NSObject, CLLocationManagerDelegate {
     _ = emergency
     return URL(string: "tel:\(number.filter { $0.isNumber || $0 == "+" })")
   }
+
+  /// Asked from HomeView's "Allow alerts & location" button, in a calm moment.
+  func requestLocationPermission() { loc.requestWhenInUseAuthorization() }
+  var locationNeedsPermission: Bool { loc.authorizationStatus == .notDetermined }
 
   // CLLocationManagerDelegate
   func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {

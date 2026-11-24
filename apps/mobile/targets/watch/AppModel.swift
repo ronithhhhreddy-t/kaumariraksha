@@ -34,6 +34,35 @@ struct PhoneContext: Codable, Equatable {
   var nextReminder: String? = nil
 }
 
+// Tolerant decoding — the context comes from another app version over the air: a missing or oddly typed
+// field must never throw away the whole context (PIN records, contacts, language).
+extension KeyedDecodingContainer {
+  func lenient<T: Decodable>(_ k: Key, _ fallback: T) -> T { (try? decodeIfPresent(T.self, forKey: k)) ?? fallback }
+  func number(_ k: Key) -> Double? { (try? decodeIfPresent(Double.self, forKey: k)) ?? (try? decodeIfPresent(Int.self, forKey: k)).map(Double.init) }
+}
+extension WatchSettings {
+  enum K: String, CodingKey { case hapticOnly, siren, triggers, sessionLimitH, directCalling, complicationDetail }
+  init(from decoder: Decoder) throws {
+    let c = try decoder.container(keyedBy: K.self)
+    let d = WatchSettings()
+    hapticOnly = c.lenient(.hapticOnly, d.hapticOnly); siren = c.lenient(.siren, d.siren); triggers = c.lenient(.triggers, d.triggers)
+    sessionLimitH = c.number(.sessionLimitH) ?? d.sessionLimitH; directCalling = c.lenient(.directCalling, d.directCalling); complicationDetail = c.lenient(.complicationDetail, d.complicationDetail)
+  }
+}
+extension PhoneContext {
+  enum K: String, CodingKey { case name, language, readiness, contacts, disguise, demoMode, demoPhone, pinReal, pinDuress, medical, settings, backendUrl, deviceToken, hrBaseline, pregnancyWeek, nextReminder }
+  init(from decoder: Decoder) throws {
+    let c = try decoder.container(keyedBy: K.self)
+    let d = PhoneContext()
+    name = c.lenient(.name, d.name); language = c.lenient(.language, d.language); readiness = c.number(.readiness) ?? 0
+    contacts = c.lenient(.contacts, d.contacts); disguise = c.lenient(.disguise, nil as String?); demoMode = c.lenient(.demoMode, true)
+    demoPhone = c.lenient(.demoPhone, ""); pinReal = c.lenient(.pinReal, nil as PinRecord?); pinDuress = c.lenient(.pinDuress, nil as PinRecord?)
+    medical = c.lenient(.medical, d.medical); settings = c.lenient(.settings, d.settings); backendUrl = c.lenient(.backendUrl, nil as String?)
+    deviceToken = c.lenient(.deviceToken, nil as String?); hrBaseline = c.number(.hrBaseline); pregnancyWeek = c.number(.pregnancyWeek).map { Int($0) }
+    nextReminder = c.lenient(.nextReminder, nil as String?)
+  }
+}
+
 /// One step of the phone's SOS plan, shown as a timeline on the watch.
 struct SosStep: Codable, Identifiable, Equatable { var id: String; var text: String; var state: String; var t: Double }
 struct SosStatus: Codable, Equatable {

@@ -23,6 +23,7 @@ final class WatchDelegate: NSObject, WKApplicationDelegate {
     PhoneLink.shared.activate()
     Notifications.register()
     FallMonitor.shared.start()
+    TestHooks.run()
   }
 }
 

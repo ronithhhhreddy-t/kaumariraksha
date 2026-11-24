@@ -10,8 +10,17 @@ enum Notifications {
     let ok = UNNotificationAction(identifier: "ok", title: AppModel.shared.t("imOk"), options: [])
     let help = UNNotificationAction(identifier: "help", title: AppModel.shared.t("needHelp"), options: [.destructive])
     c.setNotificationCategories([UNNotificationCategory(identifier: checkInCategory, actions: [ok, help], intentIdentifiers: [], options: [])])
-    c.requestAuthorization(options: [.alert, .sound, .badge]) { _, _ in }
     c.delegate = NotificationDelegate.shared
+    // No permission prompt at launch: a system alert makes the app inactive (and WatchConnectivity
+    // unreachable) while the user may be opening the app to call for help. We ask in context instead
+    // (the "Allow check-in alerts" button on HomeView), after saying why.
+  }
+
+  static func needsPermission() async -> Bool {
+    await UNUserNotificationCenter.current().notificationSettings().authorizationStatus == .notDetermined
+  }
+  static func requestPermission() async {
+    _ = try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge])
   }
 
   static func scheduleCheckIn(id: String, question: String) {

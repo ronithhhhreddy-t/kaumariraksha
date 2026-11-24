@@ -45,11 +45,22 @@ final class PhoneLink: NSObject, WCSessionDelegate {
     return "unavailable"
   }
 
+  /// Ask the iPhone for the current SOS snapshot (answered with sos.status). Not queued: a stale answer is useless.
+  func requestStatus() {
+    guard reachable else { return }
+    send("status.request", guaranteed: false)
+  }
+
   // MARK: receive
   private func handle(_ m: [String: Any]) {
     let id = m["id"] as? String ?? UUID().uuidString
-    if seen.contains(id) { return }
-    seen.insert(id)
+    // De-duplicate action messages (check-in, reminder, erase). sos.status is a full snapshot keyed by the
+    // incident id, so every update must be applied.
+    if m["type"] as? String != "sos.status" {
+      if seen.contains(id) { return }
+      seen.insert(id)
+    }
+    watchLog.notice("received \(m["type"] as? String ?? "?", privacy: .public) id=\(id, privacy: .public)")
     DispatchQueue.main.async {
       self.model.phoneLastSeen = Date()
       switch m["type"] as? String {
@@ -76,7 +87,11 @@ final class PhoneLink: NSObject, WCSessionDelegate {
   }
 
   private func applyContext(_ ctx: [String: Any]) {
-    guard let d = try? JSONSerialization.data(withJSONObject: ctx), let c = try? JSONDecoder().decode(PhoneContext.self, from: d) else { return }
+    watchLog.notice("context update: \(ctx.keys.count) keys, pins=\(ctx["pinReal"] != nil)")
+    guard let d = try? JSONSerialization.data(withJSONObject: ctx) else { watchLog.error("context: not JSON-serialisable"); return }
+    let c: PhoneContext
+    do { c = try JSONDecoder().decode(PhoneContext.self, from: d) } catch { watchLog.error("context decode failed: \(String(describing: error), privacy: .public)"); return }
+    watchLog.notice("context applied: lang=\(c.language, privacy: .public) contacts=\(c.contacts.count) pinReal=\(c.pinReal != nil) pinDuress=\(c.pinDuress != nil) demo=\(c.demoMode)")
     DispatchQueue.main.async { self.model.context = c }
   }
 
@@ -87,6 +102,7 @@ final class PhoneLink: NSObject, WCSessionDelegate {
       self.model.phoneReachable = session.isReachable
     }
     if !session.receivedApplicationContext.isEmpty { applyContext(session.receivedApplicationContext) }
+    if session.isReachable { requestStatus() }
   }
   func sessionReachabilityDidChange(_ session: WCSession) {
     DispatchQueue.main.async {
@@ -95,7 +111,7 @@ final class PhoneLink: NSObject, WCSessionDelegate {
       if was && !session.isReachable && self.model.sos?.phase == "active" {
         self.model.log.add("iPhone unreachable since \(Date().formatted(date: .omitted, time: .shortened))", kind: "warn")
       }
-      if session.isReachable { SosController.shared.phoneCameBack() }
+      if session.isReachable { self.requestStatus(); SosController.shared.phoneCameBack() }
     }
   }
   func session(_ session: WCSession, didReceiveMessage message: [String: Any]) { handle(message) }

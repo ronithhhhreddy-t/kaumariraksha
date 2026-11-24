@@ -23,6 +23,52 @@ Honest status: what was run, on what, and where targets were **missed**.
 | Admin portal (`apps/admin`, Vite) | ✅ typechecks and builds |
 | Android | not built (planned) |
 | Real iPhone / Apple Watch | not tested (needs a signing team) |
+| Native Liquid Glass tab bar (iOS 27.2 simulator) | ✅ glass capsule (4 tabs) + separate Sakhi search circle, minimises on scroll, bottom SOS accessory, Telugu labels |
+
+## 2b. iPhone ↔ Apple Watch round trip (simulators, 24 Nov 2026)
+
+Pair: iPhone 18 Pro Max (iOS 27.2) ↔ Apple Watch Series 12 46 mm (watchOS 27.2), Release build, demo mode,
+Telugu UI. Watch actions use the demo-only launch hooks in docs/WATCH_CRITICAL_TESTS.md (they call the same
+`SosController` code as the ring). Evidence: both system logs (`in.mother001.watch`, `[mother-sos]`) and
+screenshots. No real number was dialled or messaged.
+
+| # | Test | Result |
+|---|---|---|
+| R1 | SOS on the watch → iPhone | ✅ iPhone SOS sheet in ~2 s, source=watch; watch “Sent to your iPhone”, then the iPhone's steps |
+| R2 | iPhone app killed mid-SOS, reopened | ✅ the same incident resumes; the watch keeps showing it |
+| R3 | Cancel on the iPhone with 1234 | ✅ cancelled on both |
+| R4 | Watch PIN 9999 (coercer) | ✅ watch shows “SOS cancelled”; the iPhone incident stays active and silent and also shows “cancelled” |
+| R5 | Stop a silent SOS later | ✅ SOS history → “Private: check with PIN” → 1234 → “I'm safe — stop it”; 9999 there changes nothing |
+| R6 | Hold SOS on the iPhone → watch | ✅ watch shows the live steps in Telugu, same timer (±1 s) |
+| R7 | Cancel on the watch with 1234 | ✅ iPhone incident cancelled |
+| R8 | iPhone shut down, SOS on the watch | ✅ WatchConnectivity still said “reachable” (stale); no ack in 5 s → “Queued”, call buttons, no-server notice |
+| R9 | iPhone booted and app opened after R8 | ✅ the queued SOS arrived; exactly **one** incident (source=watch) |
+| R10 | Watch app opened while an iPhone SOS runs, then cancel 1234 on the watch | ✅ `status.request` sent on activation; the SOS shows on the watch 3.4 s later; the cancel reached the iPhone in 0.3 s |
+
+Bugs these runs found, all fixed:
+1. WatchConnectivity rejected phone messages containing `null` (`WCErrorCodePayloadUnsupportedTypes`) → payloads
+   are cleaned to property-list types.
+2. The watch asked for notification and location permission at launch; the system prompt made the app inactive
+   and broke messaging → a contextual “Allow alerts & location” button; nothing is asked during an SOS.
+3. **Security:** the watch could not decode the phone's context (PBKDF2 iterations arrived as a decimal), so it
+   silently had no PIN records and its cancel accepted any digits → tolerant decoding, and with no PIN records
+   the watch now refuses to cancel (“Cancel on your iPhone”).
+4. `sos.status` updates were de-duplicated by incident id, so the watch froze on the first one → snapshots are
+   always applied, and a trailing push makes sure the final state arrives.
+5. The phone pushed a status every second → only when something visible changes.
+6. After the iPhone died, WatchConnectivity kept reporting it reachable and the watch waited → 5 s ack watchdog,
+   then queue + fallbacks.
+7. The simulator reports battery −1, which was read as a flat battery → ignored.
+8. The Telugu SOS ring title was cut off → two lines + scaling.
+9. A duress (silent) SOS could not be stopped later → private PIN check in SOS history.
+10. “SOS SOS active” (the `sos` symbol repeated the word), repeated audio-chunk lines pushing the steps off the
+    watch screen, and three English watch strings → beacon symbol, one line per action, te / hi / en strings.
+11. A watch app opened mid-SOS showed the idle screen until the next change on the iPhone → the watch sends
+    `status.request` when it connects and the iPhone answers at once.
+
+Not covered on the simulator: fall detection (entitlement), Walk With Me heart-rate scenarios, Double Tap,
+LTE watch without the iPhone, battery drain. The step texts the iPhone sends (plan lines such as “record audio —
+done …”) are English in every language (LIMITATIONS.md).
 
 ## 3. On-device AI — evaluation
 

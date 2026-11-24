@@ -18,7 +18,7 @@ struct ActiveSOSView: View {
         ScrollView {
           VStack(alignment: .leading, spacing: 8) {
             HStack {
-              Label(sos.kind == "medical" ? model.t("medicalSos") : model.t("sosActive"), systemImage: "sos").font(.headline).foregroundStyle(Theme.accent)
+              Label(sos.kind == "medical" ? model.t("medicalSos") : model.t("sosActive"), systemImage: sos.kind == "medical" ? "cross.case.fill" : "light.beacon.max.fill").font(.headline).foregroundStyle(Theme.accent)
               Spacer()
               Text(Date(timeIntervalSince1970: sos.startedAt / 1000), style: .timer).font(.system(.body, design: .rounded).monospacedDigit())
             }
@@ -144,7 +144,8 @@ struct PinPadView: View {
     if k != "OK" { if pin.count < 6 { pin.append(k) }; return }
     guard pin.count >= 4 else { return }
     switch SosController.shared.cancel(pin: pin) {
-    case .cancelled, .fakeCancelled, .noPin: done(true)
+    case .cancelled, .fakeCancelled: done(true)
+    case .noPin: message = model.t("wCancelOnPhone")
     case .wrong: message = model.t("wrongPin"); Haptics.play(.error)
     case .locked(let s): message = model.t("tooManyTries", ["s": Int(s)]); Haptics.play(.error)
     }

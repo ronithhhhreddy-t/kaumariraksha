@@ -37,7 +37,7 @@ export default function Shield() {
       <Screen>
         {s.settings.demo ? <Banner text={t('demoBanner')} tone="warn" icon="theatermasks.fill" /> : null}
         {inc ? (
-          <Hero g="rose" onPress={() => router.push('/sos')}><Row><Icon name="sos" color="#fff" /><T v="h2" color="#fff">{t('sosActive')}</T></Row><T color="#ffd6de">{t('helpOnWay')} · {tr('tap for details', 'వివరాలకు నొక్కండి', 'विवरण के लिए दबाएँ')}</T></Hero>
+          <Hero g="rose" onPress={() => router.push('/sos')}><Row><Icon name="light.beacon.max.fill" color="#fff" /><T v="h2" color="#fff">{t('sosActive')}</T></Row><T color="#ffd6de">{t('helpOnWay')} · {tr('tap for details', 'వివరాలకు నొక్కండి', 'विवरण के लिए दबाएँ')}</T></Hero>
         ) : null}
 
         <Hero g="dusk">

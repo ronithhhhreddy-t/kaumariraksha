@@ -92,15 +92,21 @@ export function dispatch(e: agent.AgentEvent, origin: agent.Origin = 'user') {
   apply(agent.reduce(inc, { ...e, at: Date.now(), origin } as agent.Event));
 }
 
+let lastLogged = '';
+let lastVisible = '';
 function apply(r: agent.Reduced) {
   const inc = r.incident;
+  // one system-log line per state change (no personal data): lets testers follow a silent SOS
+  const sig = `${inc.id} ${inc.phase} silent=${inc.silent} displayCancelled=${inc.displayCancelled} steps=${Object.keys(inc.steps).length} source=${inc.source}`;
+  if (sig !== lastLogged) { lastLogged = sig; console.log(`[mother-sos] ${sig}`); }
   const done = ['resolved', 'cancelled', 'dismissed'].includes(inc.phase);
   update((s) => ({ incident: inc, history: done ? [inc, ...s.history.filter((h) => h.id !== inc.id)].slice(0, 50) : s.history, duressLock: done && inc.phase === 'resolved' ? false : s.duressLock }), { now: true });
   if (done) setTimeout(() => { if (getState().incident?.id === inc.id) update(() => ({ incident: null })); }, 2500);
   for (const e of r.effects) runEffect(e, inc).catch((err) => console.warn('effect failed', e.kind, err));
   ensureTicker(inc);
   listeners.forEach((fn) => fn(inc));
-  pushStatusToWatch(inc);
+  const visible = `${inc.id}|${inc.phase}|${inc.silent}|${inc.displayCancelled}|${inc.timeline.length}`;
+  if (visible !== lastVisible) { lastVisible = visible; pushStatusToWatch(inc); }
 }
 
 function ensureTicker(inc: agent.Incident) {
@@ -272,12 +278,29 @@ function stopAll() {
 export function statusMessage(inc: agent.Incident) {
   return {
     type: 'sos.status', id: inc.id, phase: inc.phase, kind: inc.kind, silent: inc.silent, displayCancelled: inc.displayCancelled, startedAt: inc.startedAt, via: 'phone',
-    steps: inc.timeline.filter((e) => e.kind !== 'plan').slice(-10).map((e, i) => ({ id: `${inc.id}:${i}:${e.t}`, text: e.text, state: e.kind === 'ok' ? 'done' : e.kind === 'bad' ? 'failed' : e.kind === 'warn' ? 'queued' : 'info', t: e.t })),
+    steps: watchSteps(inc.timeline).map(([key, e]) => ({ id: `${inc.id}:${key}`, text: e.text, state: e.kind === 'ok' ? 'done' : e.kind === 'bad' ? 'failed' : e.kind === 'warn' ? 'queued' : 'info', t: e.t })),
   };
 }
+/** Latest line per action ("record audio — done: 5 chunks" replaces "… 4 chunks"), most recent last, max 10. */
+export function watchSteps(timeline: agent.Incident['timeline']) {
+  const latest = new Map<string, agent.Incident['timeline'][number]>();
+  for (const e of timeline) {
+    if (e.kind === 'plan') continue;
+    const key = e.text.split(' — ')[0];
+    latest.delete(key);
+    latest.set(key, e);
+  }
+  return [...latest.entries()].slice(-10);
+}
+// At most one push per 800 ms, but ALWAYS a trailing push, so the watch ends on the latest state.
 let lastPush = 0;
+let trailing: ReturnType<typeof setTimeout> | null = null;
 function pushStatusToWatch(inc: agent.Incident) {
-  if (Date.now() - lastPush < 800 && inc.phase === 'active') return;
+  const wait = 800 - (Date.now() - lastPush);
+  if (wait > 0 && inc.phase === 'active') {
+    if (!trailing) trailing = setTimeout(() => { trailing = null; const cur = getState().incident; if (cur) pushStatusToWatch(cur); }, wait);
+    return;
+  }
   lastPush = Date.now();
   watch.send(statusMessage(inc)).catch(() => {});
 }
@@ -292,6 +315,11 @@ export function handleWatchMessage(m: Record<string, unknown>) {
       trigger((m.silent ? 'watch-silent' : (m.source as agent.TriggerSource)) || 'watch', { silent: Boolean(m.silent), kind: m.kind === 'medical' ? 'medical' : 'safety', fix: loc ? { ...loc, src: 'watch', t: Date.now() } : null, origin: 'watch' });
       break;
     case 'sos.cancel': dispatch({ type: 'CANCEL', pin: m.pinType === 'duress' ? 'duress' : 'real' }, 'watch'); break;
+    case 'status.request': {
+      const cur = getState().incident;
+      if (cur && ['countdown', 'checkin', 'active'].includes(cur.phase)) { lastPush = Date.now(); watch.send(statusMessage(cur)).catch(() => {}); }
+      break;
+    }
     case 'checkin.reply': dispatch({ type: 'CHECKIN_REPLY', answer: m.answer === 'help' ? 'help' : 'ok' }, 'watch'); break;
     default: break;
   }

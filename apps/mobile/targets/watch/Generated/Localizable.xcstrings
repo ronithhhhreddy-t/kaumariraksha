@@ -2049,6 +2049,75 @@
         }
       }
     },
+    "wNoServer": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No server set up — use the call buttons below"
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "సర్వర్ సెటప్ లేదు — కింది కాల్ బటన్లు వాడండి"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सर्वर सेट नहीं है — नीचे दिए कॉल बटन इस्तेमाल करें"
+          }
+        }
+      }
+    },
+    "wServerRetry": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Server not reachable — retrying in 30 s"
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "సర్వర్ అందడం లేదు — 30 సెకన్లలో మళ్లీ ప్రయత్నిస్తాం"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सर्वर से संपर्क नहीं — 30 सेकंड में फिर कोशिश"
+          }
+        }
+      }
+    },
+    "wSirenOn": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siren on"
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "సైరన్ ఆన్"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सायरन चालू"
+          }
+        }
+      }
+    },
     "wViaServer": {
       "extractionState": "manual",
       "localizations": {
@@ -2390,6 +2459,75 @@
           "stringUnit": {
             "state": "translated",
             "value": "सप्ताह %@"
+          }
+        }
+      }
+    },
+    "wAllowAlerts": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allow alerts & location"
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "హెచ్చరికలు, స్థానం అనుమతించండి"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अलर्ट और लोकेशन की अनुमति दें"
+          }
+        }
+      }
+    },
+    "wAllowAlertsWhy": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "So MOTHER can ask “Are you okay?” and send your location if your iPhone is away"
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MOTHER “మీరు బాగున్నారా?” అని అడగడానికి, iPhone దగ్గర లేకపోతే మీ స్థానం పంపడానికి"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ताकि MOTHER “क्या आप ठीक हैं?” पूछ सके और iPhone पास न हो तो आपकी लोकेशन भेज सके"
+          }
+        }
+      }
+    },
+    "wCancelOnPhone": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set your PINs on the iPhone first — cancel there"
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ముందు iPhoneలో PINలు సెట్ చేయండి — అక్కడ రద్దు చేయండి"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "पहले iPhone पर PIN सेट करें — वहीं रद्द करें"
           }
         }
       }

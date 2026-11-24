@@ -7,6 +7,13 @@ import CommonCrypto
 public struct PinRecord: Codable, Equatable {
   public var salt: String; public var verifySalt: String; public var hash: String; public var iterations: Int
   public init(salt: String, verifySalt: String, hash: String, iterations: Int) { self.salt = salt; self.verifySalt = verifySalt; self.hash = hash; self.iterations = iterations }
+  enum CodingKeys: String, CodingKey { case salt, verifySalt, hash, iterations }
+  public init(from decoder: Decoder) throws {
+    let c = try decoder.container(keyedBy: CodingKeys.self)
+    salt = try c.decode(String.self, forKey: .salt); verifySalt = try c.decode(String.self, forKey: .verifySalt); hash = try c.decode(String.self, forKey: .hash)
+    // JavaScript numbers can arrive as 250000.0
+    if let i = try? c.decode(Int.self, forKey: .iterations) { iterations = i } else { iterations = Int(try c.decode(Double.self, forKey: .iterations)) }
+  }
 }
 public struct PinGuard: Codable, Equatable { public var fails: Int = 0; public var until: Double = 0; public init(fails: Int = 0, until: Double = 0) { self.fails = fails; self.until = until } }
 public enum PinResult: String { case real, duress, wrong, locked, nopin }

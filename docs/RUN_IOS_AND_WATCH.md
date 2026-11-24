@@ -126,11 +126,14 @@ Never edit `ios/` by hand — it is regenerated.
 
 **iPhone**
 1. Onboarding: Quick (≈ 2 min) vs Full. Kill the app mid-way and reopen: it resumes on the same step.
-2. Native tab bar: Shield (separate prominent button), Safe Map, Mother, Yojana, Sakhi (search tab:
-   the bar becomes “Ask Sakhi or search”). Scroll down: the bar minimises; the accessory shows status + SOS.
+2. Native tab bar (iOS 26+ Liquid Glass; `expo-router/native-tabs` wraps the same UITabBarController as
+   React Navigation's native bottom tabs): a glass capsule with Shield, Safe Map, Mother, Yojana, and Sakhi
+   as the separate round search button (tap → “Ask Sakhi or search”). Scroll down: the bar minimises; the
+   bottom accessory shows status + SOS (inline next to the minimised bar).
 3. Hold SOS 3 s (accessory or the big ring). A tap does nothing. The status sheet shows the plan,
    a live timeline, the escalation ladder (20 s steps in fast demo) and a demo “I'm on it” button.
 4. Cancel with **1234** → cancelled. Cancel with **9999** → shows “SOS cancelled” but continues silently.
+   Later, in a safe moment: Shield → SOS history → “Private: check with PIN” → **1234** → “I'm safe — stop it”.
 5. Settings → Disguise → Calc+, then Settings → “Lock now”. Type `1234` then `=` → real app;
    `9999` then `=` → calculator shows 9999 and a silent SOS starts (check Shield → SOS history).
 6. Shield → Safe Mode → Start (allow microphone). Try the scene buttons (TV scream, crackers, baby crying,
@@ -142,13 +145,15 @@ Never edit `ios/` by hand — it is regenerated.
 11. Sakhi → Scam checker: paste a “digital arrest” message.
 
 **Apple Watch** (with the iPhone app running)
+0. First time: tap “Allow alerts & location” on the watch home. Nothing is ever asked during an SOS.
 1. Hold the SOS ring 3 s → the iPhone starts the SOS; the watch shows each step ticking.
 2. Scroll (Digital Crown) → Quick actions: Silent SOS, Medical SOS, Fake call, Walk With Me, I'm safe.
 3. Active SOS → Cancel → PIN pad: `1234` cancels; `9999` shows “SOS cancelled” and continues silently.
 4. Phone unreachable: stop the iPhone app (or `xcrun simctl shutdown "iPhone 18 Pro Max"`), hold SOS on the
    watch → “Queued — will send when connected”; boot the phone and open the app → exactly one incident.
 5. Walk With Me → Start: HealthKit asks for heart rate; the simulator supplies workout heart-rate data.
-6. Fall detection uses Apple's entitlement (not granted yet). Build with `-DFALL_ENTITLEMENT` once granted,
+6. Start an SOS on the iPhone, then open the watch app: it shows the running SOS within a few seconds.
+7. Fall detection uses Apple's entitlement (not granted yet). Build with `-DFALL_ENTITLEMENT` once granted,
    then Simulator → Features → Simulate Fall.
 
 ## Troubleshooting

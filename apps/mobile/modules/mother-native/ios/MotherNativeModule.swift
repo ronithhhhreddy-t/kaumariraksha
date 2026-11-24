@@ -89,8 +89,18 @@ final class WatchLink: NSObject, WCSessionDelegate {
 
   func drain() -> [[String: Any]] { q.sync { let p = pending; pending.removeAll(); return p } }
 
+  /// WatchConnectivity accepts property-list types only. JavaScript null arrives as NSNull, which makes the
+  /// whole payload fail (WCErrorCodePayloadUnsupportedTypes) — drop nulls recursively before sending.
+  static func plist(_ v: Any) -> Any? {
+    if v is NSNull { return nil }
+    if let d = v as? [String: Any] { var o: [String: Any] = [:]; for (k, x) in d { if let c = plist(x) { o[k] = c } }; return o }
+    if let a = v as? [Any] { return a.compactMap { plist($0) } }
+    return v
+  }
+
   /// Live message when reachable (with reply), otherwise guaranteed queued delivery (transferUserInfo).
-  func send(_ message: [String: Any]) -> String {
+  func send(_ raw: [String: Any]) -> String {
+    let message = (WatchLink.plist(raw) as? [String: Any]) ?? [:]
     guard WCSession.isSupported(), WCSession.default.activationState == .activated else { return "unsupported" }
     let s = WCSession.default
     guard s.isPaired, s.isWatchAppInstalled else { return "no-watch-app" }
@@ -104,7 +114,7 @@ final class WatchLink: NSObject, WCSessionDelegate {
 
   func updateContext(_ ctx: [String: Any]) -> Bool {
     guard WCSession.isSupported(), WCSession.default.activationState == .activated, WCSession.default.isPaired else { return false }
-    do { try WCSession.default.updateApplicationContext(ctx); return true } catch { return false }
+    do { try WCSession.default.updateApplicationContext((WatchLink.plist(ctx) as? [String: Any]) ?? [:]); return true } catch { return false }
   }
 
   private func deliver(_ msg: [String: Any]) {

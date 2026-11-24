@@ -6,6 +6,7 @@ import SwiftUI
 struct HomeView: View {
   @Environment(AppModel.self) private var model
   @Environment(\.isLuminanceReduced) private var dimmed
+  @State private var askAlerts = false
 
   var body: some View {
     VStack(spacing: 6) {
@@ -17,11 +18,19 @@ struct HomeView: View {
       SOSRing(title: model.t("wHoldSos"), silent: false) { SosController.shared.start(source: "hold") }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .opacity(dimmed ? 0.6 : 1)
+      if askAlerts {
+        Button { Task { await Notifications.requestPermission(); SosController.shared.requestLocationPermission(); askAlerts = await Notifications.needsPermission() } } label: {
+          Label(model.t("wAllowAlerts"), systemImage: "bell.badge").font(.system(size: 12, weight: .semibold))
+        }
+        .buttonStyle(.bordered)
+        .accessibilityHint(model.t("wAllowAlertsWhy"))
+      }
       if model.context.demoMode {
         Text(model.t("demoBanner")).font(.system(size: 10)).foregroundStyle(Theme.warning).multilineTextAlignment(.center).lineLimit(2)
       }
     }
     .padding(.horizontal, 4)
+    .task { askAlerts = await Notifications.needsPermission() || SosController.shared.locationNeedsPermission }
     .containerBackground(Theme.gradient("rose").opacity(0.55), for: .tabView)
   }
 }
@@ -47,7 +56,7 @@ struct SOSRing: View {
         Circle().trim(from: 0, to: progress).stroke(Color.white, style: StrokeStyle(lineWidth: 8, lineCap: .round)).rotationEffect(.degrees(-90))
         VStack(spacing: 2) {
           Image(systemName: silent ? "bell.slash.fill" : "sos").font(.system(size: size * 0.22, weight: .bold))
-          Text(pressing ? "\(max(1, Int(holdSeconds) - ticks))" : title).font(.system(size: pressing ? size * 0.16 : 12, weight: .semibold)).multilineTextAlignment(.center).padding(.horizontal, 10)
+          Text(pressing ? "\(max(1, Int(holdSeconds) - ticks))" : title).font(.system(size: pressing ? size * 0.16 : 12, weight: .semibold)).multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.5).padding(.horizontal, size * 0.14)
         }
         .foregroundStyle(.white)
       }

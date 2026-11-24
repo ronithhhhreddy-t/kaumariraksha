@@ -11,7 +11,8 @@ seen ids, so a message that arrives live AND queued creates one incident.
 | watch → phone | `checkin.reply` | `answer`: ok \| help |
 | watch → phone | `fakecall.start`, `walk.start`, `walk.stop` | `saved?` |
 | watch → phone | `share.location` | `location` |
-| phone → watch | `sos.status` | `phase`, `kind`, `silent`, `displayCancelled`, `startedAt`, `steps[]` {id, text, state, t} |
+| watch → phone | `status.request` | — (sent when the watch session activates or the phone becomes reachable; not queued). The phone answers with `sos.status` if an SOS is running |
+| phone → watch | `sos.status` | `phase`, `kind`, `silent`, `displayCancelled`, `startedAt`, `steps[]` {id, text, state, t} — pushed only when something visible changes (max one per 800 ms, always a trailing push) and on `status.request`. `steps` keeps the latest line per action, max 10 |
 | phone → watch | `checkin.ask` | `question`, `timeout` (s) |
 | phone → watch | `reminder` | `text` |
 | phone → watch | `erase` | — (wipe watch data) |

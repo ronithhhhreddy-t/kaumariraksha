@@ -17,6 +17,8 @@
 - The installed watch app name / icon can't change per disguise (named neutrally “MOTHER”).
 - Live heart rate needs an active session; HealthKit history alone is not real-time.
 - On-watch keyword spotting during a session is designed (setting exists) but **not implemented** yet.
+- SOS step texts from the coordinator (“record audio — done …”) are English on the iPhone plan card and the
+  watch, in every language; screen chrome, buttons and alerts are translated.
 - WatchConnectivity can wake the iPhone app only in some cases; a queued SOS is delivered when the iPhone app
   next runs. With the backend, the watch posts directly.
 

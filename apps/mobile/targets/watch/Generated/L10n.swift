@@ -93,6 +93,9 @@ enum L10n {
     "wBattery": ["en": "Battery", "te": "బ్యాటరీ", "hi": "बैटरी"],
     "wLocation": ["en": "Location", "te": "స్థానం", "hi": "लोकेशन"],
     "wQueued": ["en": "Queued — will send when connected", "te": "క్యూలో ఉంది — కనెక్ట్ అయ్యాక పంపుతాం", "hi": "कतार में — जुड़ते ही भेजेंगे"],
+    "wNoServer": ["en": "No server set up — use the call buttons below", "te": "సర్వర్ సెటప్ లేదు — కింది కాల్ బటన్లు వాడండి", "hi": "सर्वर सेट नहीं है — नीचे दिए कॉल बटन इस्तेमाल करें"],
+    "wServerRetry": ["en": "Server not reachable — retrying in 30 s", "te": "సర్వర్ అందడం లేదు — 30 సెకన్లలో మళ్లీ ప్రయత్నిస్తాం", "hi": "सर्वर से संपर्क नहीं — 30 सेकंड में फिर कोशिश"],
+    "wSirenOn": ["en": "Siren on", "te": "సైరన్ ఆన్", "hi": "सायरन चालू"],
     "wViaServer": ["en": "Sent through the server", "te": "సర్వర్ ద్వారా పంపాం", "hi": "सर्वर से भेजा गया"],
     "wViaPhone": ["en": "Sent to your iPhone", "te": "మీ iPhoneకి పంపాం", "hi": "आपके iPhone को भेजा गया"],
     "wEnterPinCancel": ["en": "Enter PIN to cancel", "te": "రద్దుకు PIN ఇవ్వండి", "hi": "रद्द करने के लिए PIN डालें"],
@@ -108,6 +111,9 @@ enum L10n {
     "wSosSent": ["en": "SOS started", "te": "SOS మొదలైంది", "hi": "SOS शुरू हुआ"],
     "wFallDetected": ["en": "It looks like you fell", "te": "మీరు పడిపోయినట్టు అనిపిస్తోంది", "hi": "लगता है आप गिर गईं"],
     "wWeek": ["en": "Week {n}", "te": "{n}వ వారం", "hi": "सप्ताह {n}"],
+    "wAllowAlerts": ["en": "Allow alerts & location", "te": "హెచ్చరికలు, స్థానం అనుమతించండి", "hi": "अलर्ट और लोकेशन की अनुमति दें"],
+    "wAllowAlertsWhy": ["en": "So MOTHER can ask “Are you okay?” and send your location if your iPhone is away", "te": "MOTHER “మీరు బాగున్నారా?” అని అడగడానికి, iPhone దగ్గర లేకపోతే మీ స్థానం పంపడానికి", "hi": "ताकि MOTHER “क्या आप ठीक हैं?” पूछ सके और iPhone पास न हो तो आपकी लोकेशन भेज सके"],
+    "wCancelOnPhone": ["en": "Set your PINs on the iPhone first — cancel there", "te": "ముందు iPhoneలో PINలు సెట్ చేయండి — అక్కడ రద్దు చేయండి", "hi": "पहले iPhone पर PIN सेट करें — वहीं रद्द करें"],
     "wNextVaccine": ["en": "Next vaccine", "te": "తదుపరి టీకా", "hi": "अगला टीका"],
   ]
   static func t(_ key: String, _ lang: String, _ vars: [String: CustomStringConvertible] = [:]) -> String {
