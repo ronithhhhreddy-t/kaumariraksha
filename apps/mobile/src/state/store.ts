@@ -1,0 +1,179 @@
+// On-device state, encrypted at rest. One JSON document, AES-256-GCM with a random 32-byte device key kept
+// in the iOS Keychain (expo-secure-store, "this device only"). Nothing here leaves the phone unless the user
+// shares it (SOS, a trip she starts, or a missed check-in) — DPDP Act 2023: data export and erase-all below.
+// React components read it with useStore(selector); writes go through update() and are saved debounced.
+import { useSyncExternalStore } from 'react';
+import * as SecureStore from 'expo-secure-store';
+import { File, Paths } from 'expo-file-system';
+import * as ExpoCrypto from 'expo-crypto';
+import { crypto as C, agent, type PinGuard, type ArrivalTimer } from '@mother/core';
+import type { LadderContact } from '@mother/core';
+
+C.setRandomSource((n) => ExpoCrypto.getRandomBytes(n));
+
+export type Lang = 'en' | 'te' | 'hi';
+export interface Contact extends LadderContact { id: string; relation?: string; whatsapp?: boolean; liveLocation?: boolean; order: number }
+export interface Child { id: string; name: string; dob: string; qrToken: string; photo?: string | null }
+export interface VaultItem { id: string; kind: 'note' | 'photo' | 'recording' | 'document'; title: string; createdAt: number; sha256: string; enc: C.EncryptedBlob | null; file?: string; lat?: number; lng?: number; incidentId?: string }
+export interface Medical { blood: string; conditions: string; allergies: string; medicines: string; access: string; pregnant: boolean; dueDate: string; children: number; doctor: string; pmjay: string }
+export interface Settings {
+  lang: Lang;
+  theme: 'auto' | 'light' | 'dark';
+  textScale: 'normal' | 'large' | 'xlarge';
+  reduceMotion: boolean;
+  demo: boolean;
+  fastDemo: boolean;
+  demoPhone: string;
+  useDemoLocation: boolean;
+  disguise: 'none' | 'calc' | 'notely' | 'skycast' | 'ruchi' | 'raaga' | 'paylite';
+  codeWord: string;
+  triggers: { hold: boolean; voice: boolean; codeWord: boolean; shake: boolean; safeMode: boolean; wearable: boolean; widget: boolean; arrival: boolean; fall: boolean };
+  sensitivity: 'low' | 'normal' | 'high';
+  festivalMode: boolean;
+  callTarget: 'contact1' | '112';
+  siren: boolean;
+  hapticOnly: boolean;
+  biometrics: boolean;
+  backendUrl: string;
+  watch: { directCalling: boolean; complicationDetail: boolean; sessionLimitH: number; kws: boolean };
+}
+export interface Profile { name: string; ageGroup: string; phone: string; sosLang: Lang; home: { lat: number; lng: number; label: string } | null; work: { lat: number; lng: number; label: string } | null; birthYear: string; hrBaseline: number | null }
+export interface AppState {
+  version: 3;
+  onboarding: { done: boolean; step: number; path: 'quick' | 'full' | null; skipped: string[] };
+  profile: Profile;
+  medical: Medical;
+  settings: Settings;
+  contacts: Contact[];
+  asha: { name: string; phone: string; share: boolean };
+  children: Child[];
+  vaccineGiven: Record<string, number>;
+  pins: { real: C.PinRecord | null; duress: C.PinRecord | null; recoveryHash: string | null };
+  pinGuard: PinGuard;
+  /** a duress session is running: the real app stays unreachable until resolved */
+  duressLock: boolean;
+  incident: agent.Incident | null;
+  history: agent.Incident[];
+  vault: VaultItem[];
+  arrival: ArrivalTimer | null;
+  manasu: { at: number; score: number; crisis: boolean }[];
+  reports: { id: string; lat: number; lng: number; category: string; severity: number; createdAt: number }[];
+  smsQueue: { id: string; to: string; body: string; tries: number; status: 'queued' | 'sent' | 'failed'; incidentId: string }[];
+  recent: string[];
+}
+
+export const DEFAULT_STATE: AppState = {
+  version: 3,
+  onboarding: { done: false, step: 0, path: null, skipped: [] },
+  profile: { name: '', ageGroup: '', phone: '', sosLang: 'te', home: null, work: null, birthYear: '', hrBaseline: null },
+  medical: { blood: '', conditions: '', allergies: '', medicines: '', access: '', pregnant: false, dueDate: '', children: 0, doctor: '', pmjay: '' },
+  settings: {
+    lang: 'en', theme: 'auto', textScale: 'normal', reduceMotion: false,
+    demo: true, fastDemo: true, demoPhone: '', useDemoLocation: true,
+    disguise: 'none', codeWord: 'Amma, perugu teesukuravali',
+    triggers: { hold: true, voice: true, codeWord: true, shake: false, safeMode: false, wearable: true, widget: true, arrival: true, fall: true },
+    sensitivity: 'normal', festivalMode: false, callTarget: '112', siren: false, hapticOnly: false, biometrics: false, backendUrl: '',
+    watch: { directCalling: false, complicationDetail: false, sessionLimitH: 2, kws: false },
+  },
+  contacts: [],
+  asha: { name: '', phone: '', share: false },
+  children: [],
+  vaccineGiven: {},
+  pins: { real: null, duress: null, recoveryHash: null },
+  pinGuard: { fails: 0, until: 0 },
+  duressLock: false,
+  incident: null,
+  history: [],
+  vault: [],
+  arrival: null,
+  manasu: [],
+  reports: [],
+  smsQueue: [],
+  recent: [],
+};
+
+let state: AppState = DEFAULT_STATE;
+let loaded = false;
+const subs = new Set<() => void>();
+let key: Uint8Array | null = null;
+const file = () => new File(Paths.document, 'mother-state.enc');
+
+async function deviceKey(): Promise<Uint8Array> {
+  if (key) return key;
+  let k = await SecureStore.getItemAsync('mother.deviceKey');
+  if (!k) {
+    k = C.b64.from(C.randomBytes(32));
+    await SecureStore.setItemAsync('mother.deviceKey', k, { keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY });
+  }
+  key = C.b64.to(k);
+  return key;
+}
+
+function merge<T>(base: T, saved: Partial<T> | undefined): T {
+  if (!saved || typeof saved !== 'object' || Array.isArray(base)) return (saved as T) ?? base;
+  const out = { ...base } as Record<string, unknown>;
+  for (const [k, v] of Object.entries(saved)) {
+    const b = (base as Record<string, unknown>)[k];
+    out[k] = b && typeof b === 'object' && !Array.isArray(b) && v && typeof v === 'object' && !Array.isArray(v) ? merge(b, v as never) : v;
+  }
+  return out as T;
+}
+
+export async function loadState(): Promise<AppState> {
+  if (loaded) return state;
+  try {
+    const f = file();
+    if (f.exists) {
+      const blob = JSON.parse(f.textSync()) as C.EncryptedBlob;
+      state = merge(DEFAULT_STATE, C.decryptJSON<AppState>(await deviceKey(), blob));
+    }
+  } catch (e) {
+    console.warn('state load failed — starting fresh', e);
+    state = DEFAULT_STATE;
+  }
+  loaded = true;
+  subs.forEach((fn) => fn());
+  return state;
+}
+
+let saveTimer: ReturnType<typeof setTimeout> | null = null;
+async function saveNow() {
+  const k = await deviceKey();
+  const f = file();
+  f.write(JSON.stringify(C.encryptJSON(k, state)));
+}
+/** Save soon (debounced); `now` for SOS steps, which must survive an app kill. */
+export function save(now = false) {
+  if (saveTimer) clearTimeout(saveTimer);
+  if (now) { saveNow().catch(() => {}); return; }
+  saveTimer = setTimeout(() => { saveNow().catch(() => {}); }, 400);
+}
+
+export const getState = () => state;
+export function update(fn: (s: AppState) => AppState | Partial<AppState>, opts: { now?: boolean } = {}) {
+  const next = fn(state);
+  state = { ...state, ...next } as AppState;
+  subs.forEach((f) => f());
+  save(opts.now);
+}
+export const setSettings = (p: Partial<Settings>) => update((s) => ({ settings: { ...s.settings, ...p } }));
+
+export function subscribe(fn: () => void) { subs.add(fn); return () => { subs.delete(fn); }; }
+export function useStore<T>(sel: (s: AppState) => T): T {
+  return useSyncExternalStore(subscribe, () => sel(state), () => sel(state));
+}
+export const isLoaded = () => loaded;
+
+/** DPDP: export everything as a JSON object (the user chooses where to send it). */
+export const exportData = () => ({ exportedAt: new Date().toISOString(), app: 'MOTHER:001', version: '3.0.0', data: { ...state, pins: '(hash records not exported)', pinGuard: undefined } });
+
+/** DPDP: erase everything on this phone, including the device key. */
+export async function eraseAll() {
+  state = DEFAULT_STATE;
+  try { file().delete(); } catch { /* no file yet */ }
+  await SecureStore.deleteItemAsync('mother.deviceKey');
+  key = null;
+  subs.forEach((f) => f());
+}
+
+export const uid = (p = '') => p + C.token(9);

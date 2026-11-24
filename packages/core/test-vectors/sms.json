@@ -1,0 +1,78 @@
+[
+ {
+  "input": {
+   "name": "Sravani",
+   "fix": {
+    "lat": 17.7231,
+    "lng": 83.3012,
+    "acc": 12
+   },
+   "battery": 0.14,
+   "kind": "safety",
+   "demo": false,
+   "hour": 21,
+   "minute": 42
+  },
+  "expect": {
+   "text": "SOS Sravani: need help. 17.72310,83.30120 acc12m 21:42 bat14% maps.google.com/?q=17.7231,83.3012",
+   "segments": 1,
+   "encoding": "GSM-7"
+  }
+ },
+ {
+  "input": {
+   "name": "Sravani",
+   "fix": {
+    "lat": 17.7231,
+    "lng": 83.3012,
+    "acc": 12
+   },
+   "battery": 0.14,
+   "kind": "safety",
+   "demo": true,
+   "hour": 21,
+   "minute": 42
+  },
+  "expect": {
+   "text": "[DEMO] SOS Sravani: need help. 17.72310,83.30120 acc12m 21:42 bat14% maps.google.com/?q=17.7231,83.3012",
+   "segments": 1,
+   "encoding": "GSM-7"
+  }
+ },
+ {
+  "input": {
+   "name": "Lakshmi Narasimha Venkata Durga Devi",
+   "fix": {
+    "lat": 18.3273,
+    "lng": 82.8775,
+    "acc": 48
+   },
+   "battery": 0.05,
+   "kind": "medical",
+   "demo": false,
+   "hour": 21,
+   "minute": 42
+  },
+  "expect": {
+   "text": "MEDICAL SOS Lakshmi Narasimha Venkat: need ambulance. 18.32730,82.87750 acc48m 21:42 bat5% maps.google.com/?q=18.3273,82.8775",
+   "segments": 1,
+   "encoding": "GSM-7"
+  }
+ },
+ {
+  "input": {
+   "name": "శ్రావణి",
+   "fix": null,
+   "battery": null,
+   "kind": "safety",
+   "demo": false,
+   "hour": 21,
+   "minute": 42
+  },
+  "expect": {
+   "text": "SOS MOTHER001 user: need help. location unknown 21:42",
+   "segments": 1,
+   "encoding": "GSM-7"
+  }
+ }
+]

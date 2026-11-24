@@ -1,0 +1,34 @@
+{
+  "name": "@mother/admin",
+  "private": true,
+  "version": "3.0.0",
+  "description": "MOTHER:001 Admin Portal — respond, verify, publish signed content packs, ASHA dashboard, insights, audit",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@mother/core": "*",
+    "@mother/ui-tokens": "*",
+    "@tanstack/react-query": "^5.108.4",
+    "@tanstack/react-table": "^8.21.3",
+    "maplibre-gl": "^6.19.0",
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0",
+    "react-hook-form": "^7.92.0",
+    "react-router": "^7.18.6",
+    "recharts": "^3.11.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^5.2.0",
+    "typescript": "^5.9.3",
+    "vite": "^6.4.6",
+    "vitest": "^3.2.7"
+  }
+}

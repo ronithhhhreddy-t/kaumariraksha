@@ -1,0 +1,11 @@
+// In-memory session lock (never persisted). With a disguise on, MOTHER:001 opens as the decoy and only the
+// normal PIN unlocks the real app. The app re-locks after 60 s in the background, or at once when the phone
+// is flipped face-down (panic close).
+let unlocked = false;
+let backgroundAt = 0;
+const subs = new Set<() => void>();
+export const isUnlocked = () => unlocked;
+export function setUnlocked(v: boolean) { unlocked = v; subs.forEach((f) => f()); }
+export const onSession = (f: () => void) => { subs.add(f); return () => { subs.delete(f); }; };
+export const markBackground = () => { backgroundAt = Date.now(); };
+export const shouldRelock = () => backgroundAt > 0 && Date.now() - backgroundAt > 60_000;

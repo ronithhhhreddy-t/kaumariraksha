@@ -1,0 +1,405 @@
+[
+ {
+  "name": "tv scream at home",
+  "input": {
+   "frames": [
+    {
+     "scream": 0.8,
+     "speaker": 0.8,
+     "label": "scream"
+    },
+    {
+     "scream": 0.85,
+     "speaker": 0.8,
+     "label": "scream"
+    },
+    {
+     "scream": 0.9,
+     "speaker": 0.8,
+     "label": "scream"
+    }
+   ],
+   "motion": {
+    "peakG": 1
+   },
+   "context": {
+    "night": false
+   }
+  },
+  "expect": {
+   "decision": "ignore",
+   "kind": "safety",
+   "signals": 0,
+   "sound": true,
+   "physio": false
+  }
+ },
+ {
+  "name": "scream + shake at night",
+  "input": {
+   "frames": [
+    {
+     "scream": 0.8,
+     "speaker": 0.1,
+     "label": "scream"
+    },
+    {
+     "scream": 0.85,
+     "speaker": 0.1,
+     "label": "scream"
+    },
+    {
+     "scream": 0.9,
+     "speaker": 0.1,
+     "label": "scream"
+    }
+   ],
+   "motion": {
+    "peakG": 3.2
+   },
+   "context": {
+    "night": true
+   }
+  },
+  "expect": {
+   "decision": "countdown",
+   "kind": "safety",
+   "signals": 3,
+   "sound": true,
+   "physio": false
+  }
+ },
+ {
+  "name": "festival cracker",
+  "input": {
+   "frames": [
+    {
+     "scream": 0.8,
+     "speaker": 0.1,
+     "label": "cracker"
+    },
+    {
+     "scream": 0.85,
+     "speaker": 0.1,
+     "label": "cracker"
+    },
+    {
+     "scream": 0.9,
+     "speaker": 0.1,
+     "label": "cracker"
+    }
+   ],
+   "context": {
+    "night": true
+   },
+   "festival": true
+  },
+  "expect": {
+   "decision": "ignore",
+   "kind": "safety",
+   "signals": 1,
+   "sound": false,
+   "physio": false
+  }
+ },
+ {
+  "name": "phone playing media",
+  "input": {
+   "frames": [
+    {
+     "scream": 0.8,
+     "speaker": 0.1,
+     "label": "scream"
+    },
+    {
+     "scream": 0.85,
+     "speaker": 0.1,
+     "label": "scream"
+    },
+    {
+     "scream": 0.9,
+     "speaker": 0.1,
+     "label": "scream"
+    }
+   ],
+   "phonePlaying": true,
+   "context": {
+    "night": true
+   },
+   "motion": {
+    "peakG": 3
+   }
+  },
+  "expect": {
+   "decision": "countdown",
+   "kind": "safety",
+   "signals": 2,
+   "sound": true,
+   "physio": false
+  }
+ },
+ {
+  "name": "jogging",
+  "input": {
+   "physio": {
+    "hr": 165,
+    "baseline": 70,
+    "elevatedForS": 300,
+    "cadence": 160,
+    "motionEnergy": 0.8
+   },
+   "context": {
+    "night": false
+   }
+  },
+  "expect": {
+   "decision": "ignore",
+   "kind": "safety",
+   "signals": 0,
+   "sound": false,
+   "physio": false
+  }
+ },
+ {
+  "name": "panic while sitting",
+  "input": {
+   "physio": {
+    "hr": 125,
+    "baseline": 72,
+    "elevatedForS": 45,
+    "cadence": 0,
+    "motionEnergy": 0.05
+   },
+   "context": {
+    "night": false
+   }
+  },
+  "expect": {
+   "decision": "checkin",
+   "kind": "safety",
+   "signals": 1,
+   "sound": false,
+   "physio": true
+  }
+ },
+ {
+  "name": "scream + hr spike at night",
+  "input": {
+   "frames": [
+    {
+     "scream": 0.8,
+     "speaker": 0.1,
+     "label": "scream"
+    },
+    {
+     "scream": 0.85,
+     "speaker": 0.1,
+     "label": "scream"
+    },
+    {
+     "scream": 0.9,
+     "speaker": 0.1,
+     "label": "scream"
+    }
+   ],
+   "physio": {
+    "hr": 130,
+    "baseline": 70,
+    "elevatedForS": 25,
+    "cadence": 10,
+    "motionEnergy": 0.2
+   },
+   "context": {
+    "night": true
+   }
+  },
+  "expect": {
+   "decision": "countdown",
+   "kind": "safety",
+   "signals": 3,
+   "sound": true,
+   "physio": true
+  }
+ },
+ {
+  "name": "fall + still",
+  "input": {
+   "motion": {
+    "fall": true,
+    "stillForS": 32
+   },
+   "context": {
+    "night": false
+   }
+  },
+  "expect": {
+   "decision": "checkin",
+   "kind": "medical",
+   "signals": 1,
+   "sound": false,
+   "physio": false
+  }
+ },
+ {
+  "name": "fall + hr lost",
+  "input": {
+   "motion": {
+    "fall": true,
+    "stillForS": 35
+   },
+   "physio": {
+    "lostAfterFall": true
+   },
+   "context": {
+    "night": false
+   }
+  },
+  "expect": {
+   "decision": "countdown",
+   "kind": "medical",
+   "signals": 2,
+   "sound": false,
+   "physio": true
+  }
+ },
+ {
+  "name": "watch sos button",
+  "input": {
+   "physio": {
+    "sosButton": true
+   }
+  },
+  "expect": {
+   "decision": "sos",
+   "kind": "safety",
+   "signals": 1,
+   "sound": false,
+   "physio": true
+  }
+ },
+ {
+  "name": "baby crying",
+  "input": {
+   "frames": [
+    {
+     "scream": 0.8,
+     "speaker": 0.1,
+     "label": "baby_cry"
+    },
+    {
+     "scream": 0.85,
+     "speaker": 0.1,
+     "label": "baby_cry"
+    },
+    {
+     "scream": 0.9,
+     "speaker": 0.1,
+     "label": "baby_cry"
+    }
+   ],
+   "context": {
+    "night": true
+   }
+  },
+  "expect": {
+   "decision": "ignore",
+   "kind": "safety",
+   "signals": 1,
+   "sound": false,
+   "physio": false
+  }
+ },
+ {
+  "name": "glass at home",
+  "input": {
+   "frames": [
+    {
+     "scream": 0.8,
+     "speaker": 0.1,
+     "label": "glass"
+    },
+    {
+     "scream": 0.85,
+     "speaker": 0.1,
+     "label": "glass"
+    },
+    {
+     "scream": 0.9,
+     "speaker": 0.1,
+     "label": "glass"
+    }
+   ],
+   "context": {
+    "night": true,
+    "atHome": true
+   }
+  },
+  "expect": {
+   "decision": "checkin",
+   "kind": "safety",
+   "signals": 2,
+   "sound": true,
+   "physio": false
+  }
+ },
+ {
+  "name": "only one loud frame",
+  "input": {
+   "frames": [
+    {
+     "scream": 0.9
+    },
+    {
+     "scream": 0.1
+    },
+    {
+     "scream": 0.2
+    }
+   ],
+   "context": {
+    "night": true
+   }
+  },
+  "expect": {
+   "decision": "ignore",
+   "kind": "safety",
+   "signals": 1,
+   "sound": false,
+   "physio": false
+  }
+ },
+ {
+  "name": "red zone running",
+  "input": {
+   "motion": {
+    "running": true
+   },
+   "context": {
+    "night": false,
+    "score": 30
+   }
+  },
+  "expect": {
+   "decision": "countdown",
+   "kind": "safety",
+   "signals": 2,
+   "sound": false,
+   "physio": false
+  }
+ },
+ {
+  "name": "quiet day",
+  "input": {
+   "context": {
+    "night": false
+   }
+  },
+  "expect": {
+   "decision": "ignore",
+   "kind": "safety",
+   "signals": 0,
+   "sound": false,
+   "physio": false
+  }
+ }
+]

@@ -1,0 +1,164 @@
+{
+  "generated": "2026-11-24T07:08:19.256Z",
+  "scam": {
+    "testExamples": 102,
+    "accuracy": 0.471,
+    "recallPerClass": {
+      "digital_arrest": 0.667,
+      "sextortion": 0,
+      "kyc_bank": 0,
+      "lottery_prize": 0,
+      "job_loan": 1,
+      "delivery_courier": 0,
+      "investment": 0,
+      "safe": 0.8
+    },
+    "accuracyByLanguage": {
+      "en": 0.778,
+      "hi": 0,
+      "te": 0.167
+    },
+    "scenarios": [
+      {
+        "text": "Main CBI officer bol raha hoon, aapke Aadhaar par money laundering case hai, video call par rahiye aur kisi ko mat bataiye, warna giraftari",
+        "expect": "digital_arrest",
+        "got": "digital_arrest",
+        "pass": true
+      },
+      {
+        "text": "If you dont send 20k I will share your private video with your whole family list",
+        "expect": "sextortion",
+        "got": "sextortion",
+        "pass": true
+      },
+      {
+        "text": "Your OTP for transaction is 482910. Do not share it with anyone. -SBI",
+        "expect": "safe",
+        "got": "safe",
+        "pass": true
+      },
+      {
+        "text": "Your SBI YONO account blocked, update PAN now at sbi-yono-kyc.in",
+        "expect": "kyc_bank",
+        "got": "kyc_bank",
+        "pass": true
+      },
+      {
+        "text": "Amma nenu bus ekkanu, 9 ki intlo untanu",
+        "expect": "safe",
+        "got": "safe",
+        "pass": true
+      }
+    ],
+    "system": {
+      "scamDetectedRate": 0.375,
+      "safeMessagesFlagged": 0.2
+    }
+  },
+  "danger": {
+    "threshold": 0.2,
+    "testRecall": 0.217,
+    "testFalseAlarmRateOnNoneSentences": 0.75,
+    "scenarios": [
+      {
+        "text": "baby is not drinking milk since morning",
+        "expect": "n-feed",
+        "got": [
+          "n-feed"
+        ],
+        "pass": true
+      },
+      {
+        "text": "రక్తం వస్తోంది",
+        "expect": "p-bleed",
+        "got": [
+          "p-bleed"
+        ],
+        "pass": true
+      },
+      {
+        "text": "she is pregnant and suddenly her face and hands swelled up",
+        "expect": "p-swell",
+        "got": [
+          "p-swell"
+        ],
+        "pass": true
+      },
+      {
+        "text": "bachche ki saans bahut tez chal rahi hai",
+        "expect": "n-breath",
+        "got": [],
+        "pass": false
+      },
+      {
+        "text": "baby is feeding fine, just asking about vaccines",
+        "expect": null,
+        "got": [],
+        "pass": true
+      }
+    ],
+    "system": {
+      "exactSignRecall": 0.87,
+      "redCardRecall": 0.957,
+      "falseRedCardOnNone": 0.75
+    }
+  },
+  "intent": {
+    "testExamples": 115,
+    "accuracy": 0.565,
+    "recallPerClass": {
+      "emergency_now": 0,
+      "legal_dv": 0.5,
+      "legal_workplace": 1,
+      "legal_other": 0,
+      "scheme": 1,
+      "health_danger": 0.5,
+      "health_general": 0.5,
+      "scam": 0,
+      "safety_plan": 1,
+      "help_point": 1,
+      "greeting": 1,
+      "out_of_scope": 0.5
+    },
+    "accuracyByLanguage": {
+      "en": 0.667,
+      "hi": 0.333,
+      "te": 0.5
+    },
+    "scenarios": [
+      {
+        "text": "నా భర్త నన్ను కొడుతున్నాడు, నేను ఏమి చేయగలను?",
+        "expect": "legal_dv",
+        "got": "legal_dv",
+        "pass": true
+      },
+      {
+        "text": "Is there any scheme for my second daughter?",
+        "expect": "scheme",
+        "got": "scheme",
+        "pass": true
+      },
+      {
+        "text": "Who will win the IPL this year?",
+        "expect": "out_of_scope",
+        "got": "out_of_scope",
+        "pass": true
+      },
+      {
+        "text": "my manager keeps sending me vulgar messages",
+        "expect": "legal_workplace",
+        "got": "legal_workplace",
+        "pass": true
+      },
+      {
+        "text": "where is the nearest police station",
+        "expect": "help_point",
+        "got": "help_point",
+        "pass": true
+      }
+    ],
+    "system": {
+      "accuracy": 0.652
+    }
+  }
+}

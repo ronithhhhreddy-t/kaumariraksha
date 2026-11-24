@@ -1,0 +1,53 @@
+{
+ "contacts": [
+  {
+   "name": "Amma",
+   "phone": "1"
+  },
+  {
+   "name": "Ravi",
+   "phone": "2"
+  }
+ ],
+ "interval": 20000,
+ "schedule": [
+  {
+   "at": 0,
+   "name": "Amma"
+  },
+  {
+   "at": 20000,
+   "name": "Ravi"
+  },
+  {
+   "at": 40000,
+   "name": "112"
+  }
+ ],
+ "ticks": [
+  {
+   "t": 10000,
+   "index": 0
+  },
+  {
+   "t": 20000,
+   "index": 1
+  },
+  {
+   "t": 30000,
+   "index": 1
+  },
+  {
+   "t": 40000,
+   "index": 2
+  },
+  {
+   "t": 60000,
+   "index": 2
+  },
+  {
+   "t": 80000,
+   "index": 2
+  }
+ ]
+}

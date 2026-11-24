@@ -9,7 +9,7 @@
     "apps/*"
   ],
   "scripts": {
-    "test": "npm run test -w @mother/core && npm run test -w @mother/web && npm run test -w @mother/admin",
+    "test": "npm run test -w @mother/core && npm run test -w @mother/web && npm run test -w @mother/admin && npm run vectors",
     "test:core": "npm run test -w @mother/core",
     "vectors": "npm run vectors -w @mother/core",
     "web": "npm run dev -w @mother/web",
@@ -17,7 +17,10 @@
     "admin": "npm run dev -w @mother/admin",
     "admin:build": "npm run build -w @mother/admin",
     "ios": "npm run ios -w @mother/mobile",
-    "typecheck": "npm run typecheck -w @mother/core"
+    "typecheck": "npm run typecheck -w @mother/core",
+    "watch-assets": "npm run watch-assets -w @mother/core",
+    "train:text": "node --experimental-strip-types ml/text/train.ts",
+    "test:watch": "swift test --package-path apps/mobile/targets"
   },
   "engines": {
     "node": ">=22.13"
@@ -25,5 +28,9 @@
   "devDependencies": {
     "typescript": "^5.9.3",
     "vitest": "^3.2.7"
+  },
+  "overrides": {
+    "react": "19.3.0",
+    "react-dom": "19.3.0"
   }
 }

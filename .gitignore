@@ -24,3 +24,8 @@ film/node_modules/
 Claude outputs/
 server/supabase/.temp/
 coverage/
+
+# regenerable training data
+ml/kws/data/
+.claude/settings.local.json
+.build/

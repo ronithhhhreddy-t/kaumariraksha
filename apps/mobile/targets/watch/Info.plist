@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>WKApplication</key>
+  <true/>
+  <key>WKRunsIndependentlyOfCompanionApp</key>
+  <false/>
+  <key>WKBackgroundModes</key>
+  <array>
+    <string>workout-processing</string>
+  </array>
+  <key>NSHealthShareUsageDescription</key>
+  <string>MOTHER uses your heart rate only during a Walk Home session you start, to tell a scare from exercise. Resting heart rate sets your personal baseline.</string>
+  <key>NSHealthUpdateUsageDescription</key>
+  <string>MOTHER saves a Walk Home session as a walk only if you choose to keep it.</string>
+  <key>NSLocationWhenInUseUsageDescription</key>
+  <string>Your location is sent only during an SOS or a Walk Home session, when your iPhone cannot send it.</string>
+  <key>NSMicrophoneUsageDescription</key>
+  <string>During a Walk Home session you can let the watch listen for your SOS words. Audio never leaves the watch.</string>
+  <key>NSMotionUsageDescription</key>
+  <string>Motion helps detect a fall during a Walk Home session.</string>
+  <key>CFBundleURLTypes</key>
+  <array>
+    <dict>
+      <key>CFBundleURLSchemes</key>
+      <array>
+        <string>motherwatch</string>
+      </array>
+    </dict>
+  </array>
+</dict>
+</plist>

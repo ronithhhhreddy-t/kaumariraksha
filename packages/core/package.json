@@ -20,7 +20,8 @@
   "scripts": {
     "test": "vitest run",
     "vectors": "node --experimental-strip-types scripts/export-test-vectors.ts",
-    "typecheck": "tsc --noEmit -p ."
+    "typecheck": "tsc --noEmit -p .",
+    "watch-assets": "node --experimental-strip-types scripts/export-watch-assets.ts"
   },
   "dependencies": {
     "@noble/ciphers": "^2.4.0",

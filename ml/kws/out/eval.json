@@ -1,0 +1,61 @@
+{
+  "confusion" : {
+    "background" : {
+      "background" : 140
+    },
+    "other_speech" : {
+      "other_speech" : 581,
+      "sos_word" : 48
+    },
+    "sos_word" : {
+      "other_speech" : 235,
+      "sos_word" : 285
+    }
+  },
+  "exactClassRecall" : {
+    "sos_word" : 0.54807692307692313
+  },
+  "falseAcceptRateOnNegativeClips" : 0.062418725617685307,
+  "falseAccepts" : 48,
+  "heldOutVoices" : [
+    "Rishi",
+    "Moira",
+    "Tessa",
+    "Vani"
+  ],
+  "keywordCountsByCondition" : {
+    "clean" : {
+      "hit" : 71,
+      "n" : 104
+    },
+    "far" : {
+      "hit" : 57,
+      "n" : 104
+    },
+    "muffled" : {
+      "hit" : 38,
+      "n" : 104
+    },
+    "snr0" : {
+      "hit" : 56,
+      "n" : 104
+    },
+    "snr10" : {
+      "hit" : 63,
+      "n" : 104
+    }
+  },
+  "keywordRecallByCondition" : {
+    "clean" : 0.68269230769230771,
+    "far" : 0.54807692307692313,
+    "muffled" : 0.36538461538461536,
+    "snr0" : 0.53846153846153844,
+    "snr10" : 0.60576923076923073
+  },
+  "model" : "MotherKWS 1.0",
+  "negativeClips" : 769,
+  "trainedAt" : "2026-11-24T06:50:10Z",
+  "trainingAccuracy" : 0.79984400896948427,
+  "trainSeconds" : 438,
+  "validationAccuracy" : 0.76296296296296295
+}

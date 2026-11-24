@@ -1,0 +1,106 @@
+{
+ "rules": [
+  {
+   "pin": "1234",
+   "birthYear": 1998,
+   "problems": [
+    "sequence"
+   ]
+  },
+  {
+   "pin": "0000",
+   "birthYear": 1998,
+   "problems": [
+    "repeat"
+   ]
+  },
+  {
+   "pin": "9876",
+   "birthYear": 1998,
+   "problems": [
+    "sequence"
+   ]
+  },
+  {
+   "pin": "2580",
+   "birthYear": 1998,
+   "problems": [
+    "common"
+   ]
+  },
+  {
+   "pin": "12",
+   "birthYear": 1998,
+   "problems": [
+    "length"
+   ]
+  },
+  {
+   "pin": "12a4",
+   "birthYear": 1998,
+   "problems": [
+    "digits"
+   ]
+  },
+  {
+   "pin": "4826",
+   "birthYear": 1998,
+   "problems": []
+  },
+  {
+   "pin": "7391",
+   "birthYear": 1998,
+   "problems": []
+  },
+  {
+   "pin": "1998",
+   "birthYear": 1998,
+   "problems": [
+    "birthyear"
+   ]
+  },
+  {
+   "pin": "135790",
+   "birthYear": 1998,
+   "problems": []
+  }
+ ],
+ "throttle": [
+  {
+   "fails": 1,
+   "lockedMs": 0
+  },
+  {
+   "fails": 2,
+   "lockedMs": 0
+  },
+  {
+   "fails": 3,
+   "lockedMs": 0
+  },
+  {
+   "fails": 4,
+   "lockedMs": 0
+  },
+  {
+   "fails": 5,
+   "lockedMs": 30000
+  },
+  {
+   "fails": 6,
+   "lockedMs": 60000
+  },
+  {
+   "fails": 7,
+   "lockedMs": 120000
+  },
+  {
+   "fails": 8,
+   "lockedMs": 240000
+  },
+  {
+   "fails": 9,
+   "lockedMs": 480000
+  }
+ ]
+}
