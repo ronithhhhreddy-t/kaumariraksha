@@ -22,4 +22,4 @@ Read next: docs/ARCHITECTURE.md · docs/LIMITATIONS.md · docs/TEST_REPORT.md ·
 docs/WATCH_PROTOCOL.md · docs/SECURITY.md · docs/MODEL_CARDS/ · docs/DATA_CARDS/ · docs/REVIEWS.md.
 
 Older reports (v2 web rebuild): docs/MOTHER001_Complete_Project_Report.md, docs/IMPLEMENTATION_GUIDE.md.
-Android, Wear OS and the DIY ESP32 band come in the next round.
+Android builds from the same Expo app (`npm run android`; see docs/ANDROID_BUILD_GUIDE.md); Wear OS and the DIY ESP32 band come in the next round.

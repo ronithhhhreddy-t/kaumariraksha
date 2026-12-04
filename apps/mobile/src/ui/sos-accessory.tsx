@@ -73,7 +73,7 @@ export function SosAccessory({ placement }: { placement: 'regular' | 'inline' })
   const inline = placement === 'inline';
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, gap: 10, flex: 1, height: inline ? 40 : 52 }}>
-      <Pressable style={{ flex: 1 }} onPress={() => (active ? router.push('/sos') : router.push('/(tabs)/shield'))} accessibilityRole="button">
+      <Pressable style={{ flex: 1 }} onPress={() => (active ? router.push('/sos') : router.navigate('/(tabs)/home', { withAnchor: true }))} accessibilityRole="button">
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: active ? c.accent : readiness >= 0.8 ? c.success : readiness >= 0.5 ? c.warning : c.accent }} />
           <View style={{ flex: 1 }}>

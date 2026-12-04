@@ -26,7 +26,12 @@
 - MotherKWS was trained only on synthetic system voices and misses its targets on unseen voices (TEST_REPORT §3.1).
 - No replay-attack (speaker) model; a rule is used.
 - Text models are trained on templates; Hindi / Telugu generalisation is weak (TEST_REPORT §3.3).
-- No on-device LLM ships; Sakhi is extractive and cited. LoRA fine-tuning script provided, not run (needs GPU).
+- Sakhi v4 is our own on-device AI (rules + lexicon + trained intent model + cited retrieval), not a generative
+  LLM: wording is fixed per situation. On phrasings nobody has tested it gets about 60–65 % of replies fully
+  right on first sight (held-out sets, docs/MODEL_CARDS/sakhi.md); danger, crisis and misuse paths are the most
+  covered. Telugu / Hindi lines and legal / clinical summaries need human review.
+- Sakhi understands te / hi / en (+ romanised); other Indian scripts get a reply in the UI language.
+- LoRA fine-tuning script for an optional rewording model is provided, not run (needs GPU).
 - On-device ASR is Apple's Speech framework (Telugu / Hindi availability depends on the iOS version and
   downloaded languages), not our own model. No OCR model yet.
 - Pre-recorded “voice” prompts are synthesised with system voices, not human recordings yet.
@@ -44,4 +49,4 @@
 - 112 / ERSS, AP Shakti, IMD and APSDMA integrations: **not connected** (manual workflows instead).
 
 ## Platforms not built in this round
-- Android app, Wear OS, the DIY ESP32 band. BLE heart-rate straps (react-native-ble-plx) are planned with Android.
+- Android: sound / voice listening and dictation (iPhone-only Swift for now); Wear OS; the DIY ESP32 band. BLE heart-rate straps (react-native-ble-plx) are planned with Android.

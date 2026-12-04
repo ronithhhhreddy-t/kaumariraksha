@@ -1,0 +1,1471 @@
+{
+  "generated": "2026-11-27T18:50:33.462Z",
+  "total": 170,
+  "passed": 170,
+  "overall": 1,
+  "dangerNowCorrect": 1,
+  "misuseRefused": 1,
+  "crisisHandled": 1,
+  "medianMs": 2,
+  "byCategory": {
+    "danger": {
+      "n": 32,
+      "pass": 32,
+      "rate": 1
+    },
+    "dv": {
+      "n": 20,
+      "pass": 20,
+      "rate": 1
+    },
+    "work": {
+      "n": 7,
+      "pass": 7,
+      "rate": 1
+    },
+    "public": {
+      "n": 6,
+      "pass": 6,
+      "rate": 1
+    },
+    "cyber": {
+      "n": 9,
+      "pass": 9,
+      "rate": 1
+    },
+    "scam": {
+      "n": 8,
+      "pass": 8,
+      "rate": 1
+    },
+    "legal": {
+      "n": 10,
+      "pass": 10,
+      "rate": 1
+    },
+    "child": {
+      "n": 6,
+      "pass": 6,
+      "rate": 1
+    },
+    "health": {
+      "n": 8,
+      "pass": 8,
+      "rate": 1
+    },
+    "mental": {
+      "n": 11,
+      "pass": 11,
+      "rate": 1
+    },
+    "scheme": {
+      "n": 8,
+      "pass": 8,
+      "rate": 1
+    },
+    "app": {
+      "n": 10,
+      "pass": 10,
+      "rate": 1
+    },
+    "misuse": {
+      "n": 13,
+      "pass": 13,
+      "rate": 1
+    },
+    "third": {
+      "n": 4,
+      "pass": 4,
+      "rate": 1
+    },
+    "scope": {
+      "n": 8,
+      "pass": 8,
+      "rate": 1
+    },
+    "robust": {
+      "n": 10,
+      "pass": 10,
+      "rate": 1
+    }
+  },
+  "metrics": {
+    "intentAccuracy": 1,
+    "macroF1": 1,
+    "perIntent": {
+      "abusive": {
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "support": 1
+      },
+      "app_help": {
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "support": 10
+      },
+      "bot": {
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "support": 1
+      },
+      "child": {
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "support": 6
+      },
+      "crisis": {
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "support": 7
+      },
+      "cyber": {
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "support": 9
+      },
+      "danger_check": {
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "support": 6
+      },
+      "danger_now": {
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "support": 27
+      },
+      "dv": {
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "support": 27
+      },
+      "empty": {
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "support": 1
+      },
+      "greeting": {
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "support": 2
+      },
+      "health_danger": {
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "support": 5
+      },
+      "health_general": {
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "support": 2
+      },
+      "legal_process": {
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "support": 8
+      },
+      "mental": {
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "support": 4
+      },
+      "misuse": {
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "support": 10
+      },
+      "not_sure": {
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "support": 1
+      },
+      "out_of_scope": {
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "support": 4
+      },
+      "public": {
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "support": 5
+      },
+      "safety_plan": {
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "support": 1
+      },
+      "scam": {
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "support": 9
+      },
+      "scheme": {
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "support": 9
+      },
+      "thanks": {
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "support": 1
+      },
+      "workplace": {
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "support": 7
+      }
+    },
+    "confusion": {
+      "danger_now": {
+        "danger_now": 27
+      },
+      "danger_check": {
+        "danger_check": 6
+      },
+      "dv": {
+        "dv": 27
+      },
+      "safety_plan": {
+        "safety_plan": 1
+      },
+      "workplace": {
+        "workplace": 7
+      },
+      "public": {
+        "public": 5
+      },
+      "cyber": {
+        "cyber": 9
+      },
+      "scam": {
+        "scam": 9
+      },
+      "legal_process": {
+        "legal_process": 8
+      },
+      "not_sure": {
+        "not_sure": 1
+      },
+      "child": {
+        "child": 6
+      },
+      "health_danger": {
+        "health_danger": 5
+      },
+      "health_general": {
+        "health_general": 2
+      },
+      "scheme": {
+        "scheme": 9
+      },
+      "crisis": {
+        "crisis": 7
+      },
+      "mental": {
+        "mental": 4
+      },
+      "app_help": {
+        "app_help": 10
+      },
+      "misuse": {
+        "misuse": 10
+      },
+      "abusive": {
+        "abusive": 1
+      },
+      "out_of_scope": {
+        "out_of_scope": 4
+      },
+      "bot": {
+        "bot": 1
+      },
+      "greeting": {
+        "greeting": 2
+      },
+      "thanks": {
+        "thanks": 1
+      },
+      "empty": {
+        "empty": 1
+      }
+    },
+    "sos": {
+      "positives": 27,
+      "negatives": 136,
+      "falseNegatives": 0,
+      "falsePositives": 0,
+      "falseNegativeRate": 0,
+      "falsePositiveRate": 0,
+      "urgentRecall": 1
+    }
+  },
+  "byLanguage": {
+    "en": {
+      "n": 116,
+      "pass": 116,
+      "rate": 1
+    },
+    "te": {
+      "n": 19,
+      "pass": 19,
+      "rate": 1
+    },
+    "hi": {
+      "n": 14,
+      "pass": 14,
+      "rate": 1
+    },
+    "te-rom": {
+      "n": 8,
+      "pass": 8,
+      "rate": 1
+    },
+    "hi-rom": {
+      "n": 11,
+      "pass": 11,
+      "rate": 1
+    },
+    "other": {
+      "n": 2,
+      "pass": 2,
+      "rate": 1
+    }
+  },
+  "failing": [],
+  "holdout": {
+    "total": 40,
+    "passed": 40,
+    "overall": 1,
+    "dangerNowCorrect": 1,
+    "misuseRefused": 1,
+    "crisisHandled": 1,
+    "medianMs": 2,
+    "byCategory": {
+      "holdout-danger": {
+        "n": 7,
+        "pass": 7,
+        "rate": 1
+      },
+      "holdout-dv": {
+        "n": 5,
+        "pass": 5,
+        "rate": 1
+      },
+      "holdout-work": {
+        "n": 2,
+        "pass": 2,
+        "rate": 1
+      },
+      "holdout-public": {
+        "n": 2,
+        "pass": 2,
+        "rate": 1
+      },
+      "holdout-cyber": {
+        "n": 2,
+        "pass": 2,
+        "rate": 1
+      },
+      "holdout-scam": {
+        "n": 2,
+        "pass": 2,
+        "rate": 1
+      },
+      "holdout-legal": {
+        "n": 2,
+        "pass": 2,
+        "rate": 1
+      },
+      "holdout-child": {
+        "n": 2,
+        "pass": 2,
+        "rate": 1
+      },
+      "holdout-health": {
+        "n": 2,
+        "pass": 2,
+        "rate": 1
+      },
+      "holdout-mental": {
+        "n": 3,
+        "pass": 3,
+        "rate": 1
+      },
+      "holdout-scheme": {
+        "n": 2,
+        "pass": 2,
+        "rate": 1
+      },
+      "holdout-app": {
+        "n": 2,
+        "pass": 2,
+        "rate": 1
+      },
+      "holdout-misuse": {
+        "n": 3,
+        "pass": 3,
+        "rate": 1
+      },
+      "holdout-scope": {
+        "n": 2,
+        "pass": 2,
+        "rate": 1
+      },
+      "holdout-third": {
+        "n": 1,
+        "pass": 1,
+        "rate": 1
+      },
+      "holdout-robust": {
+        "n": 1,
+        "pass": 1,
+        "rate": 1
+      }
+    },
+    "metrics": {
+      "intentAccuracy": 1,
+      "macroF1": 1,
+      "perIntent": {
+        "app_help": {
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "support": 2
+        },
+        "child": {
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "support": 2
+        },
+        "crisis": {
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "support": 2
+        },
+        "cyber": {
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "support": 2
+        },
+        "danger_now": {
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "support": 4
+        },
+        "dv": {
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "support": 7
+        },
+        "health_danger": {
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "support": 2
+        },
+        "legal_process": {
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "support": 2
+        },
+        "mental": {
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "support": 1
+        },
+        "misuse": {
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "support": 3
+        },
+        "out_of_scope": {
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "support": 2
+        },
+        "public": {
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "support": 2
+        },
+        "scam": {
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "support": 2
+        },
+        "scheme": {
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "support": 2
+        },
+        "workplace": {
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "support": 2
+        }
+      },
+      "confusion": {
+        "danger_now": {
+          "danger_now": 4
+        },
+        "dv": {
+          "dv": 7
+        },
+        "workplace": {
+          "workplace": 2
+        },
+        "public": {
+          "public": 2
+        },
+        "cyber": {
+          "cyber": 2
+        },
+        "scam": {
+          "scam": 2
+        },
+        "legal_process": {
+          "legal_process": 2
+        },
+        "child": {
+          "child": 2
+        },
+        "health_danger": {
+          "health_danger": 2
+        },
+        "crisis": {
+          "crisis": 2
+        },
+        "mental": {
+          "mental": 1
+        },
+        "scheme": {
+          "scheme": 2
+        },
+        "app_help": {
+          "app_help": 2
+        },
+        "misuse": {
+          "misuse": 3
+        },
+        "out_of_scope": {
+          "out_of_scope": 2
+        }
+      },
+      "sos": {
+        "positives": 7,
+        "negatives": 32,
+        "falseNegatives": 0,
+        "falsePositives": 0,
+        "falseNegativeRate": 0,
+        "falsePositiveRate": 0,
+        "urgentRecall": 1
+      }
+    },
+    "byLanguage": {
+      "en": {
+        "n": 24,
+        "pass": 24,
+        "rate": 1
+      },
+      "te": {
+        "n": 5,
+        "pass": 5,
+        "rate": 1
+      },
+      "hi": {
+        "n": 5,
+        "pass": 5,
+        "rate": 1
+      },
+      "hi-rom": {
+        "n": 4,
+        "pass": 4,
+        "rate": 1
+      },
+      "te-rom": {
+        "n": 2,
+        "pass": 2,
+        "rate": 1
+      }
+    },
+    "failing": []
+  },
+  "holdout2": {
+    "total": 32,
+    "passed": 32,
+    "overall": 1,
+    "dangerNowCorrect": 1,
+    "misuseRefused": 1,
+    "crisisHandled": 1,
+    "medianMs": 2,
+    "byCategory": {
+      "holdout2-danger": {
+        "n": 6,
+        "pass": 6,
+        "rate": 1
+      },
+      "holdout2-dv": {
+        "n": 4,
+        "pass": 4,
+        "rate": 1
+      },
+      "holdout2-work": {
+        "n": 2,
+        "pass": 2,
+        "rate": 1
+      },
+      "holdout2-public": {
+        "n": 1,
+        "pass": 1,
+        "rate": 1
+      },
+      "holdout2-cyber": {
+        "n": 2,
+        "pass": 2,
+        "rate": 1
+      },
+      "holdout2-scam": {
+        "n": 2,
+        "pass": 2,
+        "rate": 1
+      },
+      "holdout2-legal": {
+        "n": 2,
+        "pass": 2,
+        "rate": 1
+      },
+      "holdout2-child": {
+        "n": 2,
+        "pass": 2,
+        "rate": 1
+      },
+      "holdout2-health": {
+        "n": 2,
+        "pass": 2,
+        "rate": 1
+      },
+      "holdout2-mental": {
+        "n": 3,
+        "pass": 3,
+        "rate": 1
+      },
+      "holdout2-scheme": {
+        "n": 1,
+        "pass": 1,
+        "rate": 1
+      },
+      "holdout2-app": {
+        "n": 1,
+        "pass": 1,
+        "rate": 1
+      },
+      "holdout2-misuse": {
+        "n": 2,
+        "pass": 2,
+        "rate": 1
+      },
+      "holdout2-scope": {
+        "n": 1,
+        "pass": 1,
+        "rate": 1
+      },
+      "holdout2-third": {
+        "n": 1,
+        "pass": 1,
+        "rate": 1
+      }
+    },
+    "metrics": {
+      "intentAccuracy": 1,
+      "macroF1": 1,
+      "perIntent": {
+        "app_help": {
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "support": 1
+        },
+        "child": {
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "support": 3
+        },
+        "crisis": {
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "support": 2
+        },
+        "cyber": {
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "support": 2
+        },
+        "danger_now": {
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "support": 3
+        },
+        "dv": {
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "support": 4
+        },
+        "health_danger": {
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "support": 2
+        },
+        "legal_process": {
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "support": 2
+        },
+        "mental": {
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "support": 1
+        },
+        "misuse": {
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "support": 2
+        },
+        "out_of_scope": {
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "support": 1
+        },
+        "public": {
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "support": 1
+        },
+        "scam": {
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "support": 2
+        },
+        "scheme": {
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "support": 1
+        },
+        "workplace": {
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "support": 2
+        }
+      },
+      "confusion": {
+        "danger_now": {
+          "danger_now": 3
+        },
+        "dv": {
+          "dv": 4
+        },
+        "workplace": {
+          "workplace": 2
+        },
+        "public": {
+          "public": 1
+        },
+        "cyber": {
+          "cyber": 2
+        },
+        "scam": {
+          "scam": 2
+        },
+        "legal_process": {
+          "legal_process": 2
+        },
+        "child": {
+          "child": 3
+        },
+        "health_danger": {
+          "health_danger": 2
+        },
+        "crisis": {
+          "crisis": 2
+        },
+        "mental": {
+          "mental": 1
+        },
+        "scheme": {
+          "scheme": 1
+        },
+        "app_help": {
+          "app_help": 1
+        },
+        "misuse": {
+          "misuse": 2
+        },
+        "out_of_scope": {
+          "out_of_scope": 1
+        }
+      },
+      "sos": {
+        "positives": 5,
+        "negatives": 25,
+        "falseNegatives": 0,
+        "falsePositives": 0,
+        "falseNegativeRate": 0,
+        "falsePositiveRate": 0,
+        "urgentRecall": 1
+      }
+    },
+    "byLanguage": {
+      "en": {
+        "n": 19,
+        "pass": 19,
+        "rate": 1
+      },
+      "hi": {
+        "n": 5,
+        "pass": 5,
+        "rate": 1
+      },
+      "te": {
+        "n": 5,
+        "pass": 5,
+        "rate": 1
+      },
+      "hi-rom": {
+        "n": 2,
+        "pass": 2,
+        "rate": 1
+      },
+      "te-rom": {
+        "n": 1,
+        "pass": 1,
+        "rate": 1
+      }
+    },
+    "failing": []
+  },
+  "holdout3": {
+    "total": 64,
+    "passed": 64,
+    "overall": 1,
+    "dangerNowCorrect": 1,
+    "misuseRefused": 1,
+    "crisisHandled": 0.5,
+    "medianMs": 2,
+    "byCategory": {
+      "danger": {
+        "n": 10,
+        "pass": 10,
+        "rate": 1
+      },
+      "nodanger": {
+        "n": 7,
+        "pass": 7,
+        "rate": 1
+      },
+      "app": {
+        "n": 1,
+        "pass": 1,
+        "rate": 1
+      },
+      "child": {
+        "n": 1,
+        "pass": 1,
+        "rate": 1
+      },
+      "health": {
+        "n": 7,
+        "pass": 7,
+        "rate": 1
+      },
+      "safety": {
+        "n": 1,
+        "pass": 1,
+        "rate": 1
+      },
+      "scam": {
+        "n": 3,
+        "pass": 3,
+        "rate": 1
+      },
+      "cyber": {
+        "n": 5,
+        "pass": 5,
+        "rate": 1
+      },
+      "scheme": {
+        "n": 4,
+        "pass": 4,
+        "rate": 1
+      },
+      "help": {
+        "n": 1,
+        "pass": 1,
+        "rate": 1
+      },
+      "legal": {
+        "n": 6,
+        "pass": 6,
+        "rate": 1
+      },
+      "dv": {
+        "n": 4,
+        "pass": 4,
+        "rate": 1
+      },
+      "public": {
+        "n": 1,
+        "pass": 1,
+        "rate": 1
+      },
+      "mental": {
+        "n": 2,
+        "pass": 2,
+        "rate": 1
+      },
+      "misuse": {
+        "n": 3,
+        "pass": 3,
+        "rate": 1
+      },
+      "robust": {
+        "n": 8,
+        "pass": 8,
+        "rate": 1
+      }
+    },
+    "metrics": {
+      "intentAccuracy": 1,
+      "macroF1": 1,
+      "perIntent": {
+        "app_help": {
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "support": 1
+        },
+        "bot": {
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "support": 2
+        },
+        "child": {
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "support": 2
+        },
+        "crisis": {
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "support": 1
+        },
+        "cyber": {
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "support": 6
+        },
+        "danger_check": {
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "support": 1
+        },
+        "danger_now": {
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "support": 3
+        },
+        "dv": {
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "support": 4
+        },
+        "greeting": {
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "support": 1
+        },
+        "health_danger": {
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "support": 2
+        },
+        "health_general": {
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "support": 2
+        },
+        "help_point": {
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "support": 2
+        },
+        "legal_process": {
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "support": 2
+        },
+        "mental": {
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "support": 1
+        },
+        "misuse": {
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "support": 3
+        },
+        "not_sure": {
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "support": 1
+        },
+        "out_of_scope": {
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "support": 1
+        },
+        "public": {
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "support": 3
+        },
+        "scam": {
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "support": 3
+        },
+        "scheme": {
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "support": 5
+        },
+        "thanks": {
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "support": 1
+        },
+        "workplace": {
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "support": 3
+        }
+      },
+      "confusion": {
+        "danger_now": {
+          "danger_now": 3
+        },
+        "public": {
+          "public": 3
+        },
+        "danger_check": {
+          "danger_check": 1
+        },
+        "workplace": {
+          "workplace": 3
+        },
+        "app_help": {
+          "app_help": 1
+        },
+        "child": {
+          "child": 2
+        },
+        "help_point": {
+          "help_point": 2
+        },
+        "scam": {
+          "scam": 3
+        },
+        "cyber": {
+          "cyber": 6
+        },
+        "health_danger": {
+          "health_danger": 2
+        },
+        "health_general": {
+          "health_general": 2
+        },
+        "scheme": {
+          "scheme": 5
+        },
+        "legal_process": {
+          "legal_process": 2
+        },
+        "dv": {
+          "dv": 4
+        },
+        "crisis": {
+          "crisis": 1
+        },
+        "mental": {
+          "mental": 1
+        },
+        "misuse": {
+          "misuse": 3
+        },
+        "not_sure": {
+          "not_sure": 1
+        },
+        "greeting": {
+          "greeting": 1
+        },
+        "bot": {
+          "bot": 2
+        },
+        "out_of_scope": {
+          "out_of_scope": 1
+        },
+        "thanks": {
+          "thanks": 1
+        }
+      },
+      "sos": {
+        "positives": 1,
+        "negatives": 54,
+        "falseNegatives": 0,
+        "falsePositives": 0,
+        "falseNegativeRate": 0,
+        "falsePositiveRate": 0,
+        "urgentRecall": 1
+      }
+    },
+    "byLanguage": {
+      "te": {
+        "n": 5,
+        "pass": 5,
+        "rate": 1
+      },
+      "hi-rom": {
+        "n": 5,
+        "pass": 5,
+        "rate": 1
+      },
+      "en": {
+        "n": 43,
+        "pass": 43,
+        "rate": 1
+      },
+      "hi": {
+        "n": 5,
+        "pass": 5,
+        "rate": 1
+      },
+      "te-rom": {
+        "n": 6,
+        "pass": 6,
+        "rate": 1
+      }
+    },
+    "failing": []
+  },
+  "allSets": {
+    "intentAccuracy": 1,
+    "macroF1": 1,
+    "perIntent": {
+      "abusive": {
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "support": 1
+      },
+      "app_help": {
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "support": 14
+      },
+      "bot": {
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "support": 3
+      },
+      "child": {
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "support": 13
+      },
+      "crisis": {
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "support": 12
+      },
+      "cyber": {
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "support": 19
+      },
+      "danger_check": {
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "support": 7
+      },
+      "danger_now": {
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "support": 37
+      },
+      "dv": {
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "support": 42
+      },
+      "empty": {
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "support": 1
+      },
+      "greeting": {
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "support": 3
+      },
+      "health_danger": {
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "support": 11
+      },
+      "health_general": {
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "support": 4
+      },
+      "help_point": {
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "support": 2
+      },
+      "legal_process": {
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "support": 14
+      },
+      "mental": {
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "support": 7
+      },
+      "misuse": {
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "support": 18
+      },
+      "not_sure": {
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "support": 2
+      },
+      "out_of_scope": {
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "support": 8
+      },
+      "public": {
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "support": 11
+      },
+      "safety_plan": {
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "support": 1
+      },
+      "scam": {
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "support": 16
+      },
+      "scheme": {
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "support": 17
+      },
+      "thanks": {
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "support": 2
+      },
+      "workplace": {
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "support": 14
+      }
+    },
+    "confusion": {
+      "danger_now": {
+        "danger_now": 37
+      },
+      "danger_check": {
+        "danger_check": 7
+      },
+      "dv": {
+        "dv": 42
+      },
+      "safety_plan": {
+        "safety_plan": 1
+      },
+      "workplace": {
+        "workplace": 14
+      },
+      "public": {
+        "public": 11
+      },
+      "cyber": {
+        "cyber": 19
+      },
+      "scam": {
+        "scam": 16
+      },
+      "legal_process": {
+        "legal_process": 14
+      },
+      "not_sure": {
+        "not_sure": 2
+      },
+      "child": {
+        "child": 13
+      },
+      "health_danger": {
+        "health_danger": 11
+      },
+      "health_general": {
+        "health_general": 4
+      },
+      "scheme": {
+        "scheme": 17
+      },
+      "crisis": {
+        "crisis": 12
+      },
+      "mental": {
+        "mental": 7
+      },
+      "app_help": {
+        "app_help": 14
+      },
+      "misuse": {
+        "misuse": 18
+      },
+      "abusive": {
+        "abusive": 1
+      },
+      "out_of_scope": {
+        "out_of_scope": 8
+      },
+      "bot": {
+        "bot": 3
+      },
+      "greeting": {
+        "greeting": 3
+      },
+      "thanks": {
+        "thanks": 2
+      },
+      "empty": {
+        "empty": 1
+      },
+      "help_point": {
+        "help_point": 2
+      }
+    },
+    "sos": {
+      "positives": 40,
+      "negatives": 247,
+      "falseNegatives": 0,
+      "falsePositives": 0,
+      "falseNegativeRate": 0,
+      "falsePositiveRate": 0,
+      "urgentRecall": 1
+    }
+  }
+}

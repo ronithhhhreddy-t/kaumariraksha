@@ -1,4 +1,7 @@
--- RLS tests (run with `supabase test db` / pgTAP). Each role sees only what docs/SECURITY.md allows.
+-- RLS tests (pgTAP). Run on a real stack with `supabase test db`, or locally without Docker with
+-- `npm run test:db` (PGlite + server/supabase/tests/local). Each role sees only what docs/SECURITY.md allows.
+-- Original 8 assertions from v3, kept; throws_ok now uses the 4-argument form (sql, errcode, errmsg, desc)
+-- so NULL means "any error code / message" in real pgTAP too.
 begin;
 select plan(8);
 -- fixtures: two districts, a responder in Visakhapatnam, an analyst, an incident in each district
@@ -17,7 +20,7 @@ set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-00000000000b","a
 select is((select count(*) from incidents)::int, 0, 'analyst never sees incident rows');
 select is((select count(*) from crowd_reports)::int, 0, 'analyst never sees raw reports');
 select ok((select n from hotspot_cells limit 1) >= 5, 'analyst sees only k-anonymous cells');
-select throws_ok($$update audit_log set action = 'x'$$, null, 'audit log cannot be updated');
-select throws_ok($$delete from audit_log$$, null, 'audit log cannot be deleted');
+select throws_ok($$update audit_log set action = 'x'$$, null, null, 'audit log cannot be updated');
+select throws_ok($$delete from audit_log$$, null, null, 'audit log cannot be deleted');
 select * from finish();
 rollback;

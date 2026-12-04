@@ -13,12 +13,14 @@ import CommonCrypto
 public class MotherNativeModule: Module {
   private let watch = WatchLink.shared
   private var listener: SafeModeListener?
+  private var dictation: Dictation?
 
   public func definition() -> ModuleDefinition {
     Name("MotherNative")
-    Events("onWatchMessage", "onWatchState", "onSoundFrame", "onTranscript", "onListenerState")
+    Events("onWatchMessage", "onWatchState", "onSoundFrame", "onTranscript", "onListenerState", "onDictation")
 
-    OnCreate {
+    OnCreate { [weak self] in
+      guard let self else { return }
       self.watch.onMessage = { [weak self] msg in self?.sendEvent("onWatchMessage", msg) }
       self.watch.onState = { [weak self] st in self?.sendEvent("onWatchState", st) }
       self.watch.activate()
@@ -51,7 +53,8 @@ public class MotherNativeModule: Module {
     AsyncFunction("requestListeningPermissions") { (promise: Promise) in
       SafeModeListener.requestPermissions { mic, speech in promise.resolve(["microphone": mic, "speech": speech]) }
     }
-    AsyncFunction("startListening") { (options: [String: Any]) -> [String: Any] in
+    AsyncFunction("startListening") { [weak self] (options: [String: Any]) -> [String: Any] in
+      guard let self else { return ["running": false] }
       if self.listener == nil {
         self.listener = SafeModeListener(
           onFrame: { [weak self] f in self?.sendEvent("onSoundFrame", f) },
@@ -62,6 +65,26 @@ public class MotherNativeModule: Module {
     }
     AsyncFunction("stopListening") { () -> Bool in self.listener?.stop(); return true }
     Function("listenerInfo") { () -> [String: Any] in SafeModeListener.info() }
+
+    // ── Talk to Sakhi (on-device dictation) ──
+    AsyncFunction("startDictation") { [weak self] (locale: String, silenceSeconds: Double) -> [String: Any] in
+      guard let self else { return ["running": false] }
+      if self.dictation == nil { self.dictation = Dictation(onEvent: { [weak self] e in self?.sendEvent("onDictation", e) }) }
+      return try self.dictation!.start(locale: locale, silenceSeconds: max(0.6, min(4, silenceSeconds)))
+    }.runOnQueue(.main)
+    AsyncFunction("stopDictation") { () -> Bool in self.dictation?.stop(reason: "user"); return true }.runOnQueue(.main)
+    Function("dictationOnDevice") { (locale: String) -> Bool in Dictation.onDeviceSupported(locale) }
+
+    // ── Apple MapKit (on-device place search and directions; MapKitServices.swift) ──
+    AsyncFunction("mapSearch") { (query: String, lat: Double, lng: Double, radiusM: Double, limit: Int) async -> [String: Any] in
+      await MapKitServices.search(query: query, lat: lat, lng: lng, radiusM: radiusM, limit: limit)
+    }
+    AsyncFunction("mapPOIs") { (lat: Double, lng: Double, radiusM: Double, categories: [String], limit: Int) async -> [String: Any] in
+      await MapKitServices.pois(lat: lat, lng: lng, radiusM: radiusM, categories: categories, limit: limit)
+    }
+    AsyncFunction("mapDirections") { (request: [String: Any]) async -> [String: Any] in
+      await MapKitServices.directions(request)
+    }
   }
 }
 

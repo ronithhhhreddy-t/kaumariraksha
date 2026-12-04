@@ -4,20 +4,38 @@ import WatchKit
 
 struct QuickActionsView: View {
   @Environment(AppModel.self) private var model
-  @State private var silentHold = false
+  private let cols = [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)]
   var body: some View {
     ScrollView {
-      VStack(spacing: 8) {
-        NavigationLink { SOSRing(title: model.t("wSilentHold"), silent: true) { SosController.shared.start(source: "watch-silent", silent: true) }.padding() } label: { Label(model.t("silentSos"), systemImage: "bell.slash.fill") }
-        Button { SosController.shared.start(source: "watch", kind: .medical) } label: { Label(model.t("medicalSos"), systemImage: "cross.case.fill") }.tint(Theme.info)
-        Button { model.showFakeCall = true; PhoneLink.shared.send("fakecall.start", [:], guaranteed: false) } label: { Label(model.t("fakeCall"), systemImage: "phone.arrow.down.left") }
-        NavigationLink { SessionView() } label: { Label(model.t("walkWithMe"), systemImage: "figure.walk") }
-        Button { PhoneLink.shared.send("checkin.reply", ["answer": "ok", "manual": true]); Haptics.play(.cancelled) } label: { Label(model.t("imSafe"), systemImage: "checkmark.shield.fill") }.tint(Theme.success)
-        Button { PhoneLink.shared.send("share.location", ["location": SosController.shared.lastFix.map { ["lat": $0.lat, "lng": $0.lng] } ?? [:]]) } label: { Label(model.t("shareLocation"), systemImage: "location.fill") }
+      LazyVGrid(columns: cols, spacing: 8) {
+        NavigationLink { SOSRing(title: model.t("wSilentHold"), silent: true) { SosController.shared.start(source: "watch-silent", silent: true) }.padding() } label: { Tile(icon: "bell.slash.fill", title: model.t("silentSos"), tint: .white) }
+        Button { SosController.shared.start(source: "watch", kind: .medical) } label: { Tile(icon: "cross.case.fill", title: model.t("medicalSos"), tint: Theme.sky) }
+        Button { model.showFakeCall = true; PhoneLink.shared.send("fakecall.start", [:], guaranteed: false) } label: { Tile(icon: "phone.arrow.down.left", title: model.t("fakeCall"), tint: Theme.success) }
+        NavigationLink { SessionView() } label: { Tile(icon: "figure.walk", title: model.t("walkWithMe"), tint: Theme.warning) }
+        Button { PhoneLink.shared.send("checkin.reply", ["answer": "ok", "manual": true]); Haptics.play(.cancelled) } label: { Tile(icon: "checkmark.shield.fill", title: model.t("imSafe"), tint: Theme.success) }
+        Button { PhoneLink.shared.send("share.location", ["location": SosController.shared.lastFix.map { ["lat": $0.lat, "lng": $0.lng] } ?? [:]]) } label: { Tile(icon: "location.fill", title: model.t("shareLocation"), tint: Theme.sky) }
       }
-      .buttonStyle(.bordered)
+      .buttonStyle(.plain)
     }
     .navigationTitle(model.t("quickActions"))
+    .containerBackground(Color.black, for: .tabView)
+  }
+}
+
+/// A square action tile: coloured glyph in a soft circle, label below (watch reference: glanceable, big targets).
+struct Tile: View {
+  let icon: String; let title: String; let tint: Color
+  var body: some View {
+    VStack(alignment: .leading, spacing: 8) {
+      Image(systemName: icon).font(.system(size: 17, weight: .semibold)).foregroundStyle(tint)
+        .frame(width: 34, height: 34).background(Circle().fill(tint.opacity(0.18)))
+      Text(title).font(.system(size: 13, weight: .semibold)).foregroundStyle(.white).lineLimit(2).minimumScaleFactor(0.8)
+    }
+    .frame(maxWidth: .infinity, minHeight: 78, alignment: .topLeading)
+    .padding(10)
+    .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(Color.white.opacity(0.1)))
+    .accessibilityElement(children: .combine)
+    .accessibilityAddTraits(.isButton)
   }
 }
 
@@ -77,7 +95,7 @@ struct MotherCardView: View {
       else { Label(model.t("call108") + " · demo", systemImage: "cross.case").font(.footnote).foregroundStyle(.secondary) }
     }
     .frame(maxWidth: .infinity, alignment: .leading)
-    .containerBackground(Theme.gradient("mint").opacity(0.5), for: .tabView)
+    .containerBackground(LinearGradient(colors: [Color(hex: 0x0a4f3b), .black], startPoint: .top, endPoint: .bottom), for: .tabView)
   }
 }
 

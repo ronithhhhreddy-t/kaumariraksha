@@ -176,6 +176,11 @@ final class SafeModeListener: NSObject, SNResultsObserving {
     ("baby_cry", ["baby_crying"]),
     ("speech", ["speech", "whispering", "chatter", "babble", "crowd"]),
     ("music", ["music", "singing", "drum", "percussion", "tabla", "drum_kit"]),
+    // v4 sound pipeline: context classes (comedy, sirens, blasts) — identifiers that do not exist are simply never matched
+    ("laughter", ["laughter", "giggling", "belly_laugh", "chuckle_chortle", "baby_laughter"]),
+    ("siren", ["siren", "police_siren", "ambulance_siren", "fire_engine_siren", "civil_defense_siren", "emergency_vehicle"]),
+    ("explosion", ["explosion", "burst_pop"]),
+    ("tv", ["television", "radio"]),
   ]
 
   func request(_ request: SNRequest, didProduce result: SNResult) {
@@ -211,6 +216,8 @@ final class SafeModeListener: NSObject, SNResultsObserving {
       "classes": latest,
       "keyword": (kwTop?.value ?? 0) > 0.5 ? kwTop!.key : NSNull(),
       "keywordConf": kwTop?.value ?? 0,
+      // another app on THIS phone is playing audio (video, music). Only a yes/no from iOS — never its content.
+      "otherAudio": AVAudioSession.sharedInstance().isOtherAudioPlaying,
       "t": Date().timeIntervalSince1970 * 1000,
     ])
   }

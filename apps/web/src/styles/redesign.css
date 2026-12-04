@@ -1,0 +1,99 @@
+/* MOTHER:001 web — redesign layer (Nov 2026), loaded last. Same visual language as the phone app:
+   editorial serif-italic accents inside sans headlines, borderless white surfaces, black pill buttons,
+   dashed chips, a calm monochrome sidebar, an atmospheric blue for hero surfaces, glass only where something
+   floats over content (map controls, tab bar). Colours stay the shared tokens; SOS red is unchanged. */
+
+:root {
+  --font-serif: "Instrument Serif", Georgia, "Times New Roman", serif;
+  --g-ocean: radial-gradient(70% 60% at 88% 12%, rgba(255, 255, 255, 0.32) 0%, rgba(255, 255, 255, 0) 60%),
+    radial-gradient(80% 70% at 8% 100%, rgba(98, 240, 200, 0.22) 0%, rgba(98, 240, 200, 0) 60%),
+    linear-gradient(170deg, #1557d8 0%, #2f86f2 52%, #9fcbff 100%);
+  --g-alarm: radial-gradient(90% 70% at 90% 100%, rgba(255, 179, 138, 0.45) 0%, rgba(255, 179, 138, 0) 60%),
+    linear-gradient(170deg, #3d0612 0%, #a3122f 55%, #ef5a3a 100%);
+  /* the old "dusk" and "sky" hero materials become the calm blue atmosphere of the references */
+  --g-dusk: var(--g-ocean);
+  --g-sky: var(--g-ocean);
+  --shadow-card: 0 1px 2px rgba(17, 17, 20, 0.04), 0 10px 30px -18px rgba(17, 17, 20, 0.18);
+  --r-xl: 28px;
+}
+html[data-theme="dark"] { --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.04); }
+
+/* ───────── typography: editorial headline with a serif-italic accent ───────── */
+.page-head { gap: 10px; padding: 18px 2px 10px; }
+.page-head h1 { font-size: clamp(2.2rem, 5.2vw, 3.6rem); font-weight: 800; letter-spacing: -0.045em; line-height: 1.02; }
+.page-head h1 .soft, .page-head h1 em, .serif {
+  font-family: var(--font-serif); font-style: italic; font-weight: 400; color: inherit; letter-spacing: -0.01em;
+}
+.page-head .lede { font-size: 1.08rem; line-height: 1.55; color: var(--ink-2); }
+.eyebrow { font-family: var(--font-ui); font-weight: 700; letter-spacing: 0.12em; font-size: 11px; }
+html[lang="te"] .page-head h1 .soft, html[lang="hi"] .page-head h1 .soft { font-family: var(--font-ui); font-style: normal; }
+
+/* ───────── surfaces ───────── */
+.card { border: 0; border-radius: var(--r-xl); padding: 24px; }
+.card.soft { background: var(--surface-2); }
+.card.dark { background: #111114; color: #fff; }
+.card.grad { box-shadow: 0 24px 50px -28px rgba(21, 87, 216, 0.55); }
+.card-title { font-size: 16px; }
+.lrow { border-radius: 18px; }
+
+/* ───────── buttons: tall black pills, white pills on colour ───────── */
+.btn { --h: 50px; border-radius: 999px; font-weight: 700; letter-spacing: -0.005em; }
+.btn:not(.btn-accent):not(.btn-ok):not(.btn-ghost):not(.btn-soft):not(.btn-white):not(.btn-glass) { background: #111114; color: #fff; }
+html[data-theme="dark"] .btn:not(.btn-accent):not(.btn-ok):not(.btn-ghost):not(.btn-soft):not(.btn-white):not(.btn-glass) { background: #fff; color: #111114; }
+.btn-ghost { border-width: 1.5px; }
+.btn-lg { --h: 58px; }
+
+/* ───────── chips: dashed pills with serif text (suggestions, filters) ───────── */
+.chip { height: 34px; padding: 0 14px; background: transparent; border: 1.2px dashed var(--line-2); color: var(--ink); font-size: 13px; }
+.chip.src { border-style: solid; border-color: transparent; }
+.chip.dark { border-color: transparent; }
+.chip.serif, .suggest .chip { font-family: var(--font-serif); font-style: italic; font-weight: 400; font-size: 16px; }
+.pill { border-radius: 999px; }
+
+/* ───────── navigation: calm monochrome sidebar, black active pill ───────── */
+.sidebar { background: var(--surface); border-right: 0; box-shadow: 1px 0 0 var(--line); }
+.tree-link, .tree-toggle { border-radius: 14px; font-weight: 600; }
+.tree-link[aria-current="page"] { background: #111114; color: #fff; }
+.tree-link[aria-current="page"] svg { opacity: 1; }
+html[data-theme="dark"] .tree-link[aria-current="page"] { background: #fff; color: #111114; }
+.side-search { border-radius: 999px; }
+.topbar { background: color-mix(in srgb, var(--bg) 70%, transparent); }
+.crumbs { font-size: 12.5px; }
+
+/* tab bar (phones): floating dark pill, active tab = white pill (same as the Android app) */
+.tabbar { background: rgba(18, 18, 22, 0.88); border: 1px solid rgba(255, 255, 255, 0.08); }
+.tab-puck { background: #fff !important; }
+.tab[aria-current="page"] { color: #111114; }
+
+/* SOS button: same red, quieter halo */
+.sos-fab { box-shadow: 0 14px 30px -10px rgba(229, 37, 79, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.25); }
+
+/* ───────── home: atmospheric hero ───────── */
+.home-hero { background: var(--g-ocean) !important; color: #fff; min-height: 260px; }
+.home-hero h2, .home-hero .big { letter-spacing: -0.04em; }
+.score-card { background: var(--g-ocean) !important; }
+
+/* ───────── map: glass controls floating over the map ───────── */
+.map-box { border: 0; border-radius: 32px; box-shadow: var(--shadow-card); }
+.leaflet-control-zoom, .leaflet-bar { border-radius: 999px !important; background: rgba(255, 255, 255, 0.62) !important; -webkit-backdrop-filter: blur(16px) saturate(160%); backdrop-filter: blur(16px) saturate(160%); }
+.leaflet-control-zoom a { background: transparent !important; border-color: rgba(17, 17, 20, 0.08) !important; }
+.leaflet-popup-content-wrapper { border-radius: 22px !important; box-shadow: 0 18px 40px -16px rgba(0, 0, 0, 0.4) !important; }
+
+/* ───────── Sakhi bubbles ───────── */
+.bubble { border-radius: 24px; }
+.bubble.me, .bubble.user { border-bottom-right-radius: 8px; background: #111114; color: #fff; }
+.composer { border-radius: 30px; box-shadow: 0 10px 30px -18px rgba(0, 0, 0, 0.35); border: 0; }
+
+/* ───────── forms ───────── */
+.input, .select, textarea { border-radius: 16px; }
+
+/* ───────── reduced motion: no transforms on press ───────── */
+@media (prefers-reduced-motion: reduce) {
+  .btn:active, .card, .tree-link:active { transform: none !important; transition: none !important; }
+}
+
+/* hero titles and small caps: serif italic / sans (no monospace in the consumer UI) */
+.card.grad .hero-title { font-family: var(--font-serif); font-style: italic; font-weight: 400; font-size: clamp(1.7rem, 3vw, 2.3rem); letter-spacing: -0.01em; }
+html[lang="te"] .card.grad .hero-title, html[lang="hi"] .card.grad .hero-title { font-family: var(--font-ui); font-style: normal; font-weight: 700; }
+.caps, .pillar .pn, .cal .dow, .compass .n { font-family: var(--font-ui); }
+.card.grad .big { font-family: var(--font-num); letter-spacing: -0.05em; }

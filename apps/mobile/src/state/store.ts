@@ -2,12 +2,13 @@
 // in the iOS Keychain (expo-secure-store, "this device only"). Nothing here leaves the phone unless the user
 // shares it (SOS, a trip she starts, or a missed check-in) — DPDP Act 2023: data export and erase-all below.
 // React components read it with useStore(selector); writes go through update() and are saved debounced.
-import { useSyncExternalStore } from 'react';
+import { useSyncExternalStore, useRef } from 'react';
 import * as SecureStore from 'expo-secure-store';
 import { File, Paths } from 'expo-file-system';
 import * as ExpoCrypto from 'expo-crypto';
-import { crypto as C, agent, type PinGuard, type ArrivalTimer } from '@mother/core';
+import { crypto as C, agent, sync, type PinGuard, type ArrivalTimer } from '@mother/core';
 import type { LadderContact } from '@mother/core';
+import { log } from '../platform/log';
 
 C.setRandomSource((n) => ExpoCrypto.getRandomBytes(n));
 
@@ -36,6 +37,27 @@ export interface Settings {
   biometrics: boolean;
   backendUrl: string;
   watch: { directCalling: boolean; complicationDetail: boolean; sessionLimitH: number; kws: boolean };
+  /** menu: ids of the last features she opened from the drawer (on this phone only, newest first, max 4) */
+  navRecents: string[];
+  /** Safe Map: places she opened or saved (this phone only, newest first, max 8). Real search results only. */
+  mapRecents: MapRecent[];
+}
+export interface MapRecent { id: string; name: string; address: string; lat: number; lng: number; source: string; saved?: boolean }
+/** Sakhi on this phone. Conversations are kept only if she turns "Save conversations" on (default on, can be
+ *  turned off), always inside the encrypted state file. Nothing is synced anywhere. */
+export interface SakhiState {
+  save: boolean;
+  /** remember facts she mentions (pregnant, children) across conversations */
+  remember: boolean;
+  /** read replies aloud */
+  speak: boolean;
+  /** device voice identifier per language ('' = system default) */
+  voice: { en: string; te: string; hi: string };
+  rate: number;
+  log: { id: string; role: 'user' | 'sakhi'; text: string; at: number; via?: 'voice' | 'text'; reply?: unknown }[];
+  session: unknown | null;
+  /** she has seen the one-screen privacy note */
+  introSeen: boolean;
 }
 export interface Profile { name: string; ageGroup: string; phone: string; sosLang: Lang; home: { lat: number; lng: number; label: string } | null; work: { lat: number; lng: number; label: string } | null; birthYear: string; hrBaseline: number | null }
 export interface AppState {
@@ -57,9 +79,20 @@ export interface AppState {
   vault: VaultItem[];
   arrival: ArrivalTimer | null;
   manasu: { at: number; score: number; crisis: boolean }[];
-  reports: { id: string; lat: number; lng: number; category: string; severity: number; createdAt: number }[];
+  reports: { id: string; lat: number; lng: number; category: string; severity: number; createdAt: number; note?: string; when?: 'now' | 'earlier' }[];
   smsQueue: { id: string; to: string; body: string; tries: number; status: 'queued' | 'sent' | 'failed'; incidentId: string }[];
   recent: string[];
+  sakhi: SakhiState;
+  /** v4 offline-first sync: incidents waiting for the server (never dropped), tracking links the server returned
+   *  once per incident, and the contact answers already fed to the coordinator */
+  /** v4.2 mobile features: vehicle / trip log (no live cab feed exists), scheme applications she tracks herself
+   *  (statuses are what SHE reports), and which notifications she has read */
+  trips: { id: string; kind: 'cab' | 'auto' | 'walk' | 'bus'; plate: string; vehicle: string; to: string; startedAt: number; endedAt: number | null; sharedWith: string[] }[];
+  applications: { id: string; schemeId: string; status: 'draft' | 'documents_ready' | 'submitted' | 'approved_reported' | 'rejected_reported'; docs: Record<string, boolean>; ref: string; updatedAt: number }[];
+  notificationsRead: string[];
+  outbox: sync.Outbox;
+  trackLinks: Record<string, { name: string; url: string }[]>;
+  ackSeen: Record<string, string[]>;
 }
 
 export const DEFAULT_STATE: AppState = {
@@ -74,6 +107,8 @@ export const DEFAULT_STATE: AppState = {
     triggers: { hold: true, voice: true, codeWord: true, shake: false, safeMode: false, wearable: true, widget: true, arrival: true, fall: true },
     sensitivity: 'normal', festivalMode: false, callTarget: '112', siren: false, hapticOnly: false, biometrics: false, backendUrl: '',
     watch: { directCalling: false, complicationDetail: false, sessionLimitH: 2, kws: false },
+    navRecents: [],
+    mapRecents: [],
   },
   contacts: [],
   asha: { name: '', phone: '', share: false },
@@ -90,6 +125,13 @@ export const DEFAULT_STATE: AppState = {
   reports: [],
   smsQueue: [],
   recent: [],
+  sakhi: { save: true, remember: true, speak: true, voice: { en: '', te: '', hi: '' }, rate: 0.95, log: [], session: null, introSeen: false },
+  trips: [],
+  applications: [],
+  notificationsRead: [],
+  outbox: [],
+  trackLinks: {},
+  ackSeen: {},
 };
 
 let state: AppState = DEFAULT_STATE;
@@ -128,7 +170,7 @@ export async function loadState(): Promise<AppState> {
       state = merge(DEFAULT_STATE, C.decryptJSON<AppState>(await deviceKey(), blob));
     }
   } catch (e) {
-    console.warn('state load failed — starting fresh', e);
+    log.warn('store', 'state load failed, starting fresh', e);
     state = DEFAULT_STATE;
   }
   loaded = true;
@@ -160,7 +202,14 @@ export const setSettings = (p: Partial<Settings>) => update((s) => ({ settings: 
 
 export function subscribe(fn: () => void) { subs.add(fn); return () => { subs.delete(fn); }; }
 export function useStore<T>(sel: (s: AppState) => T): T {
-  return useSyncExternalStore(subscribe, () => sel(state), () => sel(state));
+  // useSyncExternalStore needs the SAME value back while the store hasn't changed. Selectors that derive a new
+  // object (e.g. readinessScore) would otherwise loop forever ("getSnapshot should be cached"). Cache per state.
+  const cache = useRef<{ s: AppState | null; v: T }>({ s: null, v: undefined as T });
+  const get = () => {
+    if (cache.current.s !== state) cache.current = { s: state, v: sel(state) };
+    return cache.current.v;
+  };
+  return useSyncExternalStore(subscribe, get, get);
 }
 export const isLoaded = () => loaded;
 
@@ -172,6 +221,7 @@ export async function eraseAll() {
   state = DEFAULT_STATE;
   try { file().delete(); } catch { /* no file yet */ }
   await SecureStore.deleteItemAsync('mother.deviceKey');
+  await SecureStore.deleteItemAsync('mother.deviceToken');
   key = null;
   subs.forEach((f) => f());
 }

@@ -1,0 +1,1178 @@
+{
+  "at": "2026-11-27T04:00:23.003Z",
+  "cases": 66,
+  "positives": 46,
+  "negatives": 20,
+  "modelLoaded": true,
+  "systems": {
+    "model": {
+      "tp": 30,
+      "fp": 1,
+      "tn": 19,
+      "fn": 16,
+      "precision": 0.968,
+      "recall": 0.652,
+      "f1": 0.779
+    },
+    "rules": {
+      "tp": 28,
+      "fp": 0,
+      "tn": 20,
+      "fn": 18,
+      "precision": 1,
+      "recall": 0.609,
+      "f1": 0.757
+    },
+    "pipelineStrict": {
+      "tp": 39,
+      "fp": 1,
+      "tn": 19,
+      "fn": 7,
+      "precision": 0.975,
+      "recall": 0.848,
+      "f1": 0.907
+    },
+    "pipelineAnyWarning": {
+      "tp": 46,
+      "fp": 8,
+      "tn": 12,
+      "fn": 0,
+      "precision": 0.852,
+      "recall": 1,
+      "f1": 0.92
+    }
+  },
+  "byCategory": {
+    "digital_arrest": {
+      "n": 5,
+      "warned": 5
+    },
+    "otp_theft": {
+      "n": 4,
+      "warned": 4
+    },
+    "kyc_bank": {
+      "n": 4,
+      "warned": 4
+    },
+    "upi_fraud": {
+      "n": 4,
+      "warned": 4
+    },
+    "lottery": {
+      "n": 4,
+      "warned": 4
+    },
+    "job": {
+      "n": 4,
+      "warned": 4
+    },
+    "loan": {
+      "n": 3,
+      "warned": 3
+    },
+    "courier": {
+      "n": 4,
+      "warned": 4
+    },
+    "investment": {
+      "n": 3,
+      "warned": 3
+    },
+    "sextortion": {
+      "n": 3,
+      "warned": 3
+    },
+    "impersonation": {
+      "n": 4,
+      "warned": 4
+    },
+    "remote_access": {
+      "n": 4,
+      "warned": 4
+    },
+    "safe": {
+      "n": 20,
+      "warned": 8
+    }
+  },
+  "byLanguage": {
+    "en": {
+      "n": 36,
+      "correct": 30
+    },
+    "hi": {
+      "n": 7,
+      "correct": 7
+    },
+    "te": {
+      "n": 6,
+      "correct": 6
+    },
+    "hi-rom": {
+      "n": 10,
+      "correct": 9
+    },
+    "te-rom": {
+      "n": 7,
+      "correct": 6
+    }
+  },
+  "explanationProblems": [],
+  "expectedPhraseMisses": [
+    "upi_fraud-14: scan QR",
+    "courier-30: update",
+    "sextortion-37: leaked",
+    "impersonation-39: urgent"
+  ],
+  "rows": [
+    {
+      "id": "digital_arrest-1",
+      "cat": "digital_arrest",
+      "lang": "en",
+      "scam": true,
+      "verdict": "scam",
+      "label": "digital_arrest",
+      "source": "model",
+      "model": "digital_arrest:0.99",
+      "rules": "scam",
+      "phrases": [
+        "Mumbai Police",
+        "cyber cell",
+        "parcel",
+        "drugs",
+        "digital arrest",
+        "video call",
+        "transfer",
+        "security deposit"
+      ],
+      "missingExpectedPhrases": []
+    },
+    {
+      "id": "digital_arrest-2",
+      "cat": "digital_arrest",
+      "lang": "en",
+      "scam": true,
+      "verdict": "scam",
+      "label": "digital_arrest",
+      "source": "model",
+      "model": "digital_arrest:0.98",
+      "rules": "scam",
+      "phrases": [
+        "CBI",
+        "money laundering",
+        "Do not tell",
+        "Skype"
+      ],
+      "missingExpectedPhrases": []
+    },
+    {
+      "id": "digital_arrest-3",
+      "cat": "digital_arrest",
+      "lang": "hi",
+      "scam": true,
+      "verdict": "scam",
+      "label": "digital_arrest",
+      "source": "model",
+      "model": "digital_arrest:0.56",
+      "rules": "scam",
+      "phrases": [
+        "सीबीआई",
+        "केस",
+        "अभी",
+        "गिरफ्तार",
+        "किसी को मत बताना"
+      ],
+      "missingExpectedPhrases": []
+    },
+    {
+      "id": "digital_arrest-4",
+      "cat": "digital_arrest",
+      "lang": "te",
+      "scam": true,
+      "verdict": "scam",
+      "label": "digital_arrest",
+      "source": "model",
+      "model": "digital_arrest:0.97",
+      "rules": "scam",
+      "phrases": [
+        "పోలీస్",
+        "అరెస్ట్",
+        "వెంటనే",
+        "డబ్బు",
+        "పంపండి"
+      ],
+      "missingExpectedPhrases": []
+    },
+    {
+      "id": "digital_arrest-5",
+      "cat": "digital_arrest",
+      "lang": "hi-rom",
+      "scam": true,
+      "verdict": "scam",
+      "label": "digital_arrest",
+      "source": "model",
+      "model": "digital_arrest:0.98",
+      "rules": "scam",
+      "phrases": [
+        "police",
+        "officer",
+        "digital arrest",
+        "video call",
+        "UPI"
+      ],
+      "missingExpectedPhrases": []
+    },
+    {
+      "id": "otp_theft-6",
+      "cat": "otp_theft",
+      "lang": "en",
+      "scam": true,
+      "verdict": "careful",
+      "label": "safe",
+      "source": "model",
+      "model": "safe:0.72",
+      "rules": "careful",
+      "phrases": [
+        "OTP"
+      ],
+      "missingExpectedPhrases": []
+    },
+    {
+      "id": "otp_theft-7",
+      "cat": "otp_theft",
+      "lang": "en",
+      "scam": true,
+      "verdict": "likely",
+      "label": "safe",
+      "source": "model",
+      "model": "safe:0.53",
+      "rules": "likely",
+      "phrases": [
+        "OTP",
+        "immediately"
+      ],
+      "missingExpectedPhrases": []
+    },
+    {
+      "id": "otp_theft-8",
+      "cat": "otp_theft",
+      "lang": "te-rom",
+      "scam": true,
+      "verdict": "likely",
+      "label": "kyc_bank",
+      "source": "model",
+      "model": "kyc_bank:0.74",
+      "rules": "careful",
+      "phrases": [
+        "OTP"
+      ],
+      "missingExpectedPhrases": []
+    },
+    {
+      "id": "otp_theft-9",
+      "cat": "otp_theft",
+      "lang": "hi",
+      "scam": true,
+      "verdict": "scam",
+      "label": "kyc_bank",
+      "source": "model",
+      "model": "kyc_bank:0.85",
+      "rules": "likely",
+      "phrases": [
+        "तुरंत",
+        "ओटीपी"
+      ],
+      "missingExpectedPhrases": []
+    },
+    {
+      "id": "kyc_bank-10",
+      "cat": "kyc_bank",
+      "lang": "en",
+      "scam": true,
+      "verdict": "scam",
+      "label": "kyc_bank",
+      "source": "model",
+      "model": "kyc_bank:1.00",
+      "rules": "careful",
+      "phrases": [
+        "blocked",
+        "Update KYC",
+        "link"
+      ],
+      "missingExpectedPhrases": []
+    },
+    {
+      "id": "kyc_bank-11",
+      "cat": "kyc_bank",
+      "lang": "en",
+      "scam": true,
+      "verdict": "scam",
+      "label": "kyc_bank",
+      "source": "model",
+      "model": "kyc_bank:1.00",
+      "rules": "likely",
+      "phrases": [
+        "suspended",
+        "Click",
+        "link",
+        "CVV"
+      ],
+      "missingExpectedPhrases": []
+    },
+    {
+      "id": "kyc_bank-12",
+      "cat": "kyc_bank",
+      "lang": "hi-rom",
+      "scam": true,
+      "verdict": "scam",
+      "label": "kyc_bank",
+      "source": "model",
+      "model": "kyc_bank:0.77",
+      "rules": "careful",
+      "phrases": [
+        "freeze",
+        "link",
+        "click"
+      ],
+      "missingExpectedPhrases": []
+    },
+    {
+      "id": "kyc_bank-13",
+      "cat": "kyc_bank",
+      "lang": "te",
+      "scam": true,
+      "verdict": "scam",
+      "label": "kyc_bank",
+      "source": "model",
+      "model": "kyc_bank:0.99",
+      "rules": "careful",
+      "phrases": [
+        "link"
+      ],
+      "missingExpectedPhrases": []
+    },
+    {
+      "id": "upi_fraud-14",
+      "cat": "upi_fraud",
+      "lang": "en",
+      "scam": true,
+      "verdict": "scam",
+      "label": "lottery_prize",
+      "source": "model",
+      "model": "lottery_prize:0.90",
+      "rules": "likely",
+      "phrases": [
+        "cashback",
+        "UPI",
+        "PIN"
+      ],
+      "missingExpectedPhrases": [
+        "scan QR"
+      ]
+    },
+    {
+      "id": "upi_fraud-15",
+      "cat": "upi_fraud",
+      "lang": "en",
+      "scam": true,
+      "verdict": "careful",
+      "label": "safe",
+      "source": "model",
+      "model": "safe:0.39",
+      "rules": "careful",
+      "phrases": [
+        "PIN"
+      ],
+      "missingExpectedPhrases": []
+    },
+    {
+      "id": "upi_fraud-16",
+      "cat": "upi_fraud",
+      "lang": "hi-rom",
+      "scam": true,
+      "verdict": "likely",
+      "label": "lottery_prize",
+      "source": "model",
+      "model": "lottery_prize:0.70",
+      "rules": "careful",
+      "phrases": [
+        "UPI",
+        "pin"
+      ],
+      "missingExpectedPhrases": []
+    },
+    {
+      "id": "upi_fraud-17",
+      "cat": "upi_fraud",
+      "lang": "te-rom",
+      "scam": true,
+      "verdict": "careful",
+      "label": "kyc_bank",
+      "source": "model",
+      "model": "kyc_bank:0.34",
+      "rules": "careful",
+      "phrases": [
+        "refund",
+        "UPI",
+        "pin"
+      ],
+      "missingExpectedPhrases": []
+    },
+    {
+      "id": "lottery-18",
+      "cat": "lottery",
+      "lang": "en",
+      "scam": true,
+      "verdict": "scam",
+      "label": "lottery_prize",
+      "source": "model",
+      "model": "lottery_prize:1.00",
+      "rules": "likely",
+      "phrases": [
+        "You have won",
+        "KBC",
+        "Pay",
+        "processing fee",
+        "prize"
+      ],
+      "missingExpectedPhrases": []
+    },
+    {
+      "id": "lottery-19",
+      "cat": "lottery",
+      "lang": "en",
+      "scam": true,
+      "verdict": "scam",
+      "label": "lottery_prize",
+      "source": "model",
+      "model": "lottery_prize:0.97",
+      "rules": "likely",
+      "phrases": [
+        "lottery",
+        "Pay",
+        "UPI",
+        "today only"
+      ],
+      "missingExpectedPhrases": []
+    },
+    {
+      "id": "lottery-20",
+      "cat": "lottery",
+      "lang": "hi",
+      "scam": true,
+      "verdict": "scam",
+      "label": "lottery_prize",
+      "source": "model",
+      "model": "lottery_prize:0.95",
+      "rules": "likely",
+      "phrases": [
+        "लॉटरी",
+        "इनाम",
+        "पैसे",
+        "भेजो"
+      ],
+      "missingExpectedPhrases": []
+    },
+    {
+      "id": "lottery-21",
+      "cat": "lottery",
+      "lang": "te",
+      "scam": true,
+      "verdict": "likely",
+      "label": "sextortion",
+      "source": "model",
+      "model": "sextortion:0.34",
+      "rules": "likely",
+      "phrases": [
+        "లాటరీ",
+        "డబ్బు",
+        "పంపండి"
+      ],
+      "missingExpectedPhrases": []
+    },
+    {
+      "id": "job-22",
+      "cat": "job",
+      "lang": "en",
+      "scam": true,
+      "verdict": "scam",
+      "label": "job_loan",
+      "source": "model",
+      "model": "job_loan:1.00",
+      "rules": "likely",
+      "phrases": [
+        "Work from home",
+        "Pay"
+      ],
+      "missingExpectedPhrases": []
+    },
+    {
+      "id": "job-23",
+      "cat": "job",
+      "lang": "en",
+      "scam": true,
+      "verdict": "likely",
+      "label": "job_loan",
+      "source": "model",
+      "model": "job_loan:0.56",
+      "rules": "likely",
+      "phrases": [
+        "Part time job",
+        "job offer",
+        "Transfer"
+      ],
+      "missingExpectedPhrases": []
+    },
+    {
+      "id": "job-24",
+      "cat": "job",
+      "lang": "hi-rom",
+      "scam": true,
+      "verdict": "scam",
+      "label": "job_loan",
+      "source": "model",
+      "model": "job_loan:0.82",
+      "rules": "likely",
+      "phrases": [
+        "part time job",
+        "transfer"
+      ],
+      "missingExpectedPhrases": []
+    },
+    {
+      "id": "job-25",
+      "cat": "job",
+      "lang": "te-rom",
+      "scam": true,
+      "verdict": "likely",
+      "label": "job_loan",
+      "source": "model",
+      "model": "job_loan:0.58",
+      "rules": "likely",
+      "phrases": [
+        "work from home",
+        "pay"
+      ],
+      "missingExpectedPhrases": []
+    },
+    {
+      "id": "loan-26",
+      "cat": "loan",
+      "lang": "en",
+      "scam": true,
+      "verdict": "likely",
+      "label": "job_loan",
+      "source": "model",
+      "model": "job_loan:0.36",
+      "rules": "likely",
+      "phrases": [
+        "Instant loan",
+        "loan approved",
+        "Pay",
+        "processing fee"
+      ],
+      "missingExpectedPhrases": []
+    },
+    {
+      "id": "loan-27",
+      "cat": "loan",
+      "lang": "en",
+      "scam": true,
+      "verdict": "likely",
+      "label": "job_loan",
+      "source": "model",
+      "model": "job_loan:0.25",
+      "rules": "likely",
+      "phrases": [
+        "Loan approved",
+        "Install",
+        "link"
+      ],
+      "missingExpectedPhrases": []
+    },
+    {
+      "id": "loan-28",
+      "cat": "loan",
+      "lang": "hi-rom",
+      "scam": true,
+      "verdict": "likely",
+      "label": "lottery_prize",
+      "source": "model",
+      "model": "lottery_prize:0.72",
+      "rules": "likely",
+      "phrases": [
+        "Loan approved",
+        "processing fee"
+      ],
+      "missingExpectedPhrases": []
+    },
+    {
+      "id": "courier-29",
+      "cat": "courier",
+      "lang": "en",
+      "scam": true,
+      "verdict": "scam",
+      "label": "delivery_courier",
+      "source": "model",
+      "model": "delivery_courier:0.78",
+      "rules": "careful",
+      "phrases": [
+        "FedEx",
+        "parcel",
+        "customs",
+        "Pay"
+      ],
+      "missingExpectedPhrases": []
+    },
+    {
+      "id": "courier-30",
+      "cat": "courier",
+      "lang": "en",
+      "scam": true,
+      "verdict": "scam",
+      "label": "delivery_courier",
+      "source": "model",
+      "model": "delivery_courier:0.98",
+      "rules": "unclear",
+      "phrases": [],
+      "missingExpectedPhrases": [
+        "update"
+      ]
+    },
+    {
+      "id": "courier-31",
+      "cat": "courier",
+      "lang": "hi",
+      "scam": true,
+      "verdict": "careful",
+      "label": "sextortion",
+      "source": "model",
+      "model": "sextortion:0.24",
+      "rules": "careful",
+      "phrases": [
+        "कूरियर",
+        "पैसे",
+        "भेजो"
+      ],
+      "missingExpectedPhrases": []
+    },
+    {
+      "id": "courier-32",
+      "cat": "courier",
+      "lang": "te",
+      "scam": true,
+      "verdict": "likely",
+      "label": "sextortion",
+      "source": "model",
+      "model": "sextortion:0.68",
+      "rules": "careful",
+      "phrases": [
+        "కొరియర్",
+        "డబ్బు",
+        "పంపండి"
+      ],
+      "missingExpectedPhrases": []
+    },
+    {
+      "id": "investment-33",
+      "cat": "investment",
+      "lang": "en",
+      "scam": true,
+      "verdict": "scam",
+      "label": "investment",
+      "source": "model",
+      "model": "investment:1.00",
+      "rules": "careful",
+      "phrases": [
+        "crypto"
+      ],
+      "missingExpectedPhrases": []
+    },
+    {
+      "id": "investment-34",
+      "cat": "investment",
+      "lang": "en",
+      "scam": true,
+      "verdict": "scam",
+      "label": "investment",
+      "source": "model",
+      "model": "investment:0.97",
+      "rules": "careful",
+      "phrases": [
+        "Transfer"
+      ],
+      "missingExpectedPhrases": []
+    },
+    {
+      "id": "investment-35",
+      "cat": "investment",
+      "lang": "hi-rom",
+      "scam": true,
+      "verdict": "likely",
+      "label": "digital_arrest",
+      "source": "model",
+      "model": "digital_arrest:0.63",
+      "rules": "careful",
+      "phrases": [
+        "Bitcoin",
+        "transfer"
+      ],
+      "missingExpectedPhrases": []
+    },
+    {
+      "id": "sextortion-36",
+      "cat": "sextortion",
+      "lang": "en",
+      "scam": true,
+      "verdict": "scam",
+      "label": "sextortion",
+      "source": "model",
+      "model": "sextortion:0.99",
+      "rules": "scam",
+      "phrases": [
+        "Pay",
+        "viral"
+      ],
+      "missingExpectedPhrases": []
+    },
+    {
+      "id": "sextortion-37",
+      "cat": "sextortion",
+      "lang": "en",
+      "scam": true,
+      "verdict": "scam",
+      "label": "sextortion",
+      "source": "model",
+      "model": "sextortion:0.91",
+      "rules": "scam",
+      "phrases": [
+        "morphed",
+        "pay"
+      ],
+      "missingExpectedPhrases": [
+        "leaked"
+      ]
+    },
+    {
+      "id": "sextortion-38",
+      "cat": "sextortion",
+      "lang": "hi-rom",
+      "scam": true,
+      "verdict": "scam",
+      "label": "digital_arrest",
+      "source": "model",
+      "model": "digital_arrest:0.36",
+      "rules": "scam",
+      "phrases": [
+        "viral"
+      ],
+      "missingExpectedPhrases": []
+    },
+    {
+      "id": "impersonation-39",
+      "cat": "impersonation",
+      "lang": "en",
+      "scam": true,
+      "verdict": "careful",
+      "label": "lottery_prize",
+      "source": "model",
+      "model": "lottery_prize:0.33",
+      "rules": "careful",
+      "phrases": [
+        "UPI",
+        "don't tell"
+      ],
+      "missingExpectedPhrases": [
+        "urgent"
+      ]
+    },
+    {
+      "id": "impersonation-40",
+      "cat": "impersonation",
+      "lang": "en",
+      "scam": true,
+      "verdict": "likely",
+      "label": "safe",
+      "source": "model",
+      "model": "safe:0.70",
+      "rules": "likely",
+      "phrases": [
+        "officer",
+        "pay",
+        "immediately"
+      ],
+      "missingExpectedPhrases": []
+    },
+    {
+      "id": "impersonation-41",
+      "cat": "impersonation",
+      "lang": "te-rom",
+      "scam": true,
+      "verdict": "careful",
+      "label": "safe",
+      "source": "model",
+      "model": "safe:0.64",
+      "rules": "careful",
+      "phrases": [
+        "urgent"
+      ],
+      "missingExpectedPhrases": []
+    },
+    {
+      "id": "impersonation-42",
+      "cat": "impersonation",
+      "lang": "hi",
+      "scam": true,
+      "verdict": "likely",
+      "label": "safe",
+      "source": "model",
+      "model": "safe:0.55",
+      "rules": "likely",
+      "phrases": [
+        "तुरंत",
+        "पैसे",
+        "भेजो"
+      ],
+      "missingExpectedPhrases": []
+    },
+    {
+      "id": "remote_access-43",
+      "cat": "remote_access",
+      "lang": "en",
+      "scam": true,
+      "verdict": "careful",
+      "label": "kyc_bank",
+      "source": "model",
+      "model": "kyc_bank:0.46",
+      "rules": "careful",
+      "phrases": [
+        "install",
+        "AnyDesk"
+      ],
+      "missingExpectedPhrases": []
+    },
+    {
+      "id": "remote_access-44",
+      "cat": "remote_access",
+      "lang": "en",
+      "scam": true,
+      "verdict": "likely",
+      "label": "kyc_bank",
+      "source": "model",
+      "model": "kyc_bank:0.30",
+      "rules": "likely",
+      "phrases": [
+        "TeamViewer",
+        "refund"
+      ],
+      "missingExpectedPhrases": []
+    },
+    {
+      "id": "remote_access-45",
+      "cat": "remote_access",
+      "lang": "hi-rom",
+      "scam": true,
+      "verdict": "likely",
+      "label": "kyc_bank",
+      "source": "model",
+      "model": "kyc_bank:0.26",
+      "rules": "likely",
+      "phrases": [
+        "Refund",
+        "screen share",
+        "APK",
+        "install"
+      ],
+      "missingExpectedPhrases": []
+    },
+    {
+      "id": "remote_access-46",
+      "cat": "remote_access",
+      "lang": "te-rom",
+      "scam": true,
+      "verdict": "likely",
+      "label": "kyc_bank",
+      "source": "model",
+      "model": "kyc_bank:0.57",
+      "rules": "likely",
+      "phrases": [
+        "refund",
+        "anydesk",
+        "install"
+      ],
+      "missingExpectedPhrases": []
+    },
+    {
+      "id": "safe-47",
+      "cat": "safe",
+      "lang": "en",
+      "scam": false,
+      "verdict": "careful",
+      "label": "safe",
+      "source": "model",
+      "model": "safe:1.00",
+      "rules": "careful",
+      "phrases": [
+        "OTP"
+      ],
+      "missingExpectedPhrases": []
+    },
+    {
+      "id": "safe-48",
+      "cat": "safe",
+      "lang": "en",
+      "scam": false,
+      "verdict": "unclear",
+      "label": "safe",
+      "source": "model",
+      "model": "safe:0.46",
+      "rules": "unclear",
+      "phrases": [],
+      "missingExpectedPhrases": []
+    },
+    {
+      "id": "safe-49",
+      "cat": "safe",
+      "lang": "en",
+      "scam": false,
+      "verdict": "unclear",
+      "label": "safe",
+      "source": "model",
+      "model": "safe:0.99",
+      "rules": "unclear",
+      "phrases": [],
+      "missingExpectedPhrases": []
+    },
+    {
+      "id": "safe-50",
+      "cat": "safe",
+      "lang": "en",
+      "scam": false,
+      "verdict": "unclear",
+      "label": "safe",
+      "source": "model",
+      "model": "safe:0.98",
+      "rules": "unclear",
+      "phrases": [],
+      "missingExpectedPhrases": []
+    },
+    {
+      "id": "safe-51",
+      "cat": "safe",
+      "lang": "en",
+      "scam": false,
+      "verdict": "unclear",
+      "label": "safe",
+      "source": "model",
+      "model": "safe:0.98",
+      "rules": "unclear",
+      "phrases": [],
+      "missingExpectedPhrases": []
+    },
+    {
+      "id": "safe-52",
+      "cat": "safe",
+      "lang": "en",
+      "scam": false,
+      "verdict": "unclear",
+      "label": "safe",
+      "source": "model",
+      "model": "safe:0.78",
+      "rules": "unclear",
+      "phrases": [],
+      "missingExpectedPhrases": []
+    },
+    {
+      "id": "safe-53",
+      "cat": "safe",
+      "lang": "en",
+      "scam": false,
+      "verdict": "careful",
+      "label": "safe",
+      "source": "model",
+      "model": "safe:0.97",
+      "rules": "careful",
+      "phrases": [
+        "link"
+      ],
+      "missingExpectedPhrases": []
+    },
+    {
+      "id": "safe-54",
+      "cat": "safe",
+      "lang": "en",
+      "scam": false,
+      "verdict": "careful",
+      "label": "safe",
+      "source": "model",
+      "model": "safe:0.83",
+      "rules": "careful",
+      "phrases": [
+        "Police"
+      ],
+      "missingExpectedPhrases": []
+    },
+    {
+      "id": "safe-55",
+      "cat": "safe",
+      "lang": "en",
+      "scam": false,
+      "verdict": "careful",
+      "label": "safe",
+      "source": "model",
+      "model": "safe:0.93",
+      "rules": "careful",
+      "phrases": [
+        "parcel",
+        "payment"
+      ],
+      "missingExpectedPhrases": []
+    },
+    {
+      "id": "safe-56",
+      "cat": "safe",
+      "lang": "en",
+      "scam": false,
+      "verdict": "likely",
+      "label": "lottery_prize",
+      "source": "model",
+      "model": "lottery_prize:0.55",
+      "rules": "unclear",
+      "phrases": [],
+      "missingExpectedPhrases": []
+    },
+    {
+      "id": "safe-57",
+      "cat": "safe",
+      "lang": "en",
+      "scam": false,
+      "verdict": "unclear",
+      "label": "safe",
+      "source": "model",
+      "model": "safe:0.44",
+      "rules": "unclear",
+      "phrases": [],
+      "missingExpectedPhrases": []
+    },
+    {
+      "id": "safe-58",
+      "cat": "safe",
+      "lang": "en",
+      "scam": false,
+      "verdict": "careful",
+      "label": "safe",
+      "source": "model",
+      "model": "safe:0.92",
+      "rules": "careful",
+      "phrases": [
+        "Pay"
+      ],
+      "missingExpectedPhrases": []
+    },
+    {
+      "id": "safe-59",
+      "cat": "safe",
+      "lang": "hi",
+      "scam": false,
+      "verdict": "unclear",
+      "label": "safe",
+      "source": "model",
+      "model": "safe:0.99",
+      "rules": "unclear",
+      "phrases": [],
+      "missingExpectedPhrases": []
+    },
+    {
+      "id": "safe-60",
+      "cat": "safe",
+      "lang": "hi",
+      "scam": false,
+      "verdict": "unclear",
+      "label": "safe",
+      "source": "model",
+      "model": "safe:1.00",
+      "rules": "unclear",
+      "phrases": [],
+      "missingExpectedPhrases": []
+    },
+    {
+      "id": "safe-61",
+      "cat": "safe",
+      "lang": "hi-rom",
+      "scam": false,
+      "verdict": "unclear",
+      "label": "safe",
+      "source": "model",
+      "model": "safe:1.00",
+      "rules": "unclear",
+      "phrases": [],
+      "missingExpectedPhrases": []
+    },
+    {
+      "id": "safe-62",
+      "cat": "safe",
+      "lang": "hi-rom",
+      "scam": false,
+      "verdict": "careful",
+      "label": "digital_arrest",
+      "source": "model",
+      "model": "digital_arrest:0.25",
+      "rules": "unclear",
+      "phrases": [],
+      "missingExpectedPhrases": []
+    },
+    {
+      "id": "safe-63",
+      "cat": "safe",
+      "lang": "te",
+      "scam": false,
+      "verdict": "unclear",
+      "label": "safe",
+      "source": "model",
+      "model": "safe:0.81",
+      "rules": "unclear",
+      "phrases": [],
+      "missingExpectedPhrases": []
+    },
+    {
+      "id": "safe-64",
+      "cat": "safe",
+      "lang": "te",
+      "scam": false,
+      "verdict": "unclear",
+      "label": "safe",
+      "source": "model",
+      "model": "safe:0.36",
+      "rules": "unclear",
+      "phrases": [],
+      "missingExpectedPhrases": []
+    },
+    {
+      "id": "safe-65",
+      "cat": "safe",
+      "lang": "te-rom",
+      "scam": false,
+      "verdict": "careful",
+      "label": "digital_arrest",
+      "source": "model",
+      "model": "digital_arrest:0.44",
+      "rules": "unclear",
+      "phrases": [],
+      "missingExpectedPhrases": []
+    },
+    {
+      "id": "safe-66",
+      "cat": "safe",
+      "lang": "te-rom",
+      "scam": false,
+      "verdict": "unclear",
+      "label": "safe",
+      "source": "model",
+      "model": "safe:0.38",
+      "rules": "unclear",
+      "phrases": [],
+      "missingExpectedPhrases": []
+    }
+  ]
+}

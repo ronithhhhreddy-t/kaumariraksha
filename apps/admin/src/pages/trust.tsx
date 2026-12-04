@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { pack, data } from '@mother/core';
-import { useDB, set, audit, type HelpPoint, type ContentItem } from '../lib/db';
+import { useDB, set, audit, verifyHelpPoint, approveChange, type HelpPoint, type ContentItem } from '../lib/db';
 import { can, inScope } from '../lib/rbac';
 import { approve, canPublish, approversNeeded, type ChangeRequest, type CriticalKind } from '../lib/approvals';
 import { buildPack, signPackDemo, DEMO_KEYS } from '../lib/packs';
@@ -36,7 +36,7 @@ export function HelpPoints() {
     else { set((d) => ({ changes: [...d.changes, { id: `CR-${d.changes.length + 18}`, kind, target: `helppoint:${id}`, before: null, after: p, requestedBy: u.id, approvals: [], status: 'pending' }] })); audit('change.request', `helppoint:${id}`, `${kind} needs approval`); }
     reset();
   });
-  const verify = (p: HelpPoint, method: string) => { audit('helppoint.verify', p.id, method); set((d) => ({ helpPoints: d.helpPoints.map((x) => (x.id === p.id ? { ...x, verified: true, verified_on: new Date().toISOString().slice(0, 10), method, nextCheck: new Date(Date.now() + 90 * 86400_000).toISOString().slice(0, 10) } : x)) })); setSel(null); };
+  const verify = (p: HelpPoint, method: string) => { void verifyHelpPoint(p, method); setSel(null); };
   return (
     <div className="page">
       <h1 className="h1">Help points & safe spaces</h1>
@@ -64,11 +64,9 @@ export function HelpPoints() {
 
 function Approvals({ list }: { list: ChangeRequest[] }) {
   const u = useDB((d) => d.user)!;
-  const act = (cr: ChangeRequest) => {
-    const r = approve(cr, u.id);
-    if ('error' in r) return alert(r.error);
-    audit('change.approve', cr.id, `${r.approvals.length}/${approversNeeded(cr.kind)} approvals`);
-    set((d) => ({ changes: d.changes.map((x) => (x.id === cr.id ? r : x)) }));
+  const act = async (cr: ChangeRequest) => {
+    const error = await approveChange(cr, (c) => approve(c, u.id));
+    if (error) alert(error);
   };
   return (
     <div className="card">

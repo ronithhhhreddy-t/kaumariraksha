@@ -4,7 +4,7 @@ import * as maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip, BarChart, Bar } from 'recharts';
 import { agent, data } from '@mother/core';
-import { useDB, set, audit, type Incident } from '../lib/db';
+import { useDB, audit, updateIncident, type Incident } from '../lib/db';
 import { can, inScope } from '../lib/rbac';
 import { Badge, DataTable, Ticks, useReasonGate, useMemoCols } from '../components/ui';
 import { kAnonGrid } from '../lib/kanon';
@@ -43,6 +43,7 @@ export function Overview() {
 export function Incidents() {
   const u = useDB((d) => d.user)!;
   const all = useDB((d) => d.incidents).filter((i) => inScope(u, i.district));
+  const noFix = useDB((d) => d.incidentsNoFix);
   const [sel, setSel] = useState<string | null>(null);
   const seen = useRef(new Set(all.map((i) => i.id)));
   const [alertNew, setAlertNew] = useState<string | null>(null);
@@ -62,7 +63,7 @@ export function Incidents() {
   const inc = all.find((i) => i.id === sel) ?? null;
   return (
     <div className="page">
-      <div className="row"><h1 className="h1">Live incidents</h1><Badge tone="warn">Only incidents that the user’s SOS shared appear here</Badge></div>
+      <div className="row"><h1 className="h1">Live incidents</h1><Badge tone="warn">Only incidents that the user’s SOS shared appear here</Badge>{noFix ? <Badge tone="bad">{noFix} more without a location fix yet</Badge> : null}</div>
       {alertNew ? <div className="card" role="alert" style={{ borderColor: 'var(--accent)' }}><b>New SOS {alertNew}</b><div className="row"><button className="btn accent" onClick={() => { setSel(alertNew); setAlertNew(null); }}>Open</button><button className="btn ghost" onClick={() => setAlertNew(null)}>Dismiss</button></div></div> : null}
       <DataTable name="incidents" data={all} columns={cols} onRow={(r) => { audit('incident.open', r.id, 'opened from live list'); setSel(r.id); }} />
       {inc ? <IncidentPanel inc={inc} close={() => setSel(null)} /> : null}
@@ -85,10 +86,10 @@ function IncidentPanel({ inc, close }: { inc: Incident; close: () => void }) {
     });
     return () => m.remove();
   }, [inc.id]);
-  const upd = (p: Partial<Incident>, action: string) => { audit(action, inc.id, null); set((d) => ({ incidents: d.incidents.map((i) => (i.id === inc.id ? { ...i, ...p } : i)) })); };
+  const upd = (p: Partial<Incident>, action: string) => { void updateIncident(inc.id, p, action); };
   const nearest = useMemo(() => (data.HELP_POINTS as unknown as { name: { en: string }; lat: number; lng: number; staffed24x7: boolean }[]).filter((p) => p.staffed24x7).map((p) => ({ p, d: Math.hypot(p.lat - inc.trail.at(-1)!.lat, p.lng - inc.trail.at(-1)!.lng) * 111 })).sort((a, b) => a.d - b.d).slice(0, 3), [inc.id]);
   const last = inc.trail.at(-1)!;
-  const summary = `MOTHER:001 SOS ${inc.id} (DEMO) — ${inc.kind.toUpperCase()}\nWhere: ${last.lat.toFixed(5)}, ${last.lng.toFixed(5)} ±${last.acc} m\nWhen: started ${new Date(inc.startedAt).toLocaleTimeString('en-IN')}, last update ${new Date(inc.lastUpdate).toLocaleTimeString('en-IN')}\nTrigger: ${inc.source}${inc.duress ? ' (DURESS — do not call the user back)' : ''}\nBattery ${Math.round(inc.battery * 100)}%, network ${inc.network}${inc.medical ? `\nMedical: ${inc.medical}` : ''}`;
+  const summary = `MOTHER:001 SOS ${inc.id}${inc.demo ? ' (DEMO)' : ''} — ${inc.kind.toUpperCase()}\nWhere: ${last.lat.toFixed(5)}, ${last.lng.toFixed(5)} ±${last.acc} m\nWhen: started ${new Date(inc.startedAt).toLocaleTimeString('en-IN')}, last update ${new Date(inc.lastUpdate).toLocaleTimeString('en-IN')}\nTrigger: ${inc.source}${inc.duress ? ' (DURESS — do not call the user back)' : ''}\nBattery ${Math.round(inc.battery * 100)}%, network ${inc.network}${inc.medical ? `\nMedical: ${inc.medical}` : ''}`;
   return (
     <div className="panel" role="dialog" aria-label={`Incident ${inc.id}`}>
       <div className="row"><h2 style={{ margin: 0 }}>{inc.id}</h2><Badge tone="bad">{inc.status}</Badge>{inc.duress ? <Badge tone="bad">DURESS</Badge> : null}<span style={{ flex: 1 }} /><button className="btn ghost" onClick={close}>Close</button></div>

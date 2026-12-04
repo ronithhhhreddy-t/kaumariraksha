@@ -7,6 +7,16 @@ Node 22.23, CocoaPods 1.16.2, Expo SDK 58 (React Native 0.88). Demo mode is ON b
 The simulator pair used below already exists on this Mac:
 **iPhone 18 Pro Max ↔ Apple Watch Series 12 (46mm)** (`xcrun simctl list pairs`).
 
+## Quickest: one command
+
+```bash
+cd <repo> && npm run sim
+```
+
+Builds the first time (~5–10 min), then boots both simulators, installs and opens the iPhone app (demo profile)
+and the watch app. `npm run sim -- --rebuild` after native changes; `-- --onboarding` for a fresh start.
+Expo Go cannot run this app: it has its own native modules and an Apple Watch target.
+
 ---
 
 ## 0. One-time setup (this Mac)

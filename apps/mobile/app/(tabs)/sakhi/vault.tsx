@@ -3,7 +3,7 @@
 // Biometrics never open the vault. Tamper-evident dossier PDF with a BSA 2023 s.63 certificate template.
 import { useState } from 'react';
 import { TextInput, Share, View } from 'react-native';
-import { Stack } from 'expo-router';
+import { Stack, useLocalSearchParams } from 'expo-router';
 import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
 import { crypto as C } from '@mother/core';
@@ -24,8 +24,10 @@ export default function Vault() {
   const hasPin = useStore((s) => Boolean(s.pins.real));
   const [open, setOpen] = useState(Boolean(sessionKey) || decoy);
   const [msg, setMsg] = useState<string | null>(null);
-  const [note, setNote] = useState('');
-  const [plan, setPlan] = useState(false);
+  // Sakhi can hand over a safety plan or a note to save; it is only saved after the PIN and her tap on Save.
+  const handed = useLocalSearchParams<{ note?: string; plan?: string; journal?: string }>();
+  const [note, setNote] = useState(handed.note ?? '');
+  const [plan, setPlan] = useState(handed.plan === '1');
   const [read, setRead] = useState<Record<string, string>>({});
 
   const unlock = async (pin: string) => {

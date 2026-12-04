@@ -27,6 +27,8 @@ export default function Settings() {
           <Row>{(['auto', 'light', 'dark'] as const).map((m) => <Button key={m} small kind={s.theme === m ? 'primary' : 'soft'} title={m} onPress={() => setSettings({ theme: m })} />)}</Row>
           <Row>{(['normal', 'large', 'xlarge'] as const).map((m) => <Button key={m} small kind={s.textScale === m ? 'primary' : 'soft'} title={m === 'normal' ? 'A' : m === 'large' ? 'A+' : 'A++'} onPress={() => setSettings({ textScale: m })} />)}</Row>
           <ListRow icon="figure.walk.motion" title={tr('Reduce motion', 'కదలిక తగ్గించు', 'गति कम करें')} right={<Switch value={s.reduceMotion} onValueChange={(v) => setSettings({ reduceMotion: v })} />} />
+          <ListRow icon="iphone.radiowaves.left.and.right" title={tr('Vibration-only alerts', 'కంపనం మాత్రమే', 'सिर्फ़ कंपन वाले अलर्ट')} right={<Switch value={s.hapticOnly} onValueChange={(v) => setSettings({ hapticOnly: v })} />} />
+          <ListRow icon="speaker.wave.3.fill" title={tr('Loud siren when nothing can be sent', 'ఏమీ పంపలేనప్పుడు సైరన్', 'कुछ न भेज पाने पर तेज़ सायरन')} right={<Switch value={s.siren} onValueChange={(v) => setSettings({ siren: v })} />} />
         </Section>
         <Section title={t('demoMode')}>
           <Card>

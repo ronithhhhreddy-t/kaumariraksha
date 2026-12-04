@@ -1,18 +1,20 @@
 // Data layer. VITE_ENV=demo (default): seeded, clearly labelled FAKE data in memory, with a simulated
-// realtime feed. staging / production: the same functions call Supabase (REST + Realtime) — every table is
-// protected by RLS (server/supabase/migrations). Every sensitive action writes the hash-chained audit log.
+// realtime feed. staging / production: the store starts EMPTY (demo rows are never mixed with real ones) and
+// is filled from Supabase after an aal2 sign-in (lib/remote.ts): incidents (+ Realtime), help_points,
+// content_items, approvals (approve_change RPC), audit_log and ai_* tables — RLS decides every row.
+// Every sensitive action writes the hash-chained audit log (in memory in demo, public.audit_log otherwise).
 import { useSyncExternalStore } from 'react';
 import { data, crypto as C } from '@mother/core';
-import { append, type AuditRow } from './audit';
+import { append, verifyChain, type AuditRow } from './audit';
 import type { ChangeRequest } from './approvals';
-import type { User } from './rbac';
+import { can, type User } from './rbac';
+import * as R from './remote';
 
 export const ENV = (import.meta.env.VITE_ENV as 'demo' | 'staging' | 'production') || 'demo';
-export const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string | undefined;
-export const backendConnected = Boolean(SUPABASE_URL) && ENV !== 'demo';
+export const backendConnected = R.remoteConfigured && ENV !== 'demo';
 
 export type IncStatus = 'new' | 'acknowledged' | 'assigned' | 'en_route' | 'resolved' | 'false_alarm' | 'cancelled';
-export interface Incident { id: string; district: string; status: IncStatus; source: string; kind: 'safety' | 'medical'; duress: boolean; startedAt: number; lastUpdate: number; battery: number; network: string; trail: { lat: number; lng: number; acc: number; t: number }[]; name: string; medical: string | null; contactsAck: string | null; notes: { at: number; by: string; text: string }[]; assignedTo: string | null; visibleUntil: string; demo: true; outcome?: string }
+export interface Incident { id: string; district: string; status: IncStatus; source: string; kind: 'safety' | 'medical'; duress: boolean; startedAt: number; lastUpdate: number; battery: number; network: string; trail: { lat: number; lng: number; acc: number; t: number }[]; name: string; medical: string | null; contactsAck: string | null; notes: { at: number; by: string; text: string }[]; assignedTo: string | null; visibleUntil: string; demo: boolean; outcome?: string }
 export interface HelpPoint { id: string; type: string; name: { en: string; te?: string; hi?: string }; lat: number; lng: number; district: string; phone?: string; staffed24x7: boolean; verified: boolean | string; verified_on: string | null; method: string; nextCheck: string; source: string }
 export interface ContentItem { id: string; type: 'helpline' | 'scheme' | 'legal' | 'danger_sign' | 'meal' | 'translation'; title: string; status: 'draft' | 'in_review' | 'approved' | 'published' | 'retired'; version: number; owner: string; specialty: 'legal' | 'clinical' | 'nutrition' | 'language' | null; reviews: { by: string; at: string; ok: boolean; note: string }[]; source: string; verified_on: string | null; body: string; previous: string; translations: { te: boolean; hi: boolean }; needsReview: boolean }
 export interface Bulletin { id: string; district: string; title: string; severity: 'yellow' | 'orange' | 'red'; startsAt: string; endsAt: string; approvals: string[]; createdBy: string; status: 'draft' | 'live' | 'ended'; source: string }
@@ -57,14 +59,21 @@ interface DB {
   bulletins: Bulletin[]; mothers: Mother[]; tasks: Task[]; audit: AuditRow[]; reports: { id: string; lat: number; lng: number; category: string; trust: number; status: 'pending' | 'approved' | 'hidden' }[];
   qrScans: { id: string; token: string; at: number; area: string; parentNotified: boolean }[]; tickets: { id: string; category: string; status: string; app: string; text: string }[];
   privacy: { id: string; kind: 'access' | 'erase' | 'correct' | 'withdraw'; received: string; due: string; status: 'open' | 'done' }[];
+  /** staging / production only (the AI page uses its synthetic rows in demo) */
+  aiFlags: R.AiFlag[]; aiToolCalls: R.AiToolCall[]; aiModels: R.AiModel[];
+  /** incidents RLS showed us that have no location fix yet (not drawn on a map) */
+  incidentsNoFix: number; remoteError: string | null; loading: boolean;
 }
 
 const hp = (data.HELP_POINTS as unknown as (Omit<HelpPoint, 'district' | 'method' | 'nextCheck' | 'verified_on'> & { verified_on?: string })[]).map((p) => ({
   ...p, district: p.lat > 18 ? 'Alluri Sitharama Raju' : p.lng < 83.1 ? 'Anakapalli' : 'Visakhapatnam', method: p.verified === true ? 'official list' : 'not verified', nextCheck: iso(now + 90 * 86400_000), verified_on: p.verified_on ?? null,
 }));
 
-let db: DB = {
-  user: null, reason: {},
+const REMOTE_EXTRA = { aiFlags: [], aiToolCalls: [], aiModels: [], incidentsNoFix: 0, remoteError: null, loading: false };
+const EMPTY: DB = { user: null, reason: {}, incidents: [], helpPoints: [], content: [], changes: [], packs: [], bulletins: [], mothers: [], tasks: [], audit: [], reports: [], qrScans: [], tickets: [], privacy: [], ...REMOTE_EXTRA };
+
+const seed = (): DB => ({
+  ...REMOTE_EXTRA, user: null, reason: {},
   incidents: [mkIncident(1, 'new', 2), mkIncident(2, 'acknowledged', 9), mkIncident(3, 'new', 1, { duress: true, source: 'duress-pin' }), mkIncident(4, 'assigned', 18, { kind: 'medical', medical: 'Blood O+, asthma' }), mkIncident(5, 'resolved', 140, { outcome: 'Reached home safely' })],
   helpPoints: hp,
   content: [
@@ -83,7 +92,8 @@ let db: DB = {
   qrScans: [{ id: 'Q-1', token: C.token(8), at: now - 40 * 60_000, area: 'RK Beach (approx.)', parentNotified: true }],
   tickets: [{ id: 'S-1', category: 'Watch', status: 'open', app: 'iOS 3.0.0', text: 'Watch shows “iPhone not reachable” after restart' }],
   privacy: [{ id: 'P-1', kind: 'erase', received: iso(now - 2 * 86400_000), due: iso(now + 28 * 86400_000), status: 'open' }],
-};
+});
+let db: DB = ENV === 'demo' ? seed() : EMPTY;
 
 const subs = new Set<() => void>();
 const emit = () => subs.forEach((f) => f());
@@ -94,11 +104,122 @@ export function set(fn: (d: DB) => Partial<DB>) { db = { ...db, ...fn(db) }; emi
 /** Every sensitive action goes through here: it writes the audit row first. */
 export function audit(action: string, target: string, reason: string | null = null) {
   const u = db.user;
-  set((d) => ({ audit: append(d.audit, { actor: u?.id ?? 'anonymous', role: u?.role ?? '-', action, target, reason, ip: ENV === 'demo' ? '127.0.0.1 (demo)' : 'recorded by server' }) }));
+  if (ENV !== 'demo') { // the server computes the hash chain; the row is inserted as this admin (audit_insert policy)
+    if (!u) return Promise.resolve();
+    return R.writeAudit(u.id, u.role, action, target, reason).then(() => (can(u.role, 'audit.view') ? refresh('audit') : undefined)).catch(fail);
+  }
+  set((d) => ({ audit: append(d.audit, { actor: u?.id ?? 'anonymous', role: u?.role ?? '-', action, target, reason, ip: '127.0.0.1 (demo)' }) }));
+  return Promise.resolve();
 }
 
-export function login(u: User) { db = { ...db, user: u }; if (ENV === 'demo') sessionStorage.setItem('mother.demoUser', u.id); audit('login', u.email, 'MFA verified (demo code)'); }
-export function logout() { audit('logout', db.user?.email ?? '-'); sessionStorage.removeItem('mother.demoUser'); set(() => ({ user: null })); }
+/** Demo sign-in only (the picker). staging / production go through enterRemote() after an aal2 gate. */
+export function login(u: User) {
+  if (ENV !== 'demo') throw new Error('demo sign-in is disabled outside VITE_ENV=demo');
+  db = { ...db, user: u }; sessionStorage.setItem('mother.demoUser', u.id); audit('login', u.email, 'MFA verified (demo code)');
+}
+export function logout() {
+  if (ENV !== 'demo') {
+    const done = () => { stopRemote(); db = { ...EMPTY }; emit(); };
+    void Promise.resolve(db.user ? audit('logout', db.user.email) : undefined).finally(() => R.signOut().catch(() => undefined).finally(done));
+    return;
+  }
+  audit('logout', db.user?.email ?? '-'); sessionStorage.removeItem('mother.demoUser'); set(() => ({ user: null }));
+}
+
+/* ───────── staging / production ───────── */
+/** Staff see a plain sentence; the raw server message goes to the console in development only. */
+export function staffError(e: unknown): string {
+  const m = e instanceof Error ? e.message : String(e);
+  if (import.meta.env.DEV) console.error(e);
+  if (/Email or password is wrong/.test(m)) return m;
+  if (/permission denied|row-level security|not allowed|insufficient_privilege|42501/i.test(m)) return 'Your role is not allowed to do this. Ask an administrator.';
+  if (/Failed to fetch|NetworkError|network|timeout/i.test(m)) return 'No connection to the server. Check the network and try again.';
+  if (/two different|second approver|already approved|own change/i.test(m)) return 'This change needs a second, different approver.';
+  return 'The server did not accept this. Refresh and try again; if it keeps failing, report it with the time.';
+}
+const fail = (e: unknown) => { set(() => ({ remoteError: staffError(e) })); };
+let unsubs: (() => void)[] = [];
+let timer: ReturnType<typeof setTimeout> | null = null;
+function stopRemote() { unsubs.forEach((f) => f()); unsubs = []; if (timer) clearTimeout(timer); timer = null; }
+
+type Part = 'incidents' | 'helpPoints' | 'content' | 'changes' | 'audit' | 'ai';
+/** Re-read one part from Supabase (only the parts this role may read — RLS would return nothing anyway). */
+export async function refresh(part: Part): Promise<void> {
+  const u = db.user;
+  if (!u || ENV === 'demo') return;
+  const any = (...ps: Parameters<typeof can>[1][]) => ps.some((p) => can(u.role, p));
+  try {
+    if (part === 'incidents' && any('incidents.view')) { const r = await R.loadIncidents(); set(() => ({ incidents: r.incidents, incidentsNoFix: r.noFix })); }
+    if (part === 'helpPoints') { const helpPoints = await R.loadHelpPoints(); set(() => ({ helpPoints })); }
+    if (part === 'content' && (any('content.edit', 'content.review', 'packs.publish') || u.role === 'super_admin')) { const content = await R.loadContent(); set(() => ({ content })); }
+    if (part === 'changes' && (any('content.edit', 'content.review', 'packs.publish', 'bulletins.edit', 'audit.view'))) { const changes = await R.loadApprovals(); set(() => ({ changes })); }
+    if (part === 'audit' && any('audit.view')) { const rows = await R.loadAudit(); set(() => ({ audit: rows })); }
+    if (part === 'ai' && any('ai.view')) { const r = await R.loadAi(); set(() => ({ aiFlags: r.flags, aiToolCalls: r.calls, aiModels: r.models })); }
+  } catch (e) { fail(e); }
+}
+
+/** Called only with a user from session.gate() — i.e. an aal2 session with roles from user_roles. */
+export async function enterRemote(u: User, firstEntry = true) {
+  stopRemote();
+  db = { ...EMPTY, user: u, loading: true }; emit();
+  if (firstEntry) void audit('login', u.email, `password + TOTP (aal2) · ${u.role}`);
+  await Promise.all((['incidents', 'helpPoints', 'content', 'changes', 'audit', 'ai'] as Part[]).map(refresh));
+  set(() => ({ loading: false }));
+  if (can(u.role, 'incidents.view')) {
+    const debounced = () => { if (timer) clearTimeout(timer); timer = setTimeout(() => void refresh('incidents'), 400); };
+    R.subscribeIncidents(debounced).then((off) => { if (db.user?.id === u.id) unsubs.push(off); else off(); }).catch(fail);
+  }
+}
+/** Drop the session's data (auth was lost or fell below aal2). */
+export function leaveRemote() { stopRemote(); db = { ...EMPTY }; emit(); }
+
+/** Two-person approval: demo applies lib/approvals.ts; otherwise the approve_change RPC enforces it. */
+export async function approveChange(cr: ChangeRequest, apply: (cr: ChangeRequest) => ChangeRequest | { error: string }): Promise<string | null> {
+  if (ENV === 'demo') {
+    const r = apply(cr);
+    if ('error' in r) return r.error;
+    audit('change.approve', cr.id, `${r.approvals.length} approvals`);
+    set((d) => ({ changes: d.changes.map((x) => (x.id === cr.id ? r : x)) }));
+    return null;
+  }
+  try { await R.approveRemote(cr.id); await refresh('changes'); return null; } // the RPC writes the audit row
+  catch (e) { return staffError(e); }
+}
+
+/** Incident workflow change. Remote: only status / assigned_to / outcome are writable (column grants). */
+export async function updateIncident(id: string, p: Partial<Incident>, action: string) {
+  audit(action, id, null);
+  set((d) => ({ incidents: d.incidents.map((i) => (i.id === id ? { ...i, ...p } : i)) }));
+  if (ENV !== 'demo' && (p.status || p.assignedTo !== undefined || p.outcome !== undefined)) {
+    try { await R.updateIncidentRemote(id, { status: p.status, assignedTo: p.assignedTo, outcome: p.outcome }); } catch (e) { fail(e); }
+    await refresh('incidents');
+  }
+}
+
+export async function verifyHelpPoint(p: HelpPoint, method: string) {
+  audit('helppoint.verify', p.id, method);
+  const today = new Date().toISOString().slice(0, 10);
+  set((d) => ({ helpPoints: d.helpPoints.map((x) => (x.id === p.id ? { ...x, verified: true, verified_on: today, method, nextCheck: new Date(Date.now() + 90 * 86400_000).toISOString().slice(0, 10) } : x)) }));
+  if (ENV !== 'demo' && db.user) { try { await R.verifyHelpPointRemote(p.id, method, db.user.id); } catch (e) { fail(e); } await refresh('helpPoints'); }
+}
+
+/** Demo: recompute the chain here. Remote: public.audit_verify() runs in Postgres over the rows RLS shows. */
+export async function verifyAudit(): Promise<string> {
+  if (ENV === 'demo') { const r = verifyChain(db.audit); return r.ok ? `Hash chain verified: ${db.audit.length} rows intact.` : `Chain BROKEN at row ${r.brokenAt}.`; }
+  try { const broken = await R.verifyAuditRemote(); return broken == null ? 'Hash chain verified by the database: every row intact.' : `Chain BROKEN at row ${broken}.`; }
+  catch (e) { return `Could not verify: ${staffError(e)}`; }
+}
+
+export async function setAiFlag(id: string, status: R.AiFlag['status'], note: string) {
+  if (ENV === 'demo' || !db.user) return;
+  try { await R.updateFlagRemote(id, status, note, db.user.id); } catch (e) { fail(e); }
+  await refresh('ai');
+}
+export async function setAiModel(id: string, status: string) {
+  if (ENV === 'demo' || !db.user) return;
+  try { await R.updateModelRemote(id, status, db.user.id); } catch (e) { fail(e); }
+  await refresh('ai');
+}
 
 // demo only: keep the demo session across a page refresh (tab-scoped, cleared on sign-out)
 if (ENV === 'demo' && typeof sessionStorage !== 'undefined') { const id = sessionStorage.getItem('mother.demoUser'); const u = USERS.find((x) => x.id === id); if (u) db = { ...db, user: u }; }

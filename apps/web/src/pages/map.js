@@ -19,6 +19,8 @@ import { listen, canListen } from '../core/voice.js';
 import { token as randToken } from '../core/crypto.js';
 import { post, n8nEnabled } from '../core/n8n.js';
 import { dial } from './shield-b.js';
+import { assessRoute, formatDuration, trafficLabel, mapsFailureText } from '@mother/core';
+import { createMap, webRoute, webSearch, webCaps, googleWebConfigured } from '../core/maps.js';
 
 /* ───────── Leaflet helpers ───────── */
 let Lf = null;
@@ -44,18 +46,6 @@ const pinIcon = (L, type) => {
 const meIcon = (L) => L.divIcon({ className: '', html: '<div class="me-pin"></div>', iconSize: [22, 22], iconAnchor: [11, 11] });
 const catColor = (r) => (r.category === 'safe' ? '#12a06a' : r.severity >= 4 ? '#e5254f' : '#e98a0c');
 
-/** Simple curved polyline between two points (demo route geometry; production uses OSRM). */
-function routeLine(a, b, bend = 0.18, n = 24) {
-  const mx = (a.lat + b.lat) / 2; const my = (a.lng + b.lng) / 2;
-  const dx = b.lat - a.lat; const dy = b.lng - a.lng;
-  const cx = mx - dy * bend; const cy = my + dx * bend;
-  const pts = [];
-  for (let i = 0; i <= n; i++) {
-    const tt = i / n;
-    pts.push({ lat: (1 - tt) ** 2 * a.lat + 2 * (1 - tt) * tt * cx + tt * tt * b.lat, lng: (1 - tt) ** 2 * a.lng + 2 * (1 - tt) * tt * cy + tt * tt * b.lng });
-  }
-  return pts;
-}
 const lineLength = (pts) => pts.slice(1).reduce((s, p, i) => s + loc.haversine(pts[i], p), 0);
 function pointAt(pts, frac) {
   const total = lineLength(pts);
@@ -97,7 +87,7 @@ export const map = {
       <div class="grid g-main">
         <div class="stack">
           <div class="card tight map-wrap" style="padding:8px"><div class="map-box" data-map role="application" aria-label="Safety map of Visakhapatnam"></div></div>
-          <div class="pills wrap rise" data-layers>${Object.entries(HP_TYPES).map(([k, v]) => html`<button class="pill sm ${layersOn.has(k) ? 'on' : ''}" data-layer="${k}"><span style="width:10px;height:10px;border-radius:3px;background:${v.color};display:inline-block"></span>${L(v.label)}</button>`)}</div>
+          <div class="pills wrap rise" data-layers data-focus="help">${Object.entries(HP_TYPES).map(([k, v]) => html`<button class="pill sm ${layersOn.has(k) ? 'on' : ''}" data-layer="${k}"><span style="width:10px;height:10px;border-radius:3px;background:${v.color};display:inline-block"></span>${L(v.label)}</button>`)}</div>
           <div class="legend rise"><span><i style="background:#12a06a"></i>Felt safe</span><span><i style="background:#e98a0c"></i>Unsafe</span><span><i style="background:#e5254f"></i>Danger (4–5)</span><span class="muted">Reports fade over 30 days · help-point pins are unverified demo data</span></div>
         </div>
         <div class="stack map-side">
@@ -314,7 +304,7 @@ export const trip = {
                 <label class="btn btn-ghost" style="cursor:pointer">${icon('camera')} Photo of number plate<input type="file" accept="image/*" capture="environment" data-photo hidden></label>
                 ${photo ? html`<img src="${photo}" alt="Plate photo" style="height:56px;border-radius:12px">` : ''}
               </div>
-              <label class="field"><span>Number plate</span><input class="input big-input" data-plate value="${plate}" placeholder="AP 31 AB 1234" maxlength="16" autocapitalize="characters" autocomplete="off"></label>
+              <label class="field" data-focus="cab"><span>Number plate</span><input class="input big-input" data-plate value="${plate}" placeholder="AP 31 AB 1234" maxlength="16" autocapitalize="characters" autocomplete="off"></label>
               <p class="hint" data-platehint>${plate ? (valid ? html`<span class="ok">${icon('circle-check')} Valid Indian plate format</span>` : html`<span class="bad">Check the format: AP 31 AB 1234 or 22 BH 1234 AA</span>`) : 'Reading plates from the photo (on-device OCR) is planned; type it for now — we check the format.'}</p>
               <div class="field"><span class="label">Vehicle</span>${seg('vtype', ['Auto', 'Cab', 'Bus', 'Bike taxi'], vtype)}</div>
               <div class="form-row">
@@ -359,7 +349,10 @@ export const trip = {
         const from = PLACES.find((p) => p.id === fromId); const to = PLACES.find((p) => p.id === toId);
         if (from.id === to.id) { toast('Pick a different destination', 'warn'); return; }
         if (plate && !isValidPlate(plate)) { toast('That plate format looks wrong — check it or leave it empty', 'warn'); return; }
-        const rt = routeLine(from, to, 0.12);
+        // the road route from the maps service; if none is available the trip is watched along a straight line, said so
+        const real = await webRoute({ from: { lat: from.lat, lng: from.lng }, to: { lat: to.lat, lng: to.lng }, mode: 'drive', alternatives: false }, 'maplibre');
+        const rt = real.ok ? real.routes[0].geometry : [{ lat: from.lat, lng: from.lng }, { lat: to.lat, lng: to.lng }];
+        if (!real.ok) toast('No road route right now — watching a straight line to the destination', 'warn');
         const dist = lineLength(rt);
         const tr = store.add('trips', { status: 'active', plate, vtype, from, to, route: rt, startedAt: Date.now(), eta: Date.now() + (dist / 1000 / 25) * 3600_000, trail: [] });
         if (n8nEnabled()) post('trip_start', { plate, from: from.name, to: to.name, eta: new Date(tr.eta).toISOString() });
@@ -385,80 +378,106 @@ export const trip = {
   },
 };
 
-/* ═════════════════════════ Safer route ═════════════════════════ */
-function scoreRoute(pts, reports, hps, nightF) {
-  let risk = 0; let help = 0;
-  const step = Math.max(1, Math.floor(pts.length / 20));
-  for (let i = 0; i < pts.length; i += step) {
-    const p = pts[i];
-    for (const r of reports) if (loc.haversine(p, r) < 350) risk += reportWeight(r);
-    help += hps.filter((h) => h.staffed24x7 && loc.haversine(p, h) < 400).length > 0 ? 1 : 0;
-  }
-  const samples = Math.ceil(pts.length / step);
-  const helpRatio = help / samples;
-  const safety = Math.max(5, Math.min(99, Math.round(100 - Math.min(60, risk * 3) - nightF * 12 + helpRatio * 18)));
-  return { safety, helpRatio };
-}
-
+/* ═════════════════════════ Safer route (real road routes) ═════════════════════════ */
+// Routes come from the maps service (Google Routes on a Google map; TomTom / Mappls / OpenStreetMap otherwise).
+// Alternatives are the provider's own; nothing is drawn that the provider did not return. Each route gets the shared
+// safety check (assessRoute: lowest score on the way, 24×7 help near it, "limited data" when the app knows little).
+const MODES = [['drive', 'car', 'Drive / cab'], ['walk', 'footprints', 'Walk'], ['cycle', 'person-standing', 'Cycle'], ['two_wheeler', 'car-taxi-front', 'Two-wheeler'], ['transit', 'bus', 'Transit']];
 export const route = {
   async render(el, { route: rt }) {
-    let fromId = 'rly';
-    let toId = 'au';
-    let sel = 0;
-    let mapObj = null;
-    const compute = () => {
-      const a = PLACES.find((p) => p.id === fromId); const b = PLACES.find((p) => p.id === toId);
-      const reports = allReports(); const hps = helpPoints(); const nf = nightFactor();
-      const opts = [
-        { name: 'Direct', bend: 0.02, speed: 24 },
-        { name: 'Via main road', bend: 0.22, speed: 28 },
-        { name: 'Past help points', bend: -0.2, speed: 23 },
-      ].map((o) => {
-        const pts = routeLine(a, b, o.bend, 30);
-        const len = lineLength(pts);
-        return { ...o, pts, len, mins: Math.round((len / 1000 / o.speed) * 60), ...scoreRoute(pts, reports, hps, nf) };
-      });
-      const fastest = [...opts].sort((x, y) => x.mins - y.mins)[0];
-      const safer = [...opts].sort((x, y) => y.safety - x.safety)[0];
-      return { a, b, opts, fastest, safer };
+    let fromId = 'me'; let toId = 'au'; let mode = 'drive'; let sel = 0; let traffic = false;
+    let mapObj = null; let result = null; let busy = false; let searchHits = []; let custom = null; let surfaceModes = null;
+    const Lx = await leaflet();
+    const placeOf = (id) => (id === 'me' ? { ...loc.current(), name: 'My location' } : id === 'custom' ? custom : PLACES.find((p) => p.id === id));
+    const surface = () => (mapObj?.kind === 'google' ? 'google' : 'maplibre');
+    const caps = await webCaps();
+    const modesHere = () => MODES.filter(([m]) => !caps.ok || caps.providers.some((p) => p.modes.includes(m) && (!p.surfaces || p.surfaces.includes(surface()))));
+    const fetchRoutes = async () => {
+      const a = placeOf(fromId); const b = placeOf(toId);
+      if (!a || !b || loc.haversine(a, b) < 50) { result = { ok: false, reason: 'bad_request' }; return; }
+      busy = true; draw();
+      result = await webRoute({ from: { lat: a.lat, lng: a.lng }, to: { lat: b.lat, lng: b.lng }, mode, alternatives: true }, surface());
+      busy = false; sel = 0;
     };
-    const draw = async () => {
-      mapObj?.remove();
-      const c = compute();
-      const extra = c.safer.mins - c.fastest.mins;
-      mount(el, html`<div class="page">
-        ${pageHead(rt)}
-        <div class="form-row rise">
-          <label class="field"><span>From</span><select class="select" data-from>${PLACES.map((p) => html`<option value="${p.id}" ${p.id === fromId ? 'selected' : ''}>${p.name}</option>`)}</select></label>
-          <label class="field"><span>To</span><select class="select" data-to>${PLACES.map((p) => html`<option value="${p.id}" ${p.id === toId ? 'selected' : ''}>${p.name}</option>`)}</select></label>
-        </div>
-        <div class="grid g-main">
-          <div class="card tight" style="padding:8px"><div class="map-box" data-map></div></div>
-          <div class="stack">
-            ${c.opts.map((o, i) => html`<button class="card ${i === sel ? 'grad g-dusk' : ''}" data-sel="${i}" style="text-align:left">
-              <div class="row between"><b class="h3">${o.name}</b><div class="row" style="gap:6px">${o === c.safer ? html`<span class="badge ok">Safer</span>` : ''}${o === c.fastest ? html`<span class="badge ink">Fastest</span>` : ''}</div></div>
-              <div class="row mt-3" style="gap:24px"><div><div class="mid-num">${o.mins}<span class="dim"> min</span></div></div><div><div class="mid-num">${o.safety}<span class="dim">/100</span></div></div></div>
-              <div class="mt-3">${ticks(o.safety, { count: 30, cls: 'sm' })}</div>
-              <p class="small ${i === sel ? '' : 'muted'} mt-2">${(o.len / 1000).toFixed(1)} km · help points along ${Math.round(o.helpRatio * 100)} % of the way</p>
-            </button>`)}
-            <p class="small ink2">${c.safer === c.fastest ? 'The fastest route is also the safest right now.' : `The safer route takes ${extra} min longer.`}</p>
-            <p class="hint">Route lines are approximate in this web demo. Production asks a road router (OSRM / GraphHopper) for real alternatives and scores each segment the same way.</p>
-          </div>
-        </div>
-      </div>`);
-      const { L: Lx, map: m } = await makeMap(el.querySelector('[data-map]'));
-      mapObj = m;
-      c.opts.forEach((o, i) => Lx.polyline(o.pts.map((p) => [p.lat, p.lng]), { color: i === sel ? '#3c30b8' : '#94949c', weight: i === sel ? 7 : 4, opacity: i === sel ? 0.95 : 0.6 }).addTo(m));
-      Lx.marker([c.a.lat, c.a.lng], { icon: meIcon(Lx) }).addTo(m);
-      Lx.marker([c.b.lat, c.b.lng], { icon: pinIcon(Lx, 'safe') }).addTo(m);
-      helpPoints().filter((p) => p.staffed24x7 && p.type !== 'relief').forEach((p) => Lx.marker([p.lat, p.lng], { icon: pinIcon(Lx, p.type), opacity: 0.85 }).addTo(m));
-      m.fitBounds(c.opts.flatMap((o) => o.pts.map((p) => [p.lat, p.lng])), { padding: [30, 30] });
+    const card = (r, i, c) => {
+      const s = c.safety[i];
+      return html`<button class="card ${i === sel ? 'grad g-dusk' : ''}" data-sel="${i}" style="text-align:left">
+        <div class="row between"><b class="h3">${formatDuration(r.durationS)}</b><div class="row" style="gap:6px">${i === c.fastest ? html`<span class="badge ink">Fastest</span>` : ''}${c.mostHelp !== null && i === c.mostHelp ? html`<span class="badge ok">Most 24×7 help on the way</span>` : ''}</div></div>
+        <p class="small ${i === sel ? '' : 'muted'} mt-2">${fmtTime(Date.now() + r.durationS * 1000)} ETA · ${(r.distanceM / 1000).toFixed(1)} km${r.trafficDelayS ? ` · +${formatDuration(r.trafficDelayS)} traffic` : ''}${r.tollText ? ` · ${r.tollText}` : ''}</p>
+        <p class="small ${i === sel ? '' : 'muted'}">${r.summary ? `${r.summary} · ` : ''}${trafficLabel(result.provider, result.traffic, lang())}</p>
+        ${s ? html`<div class="mt-3">${ticks(s.lowest, { count: 30, cls: 'sm' })}</div><p class="small ${i === sel ? '' : 'muted'} mt-2">Safety check ${s.lowest}/100 lowest on the way · ${s.helpNear} 24×7 help near${s.limitedData ? ' · limited data' : ''}</p>` : ''}
+        ${(r.advisories || []).map((a) => html`<p class="hint">${a}</p>`)}
+      </button>`;
     };
-    await draw();
+    const draw = () => {
+      const a = placeOf(fromId); const b = placeOf(toId);
+      const ok = result?.ok;
+      const routes = ok ? result.routes : [];
+      const safety = routes.map((r) => (r.geometry.length > 1 ? assessRoute(r.geometry, { reports: allReports(), helpPoints: helpPoints() }) : null));
+      const fastest = routes.length ? routes.reduce((m, r, i) => (r.durationS < routes[m].durationS ? i : m), 0) : 0;
+      const helps = safety.map((x) => x?.helpNear ?? 0);
+      const mostHelp = routes.length > 1 && Math.max(...helps) > Math.min(...helps) ? helps.indexOf(Math.max(...helps)) : null;
+      const box = el.querySelector('[data-panel]');
+      if (!box) return;
+      box.innerHTML = String(html`
+        <div class="seg-row" style="display:flex;gap:6px;flex-wrap:wrap">${modesHere().map(([m, ic, label]) => html`<button class="chip ${m === mode ? 'on' : ''}" data-mode="${m}">${icon(ic)} ${label}</button>`)}</div>
+        ${busy ? html`<p class="muted">Finding road routes…</p>` : ''}
+        ${!busy && result && !ok ? html`<div class="card tight"><p>${mapsFailureText(result.reason, lang())}</p></div>` : ''}
+        ${!busy && ok ? routes.map((r, i) => card(r, i, { safety, fastest, mostHelp })) : ''}
+        ${!busy && ok ? html`<p class="hint">Routes: ${result.attribution || result.provider} · fetched ${fmtTime(result.fetchedAt)}. Safety checks come from time of day, moderated reports and nearby help; they are never a guarantee that a route is safe.</p>
+          <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn" data-share>${icon('share-2')} Share this trip</button>
+          <a class="btn ghost" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&origin=${a.lat},${a.lng}&destination=${b.lat},${b.lng}&travelmode=${mode === 'drive' || mode === 'two_wheeler' ? 'driving' : mode === 'walk' ? 'walking' : mode === 'cycle' ? 'bicycling' : 'transit'}">${icon('navigation')} Spoken directions in Google Maps</a></div>` : ''}`);
+      if (!mapObj) return;
+      mapObj.clear();
+      mapObj.traffic(traffic);
+      helpPoints().filter((h) => h.staffed24x7 && h.type !== 'relief').forEach((h) => mapObj.marker(h, { title: L(h.name), color: HP_TYPES[h.type]?.color || '#6e56cf' }));
+      allReports().slice(0, 60).forEach((r) => mapObj.circle(r, 120 + (r.severity || 1) * 30, { color: catColor(r) }));
+      routes.map((r, i) => ({ r, i })).sort((x, y) => (x.i === sel) - (y.i === sel)).forEach(({ r, i }) => mapObj.line(r.geometry, { color: i === sel ? '#1a73e8' : '#8fb8f2', weight: i === sel ? 7 : 5, onClick: () => { sel = i; draw(); } }));
+      mapObj.marker(a, { title: a.name, color: '#1a73e8', label: 'A' });
+      mapObj.marker(b, { title: b.name, color: '#e5254f', label: 'B' });
+    };
+    mount(el, html`<div class="page">
+      ${pageHead(rt)}
+      <div class="form-row rise">
+        <label class="field"><span>From</span><select class="select" data-from><option value="me">My location${settings().useDemoLocation ? ' (demo)' : ''}</option>${PLACES.map((p) => html`<option value="${p.id}">${p.name}</option>`)}</select></label>
+        <label class="field"><span>To</span><select class="select" data-to>${PLACES.map((p) => html`<option value="${p.id}" ${p.id === toId ? 'selected' : ''}>${p.name}</option>`)}<option value="custom" hidden>Search result</option></select></label>
+        <label class="field"><span>Or search a place</span><input class="input" data-q placeholder="Search a place" /></label>
+      </div>
+      <div data-hits></div>
+      <div class="grid g-main">
+        <div class="card tight" style="padding:8px;position:relative"><div class="map-box" data-map></div>
+          <div class="row" style="gap:6px;margin-top:8px;flex-wrap:wrap"><button class="chip" data-traffic>${icon('layers')} Traffic</button><span class="small muted" data-mapnote></span></div></div>
+        <div class="stack" data-panel></div>
+      </div>
+    </div>`);
+    mapObj = await createMap(el.querySelector('[data-map]'), { center: { lat: config.city.lat, lng: config.city.lng }, zoom: config.city.zoom, leaflet: Lx });
+    el.querySelector('[data-mapnote]').textContent = mapObj.kind === 'google' ? 'Map, routes and traffic: Google Maps' : googleWebConfigured ? 'Google Maps could not load (key refused or offline): OpenStreetMap shown, no traffic layer' : 'OpenStreetMap map (no traffic layer). Add a Google browser key for Google Maps.';
+    if (mapObj.kind !== 'google') el.querySelector('[data-traffic]').disabled = true;
+    surfaceModes = modesHere();
+    await fetchRoutes(); draw();
+    if (result?.ok) mapObj.fit(result.routes.flatMap((r) => r.geometry.filter((_, i) => i % 4 === 0)));
+    const refresh = async () => { await fetchRoutes(); draw(); if (result?.ok) mapObj.fit(result.routes.flatMap((r) => r.geometry.filter((_, i) => i % 4 === 0))); };
     const offs = [
-      on(el, 'change', '[data-from]', (e, s) => { fromId = s.value; sel = 0; draw(); }),
-      on(el, 'change', '[data-to]', (e, s) => { toId = s.value; sel = 0; draw(); }),
+      on(el, 'change', '[data-from]', (e, s) => { fromId = s.value; refresh(); }),
+      on(el, 'change', '[data-to]', (e, s) => { toId = s.value; refresh(); }),
       on(el, 'click', '[data-sel]', (e, b) => { sel = Number(b.dataset.sel); draw(); }),
+      on(el, 'click', '[data-mode]', (e, b) => { mode = b.dataset.mode; refresh(); }),
+      on(el, 'click', '[data-traffic]', (e, b) => { traffic = !traffic; b.classList.toggle('on', traffic); mapObj.traffic(traffic); }),
+      on(el, 'keydown', '[data-q]', async (e, i) => {
+        if (e.key !== 'Enter' || i.value.trim().length < 2) return;
+        const r = await webSearch({ at: loc.current(), query: i.value.trim(), limit: 6 }, surface());
+        searchHits = r.ok ? r.places.filter((p) => p.lat != null) : [];
+        el.querySelector('[data-hits]').innerHTML = String(r.ok ? html`<div class="stack">${searchHits.map((p, k) => html`<button class="card tight" data-hit="${k}" style="text-align:left"><b>${p.name}</b><p class="small muted">${p.address}${p.rating != null ? ` · ★ ${p.rating}` : ''}</p></button>`)}<p class="hint">Places: ${r.attribution || r.provider}</p></div>` : html`<p class="small muted">${mapsFailureText(r.reason, lang())}</p>`);
+      }),
+      on(el, 'click', '[data-hit]', (e, b) => { const p = searchHits[Number(b.dataset.hit)]; custom = { lat: p.lat, lng: p.lng, name: p.name }; toId = 'custom'; const s = el.querySelector('[data-to]'); s.value = 'custom'; s.querySelector('option[value=custom]').textContent = p.name; s.querySelector('option[value=custom]').hidden = false; el.querySelector('[data-hits]').innerHTML = ''; refresh(); }),
+      on(el, 'click', '[data-share]', () => {
+        const r = result?.ok ? result.routes[sel] : null; const b = placeOf(toId);
+        if (!r) return;
+        const text = `I'm going to ${b.name}, ETA ${fmtTime(Date.now() + r.durationS * 1000)} (${(r.distanceM / 1000).toFixed(1)} km). Live: ${loc.mapsLink(loc.current())}`;
+        const c = alerts.contactsInOrder()[0]; const href = c && waHref(c.phone, text);
+        if (isDemo()) { toast('Demo mode: nothing is sent. This would share your trip with your trusted contact.', 'info'); return; }
+        if (href) window.open(href, '_blank', 'noopener'); else shareOrCopy({ title: 'My trip', text });
+      }),
     ];
     return () => { mapObj?.remove(); offs.forEach((f) => f()); };
   },

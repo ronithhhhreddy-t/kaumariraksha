@@ -1,10 +1,13 @@
 // MOTHER:001 React Native UI kit — the same visual language as the web app: warm canvas, white hairline
 // cards, black pill buttons, gradient hero cards, big numbers with grey decimals, colour tick bars, dials,
-// ring calendars, sparklines and scalloped "bloom" avatars. SF Symbols for icons (expo-symbols).
+// ring calendars, sparklines and scalloped "bloom" avatars. SF Symbols for icons on iOS, the matching Material
+// Symbols on Android (expo-symbols, map in ./material.ts).
 import React, { useEffect, useMemo } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View, type TextProps, type ViewStyle, type StyleProp, type TextStyle, type PressableProps, type ScrollViewProps } from 'react-native';
+import { Platform, Pressable, ScrollView, StyleSheet, Text, View, type TextProps, type ViewStyle, type StyleProp, type TextStyle, type PressableProps, type ScrollViewProps } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { SymbolView, type SFSymbol } from 'expo-symbols';
+import medium from 'expo-symbols/androidWeights/medium';
+import { materialFor } from './material';
 import Svg, { Circle, Path, G, Defs, LinearGradient as SvgLG, Stop } from 'react-native-svg';
 import Animated, { useAnimatedProps, useSharedValue, withTiming, withSpring, Easing, useAnimatedStyle } from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
@@ -27,21 +30,21 @@ export function T({ v = 'body', w, color, muted, center, style, children, ...res
 /* ───────── icons ───────── */
 export function Icon({ name, size = 20, color, weight = 'semibold' }: { name: SFSymbol; size?: number; color?: string; weight?: 'regular' | 'medium' | 'semibold' | 'bold' }) {
   const { c } = useTheme();
-  return <SymbolView name={name} size={size} tintColor={color ?? c.ink} weight={weight} resizeMode="scaleAspectFit" style={{ width: size, height: size }} />;
+  return <SymbolView name={{ ios: name, android: materialFor(name) as never, web: materialFor(name) as never }} size={size} tintColor={color ?? c.ink} weight={{ ios: weight, android: medium }} resizeMode="scaleAspectFit" style={{ width: size, height: size }} />;
 }
 
 /* ───────── layout ───────── */
-export function Screen({ children, contentStyle, ...rest }: ScrollViewProps & { contentStyle?: StyleProp<ViewStyle> }) {
+export function Screen({ children, contentStyle, scrollRef, ...rest }: ScrollViewProps & { contentStyle?: StyleProp<ViewStyle>; scrollRef?: React.Ref<React.ComponentRef<typeof ScrollView>> }) {
   const { c } = useTheme();
   return (
-    <ScrollView contentInsetAdjustmentBehavior="automatic" style={{ flex: 1, backgroundColor: c.bg }} contentContainerStyle={[{ padding: space.lg, paddingBottom: 140, gap: space.md }, contentStyle]} keyboardShouldPersistTaps="handled" {...rest}>
+    <ScrollView ref={scrollRef} contentInsetAdjustmentBehavior="automatic" style={{ flex: 1, backgroundColor: c.bg }} contentContainerStyle={[{ paddingHorizontal: space.xl, paddingTop: space.lg, paddingBottom: Platform.OS === 'android' ? 190 : 140, gap: 14 }, contentStyle]} keyboardShouldPersistTaps="handled" {...rest}>
       {children}
     </ScrollView>
   );
 }
 export function Card({ children, style, onPress, a11y }: { children: React.ReactNode; style?: StyleProp<ViewStyle>; onPress?: () => void; a11y?: string }) {
   const { c } = useTheme();
-  const body = <View style={[{ backgroundColor: c.surface, borderRadius: radii.lg, borderWidth: StyleSheet.hairlineWidth, borderColor: c.line2, padding: space.lg, gap: space.sm }, style]}>{children}</View>;
+  const body = <View style={[{ backgroundColor: c.surface, borderRadius: 24, padding: space.xl, gap: space.sm, shadowColor: '#000', shadowOpacity: 0.04, shadowRadius: 12, shadowOffset: { width: 0, height: 4 }, elevation: 1 }, style]}>{children}</View>;
   return onPress ? <PressScale onPress={onPress} accessibilityLabel={a11y} accessibilityRole="button">{body}</PressScale> : body;
 }
 export function Section({ title, action, onAction, children }: { title: string; action?: string; onAction?: () => void; children: React.ReactNode }) {
@@ -74,13 +77,16 @@ export function PressScale({ children, onPress, style, disabled, ...rest }: Pres
 /* ───────── buttons ───────── */
 export function Button({ title, onPress, kind = 'primary', icon, disabled, style, small }: { title: string; onPress: () => void; kind?: 'primary' | 'accent' | 'ghost' | 'soft' | 'danger'; icon?: SFSymbol; disabled?: boolean; style?: StyleProp<ViewStyle>; small?: boolean }) {
   const { c, dark } = useTheme();
-  const bg = { primary: dark ? '#fff' : c.ink, accent: c.accent, ghost: 'transparent', soft: c.surface3, danger: c.accent }[kind];
+  const bg = { primary: dark ? '#fff' : '#2b1a2e', accent: c.accent, ghost: 'transparent', soft: c.surface3, danger: c.accent }[kind];
   const fg = { primary: dark ? '#111' : '#fff', accent: '#fff', ghost: c.ink, soft: c.ink, danger: '#fff' }[kind];
+  // layout keys (flex, width, margins) belong on the outer pressable so buttons can share a row evenly
+  const { flex, flexGrow, flexShrink, flexBasis, alignSelf, width, margin, marginTop, marginBottom, marginLeft, marginRight, marginHorizontal, marginVertical, ...visual } = StyleSheet.flatten(style) ?? {};
+  const outer = { flex, flexGrow, flexShrink, flexBasis, alignSelf, width, margin, marginTop, marginBottom, marginLeft, marginRight, marginHorizontal, marginVertical };
   return (
-    <PressScale onPress={onPress} disabled={disabled} accessibilityRole="button" accessibilityLabel={title} accessibilityState={{ disabled }}>
-      <View style={[{ minHeight: small ? 40 : 50, paddingHorizontal: small ? 14 : 20, borderRadius: radii.pill, backgroundColor: bg, borderWidth: kind === 'ghost' ? 1 : 0, borderColor: c.line2, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, opacity: disabled ? 0.4 : 1 }, style]}>
+    <PressScale onPress={onPress} disabled={disabled} accessibilityRole="button" accessibilityLabel={title} accessibilityState={{ disabled }} style={outer}>
+      <View style={[{ minHeight: small ? 40 : 54, paddingHorizontal: small ? 16 : 22, borderRadius: radii.pill, backgroundColor: bg, borderWidth: kind === 'ghost' ? 1 : 0, borderColor: c.line2, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, opacity: disabled ? 0.4 : 1 }, visual]}>
         {icon ? <Icon name={icon} size={small ? 15 : 18} color={fg} /> : null}
-        <T v={small ? 'small' : 'body'} w="bold" color={fg}>{title}</T>
+        <T v={small ? 'small' : 'body'} w="bold" color={fg} numberOfLines={1}>{title}</T>
       </View>
     </PressScale>
   );
@@ -241,7 +247,7 @@ export function ListRow({ icon, title, sub, right, onPress, tint }: { icon?: SFS
   const { c } = useTheme();
   const body = (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 52, paddingVertical: 8 }}>
-      {icon ? <View style={{ width: 36, height: 36, borderRadius: 11, backgroundColor: (tint ?? c.accent) + '1f', alignItems: 'center', justifyContent: 'center' }}><Icon name={icon} size={18} color={tint ?? c.accent} /></View> : null}
+      {icon ? <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: (tint ?? c.accent) + '1f', alignItems: 'center', justifyContent: 'center' }}><Icon name={icon} size={18} color={tint ?? c.accent} /></View> : null}
       <View style={{ flex: 1 }}>
         <T w="semi">{title}</T>
         {sub ? <T v="small" muted>{sub}</T> : null}
@@ -265,7 +271,7 @@ export function Empty({ icon = 'tray', title, sub, action, onAction }: { icon?: 
 export function Banner({ text, tone = 'warn', icon = 'exclamationmark.triangle.fill' }: { text: string; tone?: 'warn' | 'info' | 'bad' | 'ok'; icon?: SFSymbol }) {
   const { c } = useTheme();
   const [bg, fg] = { warn: [c.warningSoft, c.warning], info: [c.infoSoft, c.info], bad: [c.accentSoft, c.accent], ok: [c.successSoft, c.success] }[tone];
-  return <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center', backgroundColor: bg, padding: 12, borderRadius: radii.md }}><Icon name={icon} size={16} color={fg} /><T v="small" color={fg} style={{ flex: 1 }}>{text}</T></View>;
+  return <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center', backgroundColor: bg, paddingVertical: 12, paddingHorizontal: 16, borderRadius: 20 }}><Icon name={icon} size={16} color={fg} /><T v="small" color={fg} style={{ flex: 1 }}>{text}</T></View>;
 }
 
 export const styles = StyleSheet.create({ grid2: { flexDirection: 'row', flexWrap: 'wrap', gap: space.md } });

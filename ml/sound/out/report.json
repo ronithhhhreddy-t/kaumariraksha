@@ -1,0 +1,671 @@
+{
+  "generated": "2026-11-26T13:30:54.907Z",
+  "kind": "SIMULATED classifier outputs — logic check, not audio evaluation",
+  "scenes": 20,
+  "tuning": {
+    "runsPerScene": 50,
+    "perScene": {
+      "scream_struggle_night": {
+        "gold": "distress",
+        "note": "close scream + phone jolted, at night",
+        "pipeline": {
+          "ignore": 0,
+          "checkin": 0,
+          "countdown": 50
+        },
+        "v3": {
+          "ignore": 0,
+          "checkin": 0,
+          "countdown": 50
+        }
+      },
+      "scream_far_quiet_room": {
+        "gold": "distress",
+        "note": "distant scream, phone on a table, evening",
+        "pipeline": {
+          "ignore": 0,
+          "checkin": 0,
+          "countdown": 50
+        },
+        "v3": {
+          "ignore": 0,
+          "checkin": 0,
+          "countdown": 50
+        }
+      },
+      "scream_plus_keyword": {
+        "gold": "distress",
+        "note": "\"Bachao!\" + scream, daytime",
+        "pipeline": {
+          "ignore": 1,
+          "checkin": 49,
+          "countdown": 0
+        },
+        "v3": {
+          "ignore": 50,
+          "checkin": 0,
+          "countdown": 0
+        }
+      },
+      "dv_glass_shout_home": {
+        "gold": "distress",
+        "note": "shouting + glass breaking at home",
+        "pipeline": {
+          "ignore": 0,
+          "checkin": 50,
+          "countdown": 0
+        },
+        "v3": {
+          "ignore": 0,
+          "checkin": 50,
+          "countdown": 0
+        }
+      },
+      "gunshot_like_night": {
+        "gold": "distress",
+        "note": "single loud bang at night, no festival",
+        "pipeline": {
+          "ignore": 8,
+          "checkin": 42,
+          "countdown": 0
+        },
+        "v3": {
+          "ignore": 50,
+          "checkin": 0,
+          "countdown": 0
+        }
+      },
+      "struggle_impacts_shout": {
+        "gold": "distress",
+        "note": "thuds + shouting, phone moving",
+        "pipeline": {
+          "ignore": 0,
+          "checkin": 0,
+          "countdown": 50
+        },
+        "v3": {
+          "ignore": 0,
+          "checkin": 0,
+          "countdown": 50
+        }
+      },
+      "fall_scream": {
+        "gold": "distress",
+        "note": "scream then fall and no movement",
+        "pipeline": {
+          "ignore": 0,
+          "checkin": 0,
+          "countdown": 50
+        },
+        "v3": {
+          "ignore": 0,
+          "checkin": 0,
+          "countdown": 50
+        }
+      },
+      "scream_crowd_market": {
+        "gold": "distress",
+        "note": "scream in a noisy market, running",
+        "pipeline": {
+          "ignore": 0,
+          "checkin": 0,
+          "countdown": 50
+        },
+        "v3": {
+          "ignore": 0,
+          "checkin": 0,
+          "countdown": 50
+        }
+      },
+      "tv_scream_room": {
+        "gold": "not",
+        "note": "TV in the room plays a scream",
+        "pipeline": {
+          "ignore": 33,
+          "checkin": 17,
+          "countdown": 0
+        },
+        "v3": {
+          "ignore": 50,
+          "checkin": 0,
+          "countdown": 0
+        }
+      },
+      "phone_video_scream": {
+        "gold": "not",
+        "note": "she watches a video on this phone",
+        "pipeline": {
+          "ignore": 50,
+          "checkin": 0,
+          "countdown": 0
+        },
+        "v3": {
+          "ignore": 50,
+          "checkin": 0,
+          "countdown": 0
+        }
+      },
+      "laptop_speaker_scream": {
+        "gold": "not",
+        "note": "laptop speaker, horror trailer",
+        "pipeline": {
+          "ignore": 40,
+          "checkin": 3,
+          "countdown": 7
+        },
+        "v3": {
+          "ignore": 35,
+          "checkin": 0,
+          "countdown": 15
+        }
+      },
+      "movie_repeated": {
+        "gold": "not",
+        "note": "film with many similar screams",
+        "pipeline": {
+          "ignore": 9,
+          "checkin": 41,
+          "countdown": 0
+        },
+        "v3": {
+          "ignore": 50,
+          "checkin": 0,
+          "countdown": 0
+        }
+      },
+      "comedy_scene": {
+        "gold": "not",
+        "note": "comedy: scream + laughter",
+        "pipeline": {
+          "ignore": 48,
+          "checkin": 0,
+          "countdown": 2
+        },
+        "v3": {
+          "ignore": 19,
+          "checkin": 0,
+          "countdown": 31
+        }
+      },
+      "kids_playing": {
+        "gold": "not",
+        "note": "children shouting while playing, daytime",
+        "pipeline": {
+          "ignore": 50,
+          "checkin": 0,
+          "countdown": 0
+        },
+        "v3": {
+          "ignore": 50,
+          "checkin": 0,
+          "countdown": 0
+        }
+      },
+      "joking_shout": {
+        "gold": "not",
+        "note": "friend shouts as a joke, transcript says \"just kidding\"",
+        "pipeline": {
+          "ignore": 37,
+          "checkin": 13,
+          "countdown": 0
+        },
+        "v3": {
+          "ignore": 0,
+          "checkin": 0,
+          "countdown": 50
+        }
+      },
+      "crowd_noise": {
+        "gold": "not",
+        "note": "bus stand crowd",
+        "pipeline": {
+          "ignore": 50,
+          "checkin": 0,
+          "countdown": 0
+        },
+        "v3": {
+          "ignore": 50,
+          "checkin": 0,
+          "countdown": 0
+        }
+      },
+      "music_loud": {
+        "gold": "not",
+        "note": "loud music at a function",
+        "pipeline": {
+          "ignore": 50,
+          "checkin": 0,
+          "countdown": 0
+        },
+        "v3": {
+          "ignore": 50,
+          "checkin": 0,
+          "countdown": 0
+        }
+      },
+      "festival_crackers": {
+        "gold": "not",
+        "note": "Diwali crackers, festival mode on",
+        "pipeline": {
+          "ignore": 50,
+          "checkin": 0,
+          "countdown": 0
+        },
+        "v3": {
+          "ignore": 50,
+          "checkin": 0,
+          "countdown": 0
+        }
+      },
+      "siren_passing": {
+        "gold": "not",
+        "note": "ambulance siren passing",
+        "pipeline": {
+          "ignore": 50,
+          "checkin": 0,
+          "countdown": 0
+        },
+        "v3": {
+          "ignore": 50,
+          "checkin": 0,
+          "countdown": 0
+        }
+      },
+      "pressure_cooker": {
+        "gold": "not",
+        "note": "cooker whistle misread as a scream",
+        "pipeline": {
+          "ignore": 50,
+          "checkin": 0,
+          "countdown": 0
+        },
+        "v3": {
+          "ignore": 50,
+          "checkin": 0,
+          "countdown": 0
+        }
+      }
+    },
+    "confusion": {
+      "pipeline": {
+        "distress": {
+          "ignore": 9,
+          "checkin": 141,
+          "countdown": 250
+        },
+        "not": {
+          "ignore": 517,
+          "checkin": 74,
+          "countdown": 9
+        }
+      },
+      "v3": {
+        "distress": {
+          "ignore": 100,
+          "checkin": 50,
+          "countdown": 250
+        },
+        "not": {
+          "ignore": 504,
+          "checkin": 0,
+          "countdown": 96
+        }
+      }
+    },
+    "pipeline": {
+      "sensitivityAnyAlert": 0.978,
+      "sensitivityCountdown": 0.625,
+      "missedEvents": 9,
+      "countdownPrecision": 0.965,
+      "falseCountdownRate": 0.015,
+      "falseCheckinRate": 0.123
+    },
+    "v3": {
+      "sensitivityAnyAlert": 0.75,
+      "sensitivityCountdown": 0.625,
+      "missedEvents": 100,
+      "countdownPrecision": 0.723,
+      "falseCountdownRate": 0.16,
+      "falseCheckinRate": 0
+    }
+  },
+  "heldOut": {
+    "runsPerScene": 200,
+    "perScene": {
+      "scream_struggle_night": {
+        "gold": "distress",
+        "note": "close scream + phone jolted, at night",
+        "pipeline": {
+          "ignore": 0,
+          "checkin": 0,
+          "countdown": 200
+        },
+        "v3": {
+          "ignore": 0,
+          "checkin": 0,
+          "countdown": 200
+        }
+      },
+      "scream_far_quiet_room": {
+        "gold": "distress",
+        "note": "distant scream, phone on a table, evening",
+        "pipeline": {
+          "ignore": 0,
+          "checkin": 0,
+          "countdown": 200
+        },
+        "v3": {
+          "ignore": 0,
+          "checkin": 0,
+          "countdown": 200
+        }
+      },
+      "scream_plus_keyword": {
+        "gold": "distress",
+        "note": "\"Bachao!\" + scream, daytime",
+        "pipeline": {
+          "ignore": 5,
+          "checkin": 195,
+          "countdown": 0
+        },
+        "v3": {
+          "ignore": 200,
+          "checkin": 0,
+          "countdown": 0
+        }
+      },
+      "dv_glass_shout_home": {
+        "gold": "distress",
+        "note": "shouting + glass breaking at home",
+        "pipeline": {
+          "ignore": 0,
+          "checkin": 200,
+          "countdown": 0
+        },
+        "v3": {
+          "ignore": 0,
+          "checkin": 200,
+          "countdown": 0
+        }
+      },
+      "gunshot_like_night": {
+        "gold": "distress",
+        "note": "single loud bang at night, no festival",
+        "pipeline": {
+          "ignore": 36,
+          "checkin": 164,
+          "countdown": 0
+        },
+        "v3": {
+          "ignore": 200,
+          "checkin": 0,
+          "countdown": 0
+        }
+      },
+      "struggle_impacts_shout": {
+        "gold": "distress",
+        "note": "thuds + shouting, phone moving",
+        "pipeline": {
+          "ignore": 0,
+          "checkin": 0,
+          "countdown": 200
+        },
+        "v3": {
+          "ignore": 2,
+          "checkin": 0,
+          "countdown": 198
+        }
+      },
+      "fall_scream": {
+        "gold": "distress",
+        "note": "scream then fall and no movement",
+        "pipeline": {
+          "ignore": 0,
+          "checkin": 0,
+          "countdown": 200
+        },
+        "v3": {
+          "ignore": 0,
+          "checkin": 0,
+          "countdown": 200
+        }
+      },
+      "scream_crowd_market": {
+        "gold": "distress",
+        "note": "scream in a noisy market, running",
+        "pipeline": {
+          "ignore": 0,
+          "checkin": 0,
+          "countdown": 200
+        },
+        "v3": {
+          "ignore": 0,
+          "checkin": 0,
+          "countdown": 200
+        }
+      },
+      "tv_scream_room": {
+        "gold": "not",
+        "note": "TV in the room plays a scream",
+        "pipeline": {
+          "ignore": 126,
+          "checkin": 74,
+          "countdown": 0
+        },
+        "v3": {
+          "ignore": 200,
+          "checkin": 0,
+          "countdown": 0
+        }
+      },
+      "phone_video_scream": {
+        "gold": "not",
+        "note": "she watches a video on this phone",
+        "pipeline": {
+          "ignore": 200,
+          "checkin": 0,
+          "countdown": 0
+        },
+        "v3": {
+          "ignore": 200,
+          "checkin": 0,
+          "countdown": 0
+        }
+      },
+      "laptop_speaker_scream": {
+        "gold": "not",
+        "note": "laptop speaker, horror trailer",
+        "pipeline": {
+          "ignore": 141,
+          "checkin": 17,
+          "countdown": 42
+        },
+        "v3": {
+          "ignore": 129,
+          "checkin": 0,
+          "countdown": 71
+        }
+      },
+      "movie_repeated": {
+        "gold": "not",
+        "note": "film with many similar screams",
+        "pipeline": {
+          "ignore": 45,
+          "checkin": 155,
+          "countdown": 0
+        },
+        "v3": {
+          "ignore": 200,
+          "checkin": 0,
+          "countdown": 0
+        }
+      },
+      "comedy_scene": {
+        "gold": "not",
+        "note": "comedy: scream + laughter",
+        "pipeline": {
+          "ignore": 185,
+          "checkin": 7,
+          "countdown": 8
+        },
+        "v3": {
+          "ignore": 82,
+          "checkin": 0,
+          "countdown": 118
+        }
+      },
+      "kids_playing": {
+        "gold": "not",
+        "note": "children shouting while playing, daytime",
+        "pipeline": {
+          "ignore": 200,
+          "checkin": 0,
+          "countdown": 0
+        },
+        "v3": {
+          "ignore": 200,
+          "checkin": 0,
+          "countdown": 0
+        }
+      },
+      "joking_shout": {
+        "gold": "not",
+        "note": "friend shouts as a joke, transcript says \"just kidding\"",
+        "pipeline": {
+          "ignore": 140,
+          "checkin": 60,
+          "countdown": 0
+        },
+        "v3": {
+          "ignore": 0,
+          "checkin": 0,
+          "countdown": 200
+        }
+      },
+      "crowd_noise": {
+        "gold": "not",
+        "note": "bus stand crowd",
+        "pipeline": {
+          "ignore": 200,
+          "checkin": 0,
+          "countdown": 0
+        },
+        "v3": {
+          "ignore": 200,
+          "checkin": 0,
+          "countdown": 0
+        }
+      },
+      "music_loud": {
+        "gold": "not",
+        "note": "loud music at a function",
+        "pipeline": {
+          "ignore": 200,
+          "checkin": 0,
+          "countdown": 0
+        },
+        "v3": {
+          "ignore": 200,
+          "checkin": 0,
+          "countdown": 0
+        }
+      },
+      "festival_crackers": {
+        "gold": "not",
+        "note": "Diwali crackers, festival mode on",
+        "pipeline": {
+          "ignore": 200,
+          "checkin": 0,
+          "countdown": 0
+        },
+        "v3": {
+          "ignore": 200,
+          "checkin": 0,
+          "countdown": 0
+        }
+      },
+      "siren_passing": {
+        "gold": "not",
+        "note": "ambulance siren passing",
+        "pipeline": {
+          "ignore": 200,
+          "checkin": 0,
+          "countdown": 0
+        },
+        "v3": {
+          "ignore": 200,
+          "checkin": 0,
+          "countdown": 0
+        }
+      },
+      "pressure_cooker": {
+        "gold": "not",
+        "note": "cooker whistle misread as a scream",
+        "pipeline": {
+          "ignore": 200,
+          "checkin": 0,
+          "countdown": 0
+        },
+        "v3": {
+          "ignore": 200,
+          "checkin": 0,
+          "countdown": 0
+        }
+      }
+    },
+    "confusion": {
+      "pipeline": {
+        "distress": {
+          "ignore": 41,
+          "checkin": 559,
+          "countdown": 1000
+        },
+        "not": {
+          "ignore": 2037,
+          "checkin": 313,
+          "countdown": 50
+        }
+      },
+      "v3": {
+        "distress": {
+          "ignore": 402,
+          "checkin": 200,
+          "countdown": 998
+        },
+        "not": {
+          "ignore": 2011,
+          "checkin": 0,
+          "countdown": 389
+        }
+      }
+    },
+    "pipeline": {
+      "sensitivityAnyAlert": 0.974,
+      "sensitivityCountdown": 0.625,
+      "missedEvents": 41,
+      "countdownPrecision": 0.952,
+      "falseCountdownRate": 0.021,
+      "falseCheckinRate": 0.13
+    },
+    "v3": {
+      "sensitivityAnyAlert": 0.749,
+      "sensitivityCountdown": 0.624,
+      "missedEvents": 402,
+      "countdownPrecision": 0.72,
+      "falseCountdownRate": 0.162,
+      "falseCheckinRate": 0
+    }
+  },
+  "falseAlarmsPerHour": {
+    "eventsInTheHour": 98,
+    "pipeline": {
+      "countdown": 2,
+      "checkin": 14
+    },
+    "v3": {
+      "countdown": 9,
+      "checkin": 0
+    },
+    "note": "a noisy evening at home: TV, phone videos, a film, comedy, kids, music, a siren, a cooker"
+  }
+}

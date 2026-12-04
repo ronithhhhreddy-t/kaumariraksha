@@ -121,11 +121,15 @@ writeWeights('danger', danger, { testRecall: dangerEval.testRecall, threshold: d
 report.danger = { ...dangerEval, scenarios: dangerScen };
 
 // intent
-const id = intentData();
+// v4: the intent model reads the text + concept tokens from the Sakhi lexicon (intentText), so it
+// generalises across Telugu, Hindi, English and romanised forms of the same idea.
+const { intentText } = await import('../../packages/core/src/models/index.ts');
+const id = intentData().map((d) => ({ ...d, raw: d.text, text: intentText(d.text) }));
 const intentClasses = [...new Set(id.map((d) => d.label))];
-const intent = train('intent', id, intentClasses, { task: 'multiclass', epochs: 5, lr: 0.02, l2: 3e-5 });
+const intent = train('intent', id, intentClasses, { task: 'multiclass', epochs: 12, lr: 0.02, l2: 3e-5 });
+(intent.file as { version: string }).version = '4.0.0-concepts';
 const intentEval = evaluateMulticlass(intent, id);
-const intentScen = SCENARIOS.intent.map((s) => ({ ...s, got: intent.predict(s.text).label, pass: intent.predict(s.text).label === s.expect }));
+const intentScen = SCENARIOS.intent.map((s) => ({ ...s, got: intent.predict(intentText(s.text)).label, pass: intent.predict(intentText(s.text)).label === s.expect }));
 writeWeights('intent', intent, { testAccuracy: intentEval.accuracy });
 report.intent = { ...intentEval, scenarios: intentScen };
 
@@ -143,7 +147,7 @@ import('../../packages/core/src/models/index.ts').then((M) => {
   const anyRecall = dt.filter((d) => (d.labels ?? []).length).filter((d) => M.parseDangerSigns(d.text).red).length / dt.filter((d) => (d.labels ?? []).length).length;
   (report.danger as Record<string, unknown>).system = { exactSignRecall: +(tp / (tp + fn)).toFixed(3), redCardRecall: +anyRecall.toFixed(3), falseRedCardOnNone: +(fp / Math.max(1, nn)).toFixed(3) };
   const it = id.filter((d) => d.split === 'test');
-  (report.intent as Record<string, unknown>).system = { accuracy: +(it.filter((d) => M.classifyIntent(d.text).intent === d.label).length / it.length).toFixed(3) };
+  (report.intent as Record<string, unknown>).system = { accuracy: +(it.filter((d) => M.classifyIntent((d as { raw?: string }).raw ?? d.text).intent === d.label).length / it.length).toFixed(3) };
   writeFileSync(join(outDir, 'report.json'), JSON.stringify(report, null, 2));
   console.log('SYSTEM', JSON.stringify({ scam: (report.scam as Record<string, unknown>).system, danger: (report.danger as Record<string, unknown>).system, intent: (report.intent as Record<string, unknown>).system }));
 });

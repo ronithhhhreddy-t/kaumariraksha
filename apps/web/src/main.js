@@ -3,11 +3,15 @@ import '@fontsource-variable/plus-jakarta-sans';
 import '@fontsource-variable/inter-tight';
 import '@fontsource-variable/noto-sans-telugu';
 import '@fontsource-variable/noto-sans-devanagari';
+import '@fontsource/instrument-serif/latin-400.css';
+import '@fontsource/instrument-serif/latin-400-italic.css';
 import 'leaflet/dist/leaflet.css';
 import './styles/tokens.css';
 import './styles/base.css';
 import './styles/components.css';
 import './styles/pages.css';
+import './styles/v4.css';
+import './styles/redesign.css';
 
 import { initStore, flush, add, list } from './core/store.js';
 import { initLang, onLang } from './core/i18n.js';
@@ -21,6 +25,9 @@ import { ensureTicking } from './core/arrival.js';
 import { checkReminders } from './core/reminders.js';
 import { flowerPolygon } from './components/widgets.js';
 import { deviceKey, encryptJSON, sha256 } from './core/crypto.js';
+import { initAccount } from './core/account.js';
+import { playLaunch } from './core/launch.js';
+import { patchSettings } from './core/settings.js';
 
 async function migrateLegacy() {
   // The prototype kept the journal and threat log in localStorage — move them into the encrypted store once.
@@ -46,20 +53,28 @@ async function migrateLegacy() {
 async function boot() {
   await initStore();
   initLang();
+  // first install → guided onboarding (existing installs already have seeded settings and skip it)
+  if (!settings().seeded && !settings().onboarding) patchSettings({ onboarding: { step: 0, done: false, skipped: [] } });
   seedIfNeeded();
   applyTheme();
   setHaptics(settings().haptics !== false);
   document.documentElement.style.setProperty('--flower', flowerPolygon());
   buildShell();
-  initEmergencyUi();
+  // Her SOS engine, triggers (mic / motion) and timers never start on a page meant for someone else (a contact's
+  // tracking link, the found-a-child page): they start when this tab first shows her own app.
+  const external = () => /^#\/(track|found)\//.test(location.hash);
+  let ownStarted = false;
+  const startOwn = () => { if (ownStarted || external()) return; ownStarted = true; initEmergencyUi(); initTriggers(); ensureTicking(); };
+  startOwn();
+  window.addEventListener('hashchange', startOwn);
   startRouter();
-  initTriggers();
-  ensureTicking();
+  playLaunch({ disguise: Boolean(settings().disguise) });
+  initAccount();
   migrateLegacy();
   if (settings().disguise) {
     document.getElementById('manifest-link')?.setAttribute('href', './calc.webmanifest');
     document.querySelector('link[rel="icon"]')?.setAttribute('href', './calc-icon.svg');
-  } else checkReminders();
+  } else if (!/^#\/(track|found)\//.test(location.hash)) checkReminders(); // never on a page meant for someone else
 
   onLang(() => { renderChrome(); rerender(); });
   matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => { if (settings().theme === 'auto') { applyTheme(); renderChrome(); } });

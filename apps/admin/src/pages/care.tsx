@@ -2,9 +2,8 @@
 // privacy requests (A11), users & roles (A2), audit log (A1), settings.
 import { useState } from 'react';
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip } from 'recharts';
-import { useDB, set, audit, USERS, ENV } from '../lib/db';
+import { useDB, set, audit, verifyAudit, USERS, ENV } from '../lib/db';
 import { can, ROLE_LABEL, PERMS, type Role } from '../lib/rbac';
-import { verifyChain } from '../lib/audit';
 import { kAnonGrid } from '../lib/kanon';
 import { Badge, DataTable, useMemoCols } from '../components/ui';
 import report from '../../../../ml/text/out/report.json';
@@ -102,7 +101,7 @@ export function Audit() {
   const [check, setCheck] = useState<string | null>(null);
   return (
     <div className="page">
-      <div className="row"><h1 className="h1">Audit log</h1><span style={{ flex: 1 }} /><button className="btn" onClick={() => { const r = verifyChain(rows); setCheck(r.ok ? `Hash chain verified: ${rows.length} rows intact.` : `Chain BROKEN at row ${r.brokenAt}.`); }}>Verify hash chain</button></div>
+      <div className="row"><h1 className="h1">Audit log</h1><span style={{ flex: 1 }} /><button className="btn" onClick={() => { void verifyAudit().then(setCheck); }}>Verify hash chain</button></div>
       {check ? <div className="card">{check}</div> : null}
       <DataTable name="audit" data={rows.slice().reverse()} pageSize={15} columns={useMemoCols<(typeof rows)[number]>(() => [{ header: '#', accessorKey: 'seq' }, { header: 'Time', accessorKey: 'at' }, { header: 'Actor', accessorKey: 'actor' }, { header: 'Role', accessorKey: 'role' }, { header: 'Action', accessorKey: 'action' }, { header: 'Target', accessorKey: 'target' }, { header: 'Reason', accessorKey: 'reason' }, { header: 'Hash', accessorKey: 'hash', cell: (c) => <code>{String(c.getValue()).slice(0, 12)}…</code> }])} />
     </div>

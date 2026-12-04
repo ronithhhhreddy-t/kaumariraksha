@@ -1,53 +1,46 @@
-// Native bottom tabs → UITabBarController (Liquid Glass on iOS 26+). Five tabs: Shield, Safe Map, Mother,
-// Yojana, Sakhi. Expo Router 58 ships its own navigation core, so we use its NativeTabs — the same
-// react-native-screens native tab bar as React Navigation's createNativeBottomTabNavigator, with the same
-// features from that guide:
-//   • SF Symbols with filled "selected" variants, tinted with our accent colour
-//   • Sakhi has the system "search" role: like Apple's Music / App Store / TV it is the separate glass circle
-//     and tapping it opens "Ask Sakhi or search" (iOS 26.1+). SOS stays one hold away in the accessory.
-//   • the bar minimises when you scroll down (minimizeBehavior="onScrollDown")
-//   • a bottom accessory (like Apple Music's mini player) with the protection status and hold-to-SOS,
-//     in a regular and an inline (minimised) placement
+// Five primary tabs on both platforms, same order, labels and icons (src/nav/tabs.ts):
+//   Home · Protect · Map · Sakhi · More
+// iOS: Apple's own tab bar (UITabBarController → Liquid Glass on iOS 26+) via Expo Router's NativeTabs, with the
+//   bar minimising on scroll and a bottom accessory (protection status + hold-to-SOS), like Apple Music's mini player.
+// Android: our floating glass capsule (src/nav/glass-tabs.tsx) with the same accessory above it, because the
+//   native Android bar is Material and cannot look like the iOS one.
+import { Platform } from 'react-native';
 import { NativeTabs } from 'expo-router/native-tabs';
 import { useT, useTheme } from '../../src/theme';
 import { SosAccessory } from '../../src/ui/sos-accessory';
+import { usePathname } from 'expo-router';
+import { TABS, tabForPath } from '../../src/nav/tabs';
+import { GlassTabs } from '../../src/nav/glass-tabs';
 
 function Accessory() {
   const placement = NativeTabs.BottomAccessory.usePlacement();
   return <SosAccessory placement={placement} />;
 }
 
-export default function TabLayout() {
+function IosTabs() {
   const { t } = useT();
   const { c } = useTheme();
-  // Pure system Liquid Glass: only the selected tint is ours (MOTHER:001 rose). Unselected icons, labels
-  // (SF Pro — also covers Telugu and Devanagari), the glass material, the separate prominent Shield button and
-  // the minimise animation are all drawn by iOS, exactly like Apple's own apps.
+  // Home has its own SOS button in the hero, so the SOS accessory is shown on every OTHER tab (never twice on screen)
+  const onHome = tabForPath(usePathname()) === 'home';
+  // Only the selected tint is ours (the berry accent); the glass material, label font and minimise animation are
+  // drawn by iOS. Sakhi stays a normal tab (not the separate "search" circle) so the order matches Android.
   return (
     <NativeTabs tintColor={c.accent} minimizeBehavior="onScrollDown">
-      <NativeTabs.BottomAccessory>
-        <Accessory />
-      </NativeTabs.BottomAccessory>
-      <NativeTabs.Trigger name="shield">
-        <NativeTabs.Trigger.Icon sf={{ default: 'shield', selected: 'shield.lefthalf.filled' }} />
-        <NativeTabs.Trigger.Label>{t('tabShield')}</NativeTabs.Trigger.Label>
-      </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="map">
-        <NativeTabs.Trigger.Icon sf={{ default: 'map', selected: 'map.fill' }} />
-        <NativeTabs.Trigger.Label>{t('tabMap')}</NativeTabs.Trigger.Label>
-      </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="mother">
-        <NativeTabs.Trigger.Icon sf={{ default: 'heart.text.square', selected: 'heart.text.square.fill' }} />
-        <NativeTabs.Trigger.Label>{t('tabMother')}</NativeTabs.Trigger.Label>
-      </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="yojana">
-        <NativeTabs.Trigger.Icon sf={{ default: 'building.columns', selected: 'building.columns.fill' }} />
-        <NativeTabs.Trigger.Label>{t('tabYojana')}</NativeTabs.Trigger.Label>
-      </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="sakhi" role="search">
-        <NativeTabs.Trigger.Icon sf="sparkles" />
-        <NativeTabs.Trigger.Label>{t('tabSakhi')}</NativeTabs.Trigger.Label>
-      </NativeTabs.Trigger>
+      {!onHome ? (
+        <NativeTabs.BottomAccessory>
+          <Accessory />
+        </NativeTabs.BottomAccessory>
+      ) : null}
+      {TABS.map((tab) => (
+        <NativeTabs.Trigger key={tab.name} name={tab.name}>
+          <NativeTabs.Trigger.Icon sf={{ default: tab.icon, selected: tab.selected }} />
+          <NativeTabs.Trigger.Label>{t(tab.label)}</NativeTabs.Trigger.Label>
+        </NativeTabs.Trigger>
+      ))}
     </NativeTabs>
   );
+}
+
+export default function TabLayout() {
+  return Platform.OS === 'ios' ? <IosTabs /> : <GlassTabs />;
 }

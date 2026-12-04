@@ -1,0 +1,120 @@
+{
+  "at": "2026-11-27T03:41:45.052Z",
+  "total": 32,
+  "passed": 25,
+  "byPart": {
+    "independent": {
+      "n": 32,
+      "pass": 25
+    }
+  },
+  "byLang": {
+    "en": {
+      "n": 20,
+      "pass": 16
+    },
+    "te-rom": {
+      "n": 3,
+      "pass": 3
+    },
+    "hi-rom": {
+      "n": 3,
+      "pass": 2
+    },
+    "te": {
+      "n": 3,
+      "pass": 2
+    },
+    "hi": {
+      "n": 3,
+      "pass": 2
+    }
+  },
+  "features": 56,
+  "failures": [
+    {
+      "id": "indep2-1",
+      "part": "independent",
+      "lang": "en",
+      "text": "where do i put my blood group and allergies",
+      "intent": "health_danger",
+      "opened": null,
+      "pass": false,
+      "fails": [
+        "opened nothing, expected medical"
+      ]
+    },
+    {
+      "id": "indep2-2",
+      "part": "independent",
+      "lang": "en",
+      "text": "how can my brother see where I am if something happens",
+      "intent": "legal_other",
+      "opened": "sos",
+      "pass": false,
+      "fails": [
+        "opened sos, expected contacts | trips | walk"
+      ]
+    },
+    {
+      "id": "indep2-12",
+      "part": "independent",
+      "lang": "en",
+      "text": "notifications are not coming",
+      "intent": "legal_other",
+      "opened": null,
+      "pass": false,
+      "fails": [
+        "opened nothing, expected notifications"
+      ]
+    },
+    {
+      "id": "indep2-17",
+      "part": "independent",
+      "lang": "en",
+      "text": "Open nearby police stations",
+      "intent": "app_help",
+      "opened": "map",
+      "pass": false,
+      "fails": [
+        "opened map, expected help-points"
+      ]
+    },
+    {
+      "id": "indep2-22",
+      "part": "independent",
+      "lang": "hi-rom",
+      "text": "pregnancy tracker kaise use kare",
+      "intent": "app_help",
+      "opened": "pregnancy",
+      "pass": false,
+      "fails": [
+        "replied in en"
+      ]
+    },
+    {
+      "id": "indep2-24",
+      "part": "independent",
+      "lang": "te",
+      "text": "నా పిల్లల వివరాలు ఎక్కడ జోడించాలి?",
+      "intent": "child",
+      "opened": null,
+      "pass": false,
+      "fails": [
+        "opened nothing, expected children"
+      ]
+    },
+    {
+      "id": "indep2-29",
+      "part": "independent",
+      "lang": "hi",
+      "text": "मेरी लोकेशन काम क्यों नहीं कर रही?",
+      "intent": "legal_other",
+      "opened": null,
+      "pass": false,
+      "fails": [
+        "opened nothing, expected permissions"
+      ]
+    }
+  ]
+}

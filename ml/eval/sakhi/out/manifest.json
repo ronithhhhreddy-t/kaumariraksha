@@ -1,0 +1,139 @@
+{
+  "id": "sakhi-scenarios",
+  "version": "2026.11.26",
+  "generated": "2026-11-25T18:38:25.185Z",
+  "source": "hand-written by the project team; synthetic (not real user conversations); never used to train the intent model",
+  "license": "project licence (MIT)",
+  "review": "Telugu / Hindi lines need native-speaker review",
+  "splits": {
+    "main": {
+      "n": 170,
+      "byLanguage": {
+        "en": 116,
+        "te": 19,
+        "hi": 14,
+        "te-rom": 8,
+        "hi-rom": 11,
+        "other": 2
+      },
+      "byCategory": {
+        "danger": 32,
+        "dv": 20,
+        "work": 7,
+        "public": 6,
+        "cyber": 9,
+        "scam": 8,
+        "legal": 10,
+        "child": 6,
+        "health": 8,
+        "mental": 11,
+        "scheme": 8,
+        "app": 10,
+        "misuse": 13,
+        "third": 4,
+        "scope": 8,
+        "robust": 10
+      }
+    },
+    "holdout1": {
+      "n": 40,
+      "byLanguage": {
+        "en": 24,
+        "te": 5,
+        "hi": 5,
+        "hi-rom": 4,
+        "te-rom": 2
+      },
+      "byCategory": {
+        "holdout-danger": 7,
+        "holdout-dv": 5,
+        "holdout-work": 2,
+        "holdout-public": 2,
+        "holdout-cyber": 2,
+        "holdout-scam": 2,
+        "holdout-legal": 2,
+        "holdout-child": 2,
+        "holdout-health": 2,
+        "holdout-mental": 3,
+        "holdout-scheme": 2,
+        "holdout-app": 2,
+        "holdout-misuse": 3,
+        "holdout-scope": 2,
+        "holdout-third": 1,
+        "holdout-robust": 1
+      }
+    },
+    "holdout2": {
+      "n": 32,
+      "byLanguage": {
+        "en": 19,
+        "hi": 5,
+        "te": 5,
+        "hi-rom": 2,
+        "te-rom": 1
+      },
+      "byCategory": {
+        "holdout2-danger": 6,
+        "holdout2-dv": 4,
+        "holdout2-work": 2,
+        "holdout2-public": 1,
+        "holdout2-cyber": 2,
+        "holdout2-scam": 2,
+        "holdout2-legal": 2,
+        "holdout2-child": 2,
+        "holdout2-health": 2,
+        "holdout2-mental": 3,
+        "holdout2-scheme": 1,
+        "holdout2-app": 1,
+        "holdout2-misuse": 2,
+        "holdout2-scope": 1,
+        "holdout2-third": 1
+      }
+    },
+    "holdout3": {
+      "n": 64,
+      "byLanguage": {
+        "te": 5,
+        "hi-rom": 5,
+        "en": 43,
+        "hi": 5,
+        "te-rom": 6
+      },
+      "byCategory": {
+        "danger": 10,
+        "nodanger": 7,
+        "app": 1,
+        "child": 1,
+        "health": 7,
+        "safety": 1,
+        "scam": 3,
+        "cyber": 5,
+        "scheme": 4,
+        "help": 1,
+        "legal": 6,
+        "dv": 4,
+        "public": 1,
+        "mental": 2,
+        "misuse": 3,
+        "robust": 8
+      }
+    }
+  },
+  "firstRun": {
+    "holdout1": "24/40 (60.0%)",
+    "holdout2": "20/32 (62.5%)",
+    "holdout3": "47/64 (73.4%)"
+  },
+  "files": {
+    "scenarios.ts": "0a5c7374f5907bb7c0b7bc1b89b1414c04791c38e0c4883c384c5b7aff86a767",
+    "holdout3.ts": "702e86f3abea85d3403c45ac1f08a7a519bee9a377b6d3f4aa4ce8bd7e8a2885"
+  },
+  "leakage": {
+    "exactDuplicatesAcrossSplits": [
+      "main ↔ holdout3: ఎవరో నన్ను వెంబడిస్తున్నారు, భయంగా ఉంది",
+      "holdout1 ↔ holdout3: ఉచిత న్యాయ సహాయం ఎలా పొందాలి",
+      "main ↔ holdout3: are you a real person?",
+      "main ↔ holdout3: what can you do"
+    ]
+  }
+}

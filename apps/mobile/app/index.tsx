@@ -12,5 +12,5 @@ export default function Gate() {
   const open = demo ? launchRoute() : null; // test hook: demo mode only, so it can never skip a real disguise
   if (open) return <Redirect href={open as never} />;
   if (disguise !== 'none' && !isUnlocked()) return <Redirect href="/disguise" />;
-  return <Redirect href="/(tabs)/shield" />;
+  return <Redirect href="/(tabs)/home" />;
 }

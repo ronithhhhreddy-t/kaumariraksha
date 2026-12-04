@@ -2,14 +2,14 @@
   "name": "mother001",
   "private": true,
   "version": "3.0.0",
-  "description": "MOTHER:001 — safety, maternal-care and welfare companion for women and children (Protect · Locate · Nurture · Empower)",
+  "description": "MOTHER:001 \u2014 safety, maternal-care and welfare companion for women and children (Protect \u00b7 Locate \u00b7 Nurture \u00b7 Empower)",
   "license": "MIT",
   "workspaces": [
     "packages/*",
     "apps/*"
   ],
   "scripts": {
-    "test": "npm run test -w @mother/core && npm run test -w @mother/web && npm run test -w @mother/admin && npm run vectors",
+    "test": "npm run test -w @mother/core && npm run test -w @mother/web && npm run test -w @mother/admin && npm run test -w @mother/mobile && npm run vectors && npm run test:db",
     "test:core": "npm run test -w @mother/core",
     "vectors": "npm run vectors -w @mother/core",
     "web": "npm run dev -w @mother/web",
@@ -17,15 +17,23 @@
     "admin": "npm run dev -w @mother/admin",
     "admin:build": "npm run build -w @mother/admin",
     "ios": "npm run ios -w @mother/mobile",
+    "android": "zsh scripts/android.sh",
+    "test:nav:ios": "zsh scripts/nav-test.sh",
+    "test:nav:android": "zsh scripts/nav-test.sh --android",
     "typecheck": "npm run typecheck -w @mother/core",
     "watch-assets": "npm run watch-assets -w @mother/core",
     "train:text": "node --experimental-strip-types ml/text/train.ts",
-    "test:watch": "swift test --package-path apps/mobile/targets"
+    "test:watch": "swift test --package-path apps/mobile/targets",
+    "sim": "zsh scripts/run-sim.sh",
+    "test:db": "node --experimental-strip-types server/supabase/tests/local/run.ts && vitest run --dir server/supabase/tests",
+    "test:live": "vitest run --dir server/supabase/live --testTimeout=30000",
+    "dev:api": "node --experimental-strip-types server/supabase/tests/local/dev-api.ts"
   },
   "engines": {
     "node": ">=22.13"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "0.6.0",
     "typescript": "^5.9.3",
     "vitest": "^3.2.7"
   },

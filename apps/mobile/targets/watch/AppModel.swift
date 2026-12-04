@@ -32,7 +32,12 @@ struct PhoneContext: Codable, Equatable {
   var hrBaseline: Double? = nil
   var pregnancyWeek: Int? = nil
   var nextReminder: String? = nil
+  /// a navigation / protected journey running on the phone (nil when none)
+  var journey: WatchJourney? = nil
 }
+/// Glanceable journey from the phone's Safe Map: time left, arrival time, status. The destination name is sent only
+/// when she allows details on the watch (settings.complicationDetail).
+struct WatchJourney: Codable, Equatable { var dest: String?; var eta: String; var leftMin: Int; var status: String; var protected: Bool }
 
 // Tolerant decoding — the context comes from another app version over the air: a missing or oddly typed
 // field must never throw away the whole context (PIN records, contacts, language).
@@ -50,7 +55,7 @@ extension WatchSettings {
   }
 }
 extension PhoneContext {
-  enum K: String, CodingKey { case name, language, readiness, contacts, disguise, demoMode, demoPhone, pinReal, pinDuress, medical, settings, backendUrl, deviceToken, hrBaseline, pregnancyWeek, nextReminder }
+  enum K: String, CodingKey { case name, language, readiness, contacts, disguise, demoMode, demoPhone, pinReal, pinDuress, medical, settings, backendUrl, deviceToken, hrBaseline, pregnancyWeek, nextReminder, journey }
   init(from decoder: Decoder) throws {
     let c = try decoder.container(keyedBy: K.self)
     let d = PhoneContext()
@@ -60,6 +65,7 @@ extension PhoneContext {
     medical = c.lenient(.medical, d.medical); settings = c.lenient(.settings, d.settings); backendUrl = c.lenient(.backendUrl, nil as String?)
     deviceToken = c.lenient(.deviceToken, nil as String?); hrBaseline = c.number(.hrBaseline); pregnancyWeek = c.number(.pregnancyWeek).map { Int($0) }
     nextReminder = c.lenient(.nextReminder, nil as String?)
+    journey = c.lenient(.journey, nil as WatchJourney?)
   }
 }
 

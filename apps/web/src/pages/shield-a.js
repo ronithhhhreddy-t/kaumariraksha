@@ -4,7 +4,9 @@ import { t, L, lang, speechLang, LANGS } from '../core/i18n.js';
 import * as store from '../core/store.js';
 import { settings, setSetting, isDemo } from '../core/settings.js';
 import * as alerts from '../core/alerts.js';
-import { openStatus, startCountdown, askCheckin, cancelFlow } from '../core/emergency-ui.js';
+import { openStatus, startCountdown, askCheckin, cancelFlow, stepsHtml, stepTitle } from '../core/emergency-ui.js';
+import * as engine from '../core/sos-engine.js';
+import { agent } from '@mother/core';
 import { pageHead, groupTiles, ticks, dialSvg, setDial, empty, avatar } from '../components/widgets.js';
 import { listen, speak, stopSpeaking, canListen, canSpeak, matchKeyword, tokenMatch, SOS_KEYWORDS } from '../core/voice.js';
 import { startMic, pagePlayingMedia } from '../ai/sound.js';
@@ -91,6 +93,9 @@ export const overview = {
 };
 
 /* ═════════════════════════ SOS ═════════════════════════ */
+/** What the coordinator would plan right now (idle preview: same planner, current network, demo routing). */
+const previewPlan = () => agent.buildPlan({ kind: 'safety', silent: false, contacts: engine.contactsInOrder(), ladder: null }, engine.envNow());
+
 async function playIncident(inc) {
   if (!inc.chunks?.length) { toast('No audio was recorded for this SOS', 'warn'); return null; }
   const vk = await import('../core/vault-key.js');
@@ -143,25 +148,25 @@ export const sos = {
         <div class="grid g-main">
           <section class="card roomy">
             <div class="sos-stage">
-              ${active && !active.silent
+              ${engine.isVisible(active)
                 ? html`<button class="sos-big" data-open style="background:var(--g-ember)"><span><span class="t1">LIVE</span><br><span class="t2">${t('sosActive')} · tap for status</span></span></button>`
                 : html`<button class="sos-big" data-hold aria-label="${t('holdSos')}"><span><span class="t1">SOS</span><br><span class="t2" data-hint>${t('holdSos')}</span></span></button>`}
               <p class="muted small" style="max-width:40ch">A quick tap does nothing. Hold for 3 seconds — the ring fills, the phone vibrates and every action below starts at once.</p>
             </div>
             <div class="grid g-2 mt-3">
-              ${alerts.STEPS.map((s) => html`<div class="step" data-state="${active?.steps?.[s.key]?.state || 'idle'}"><span class="st">${icon(s.icon)}</span><div class="grow"><b>${s.label}</b><span>${active?.steps?.[s.key]?.note || (s.key === 'call' && isDemo() ? 'Demo mode: never dials 112' : 'Ready')}</span></div></div>`)}
+              ${active?.phase === 'active' && !active.displayCancelled ? stepsHtml(active) : previewPlan().steps.map((s) => html`<div class="step" data-state="idle"><span class="st">${icon('circle-dashed')}</span><div class="grow"><b>${stepTitle(s)}</b><span>${s.reason}</span></div></div>`)}
             </div>
           </section>
           <div class="stack">
-            ${active?.silent ? html`<section class="card grad g-dusk"><div class="card-head"><h2 class="card-title">${icon('eye-off')} Silent SOS running</h2></div><p class="small" style="opacity:.8">Started ${new Date(active.startedAt).toLocaleTimeString('en-IN')} via ${active.source}. Your contacts are being alerted quietly.</p><button class="btn btn-white btn-block mt-3" data-stopsilent>${icon('lock')} I'm safe — stop with PIN</button></section>` : ''}
+            ${active?.silent && !active.displayCancelled ? html`<section class="card grad g-dusk"><div class="card-head"><h2 class="card-title">${icon('eye-off')} Silent SOS running</h2></div><p class="small" style="opacity:.8">Started ${new Date(active.startedAt).toLocaleTimeString('en-IN')} via ${active.source}. Your contacts are being alerted quietly.</p><button class="btn btn-white btn-block mt-3" data-stopsilent>${icon('lock')} I'm safe — stop with PIN</button></section>` : ''}
             <section class="card">
               <div class="card-head"><h2 class="card-title">${icon('eye-off')} Silent SOS</h2></div>
               <p class="small ink2">Sends everything without any sound or screen change — for when someone is watching.</p>
-              <button class="btn btn-ghost btn-block mt-3" data-silent>${icon('eye-off')} Send silent SOS</button>
+              <button class="btn btn-ghost btn-block mt-3" data-silent data-focus="silent">${icon('eye-off')} Send silent SOS</button>
               <p class="hint mt-2">Also triggered by your duress PIN, your code word, and the calculator disguise.</p>
             </section>
             <section class="card">
-              <div class="card-head"><h2 class="card-title">${icon('scroll-text')} History</h2><span class="badge ink">${incs.length}</span></div>
+              <div class="card-head"><h2 class="card-title" data-focus="history">${icon('scroll-text')} History</h2><span class="badge ink">${incs.length}</span></div>
               ${incs.length ? html`<div class="list">${incs.slice(0, 6).map((i) => html`<button class="lrow" data-inc="${i.id}"><span class="tile ${i.status === 'active' ? 'accent' : ''}">${icon(i.silent ? 'eye-off' : 'siren')}</span><span class="grow"><b>${new Date(i.startedAt).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}</b><span>${i.source} · ${i.status}${i.demo ? ' · demo' : ''} · ${(i.chunks || []).length} chunks</span></span>${icon('chevron-right', 'class="chev"')}</button>`)}</div>`
                 : empty('siren', 'No SOS yet', 'Hold the button to try it in demo mode.')}
             </section>
@@ -169,11 +174,13 @@ export const sos = {
         </div>
       </div>`);
       const hb = el.querySelector('[data-hold]');
-      if (hb) bindHold(hb, () => { setSetting('testedSos', true); alerts.trigger({ source: 'button' }); }, { hint: el.querySelector('[data-hint]') });
+      if (hb) bindHold(hb, () => { setSetting('testedSos', true); alerts.trigger({ source: 'hold' }); }, { hint: el.querySelector('[data-hint]') });
     };
     draw();
     const off1 = on(el, 'click', '[data-open]', () => openStatus());
     const off5 = on(el, 'click', '[data-stopsilent]', () => cancelFlow());
+    const off6 = on(el, 'click', '[data-tapstep]', (e, a) => engine.tapStep(a.dataset.tapstep));
+    const off7 = on(el, 'click', '[data-retry]', () => engine.retryRecording());
     const off2 = on(el, 'click', '[data-silent]', async () => {
       await alerts.trigger({ source: 'silent-button', silent: true });
       toast(isDemo() ? 'Silent SOS running (demo). Nothing else will change on screen.' : 'Silent SOS sent', 'ok', { iconName: 'eye-off', ms: 2400 });
@@ -181,10 +188,10 @@ export const sos = {
     const off3 = on(el, 'click', '[data-inc]', (e, b) => { const inc = store.find('incidents', b.dataset.inc); if (inc) incidentSheet(inc); });
     let lastState = '';
     const off4 = alerts.onSos((inc) => {
-      const sig = inc ? `${inc.id}:${inc.silent}:${Object.values(inc.steps).map((s) => s.state + s.note).join('|')}` : 'none';
+      const sig = inc ? `${inc.id}:${inc.phase}:${inc.silent}:${inc.displayCancelled}:${Object.values(inc.steps).map((s) => s.state + s.note).join('|')}` : 'none';
       if (sig !== lastState) { lastState = sig; draw(); }
     });
-    return () => { off1(); off2(); off3(); off4(); off5(); };
+    return () => { off1(); off2(); off3(); off4(); off5(); off6(); off7(); };
   },
 };
 
@@ -498,7 +505,7 @@ async function wkCycle() {
     if (wk.missed >= 2) {
       wk.msgs.push({ who: 'sys', text: 'Two missed check-ins — alerting your trusted contacts', t: Date.now() });
       wkEmit();
-      alerts.trigger({ source: 'walk-with-me' });
+      startCountdown({ reasons: ['Two missed check-ins on your walk'], source: 'checkin-missed' });
       wk.missed = 0;
     }
   }
@@ -547,7 +554,7 @@ export const walk = {
           <section class="card grad ${wk.active ? 'g-ember' : 'g-sky'} roomy walk-hero" style="display:grid;gap:16px">
             <div class="row between"><div><div class="hero-title">${wk.active ? `To ${wk.dest.name}` : 'Start a walk'}</div><div class="hero-sub">${wk.active ? (wk.phase === 'listening' ? 'Listening for your reply…' : wk.phase === 'speaking' ? 'Talking to you…' : `Next check in ${clock(Math.max(0, (wk.nextAt - Date.now()) / 1000))}`) : 'Earbuds recommended'}</div></div>${wk.active ? html`<span class="badge light">${icon('footprints')} Live</span>` : ''}</div>
             <div class="dial" data-dial>${raw(dialSvg({ progress: prog, color: '#111', track: 'rgba(255,255,255,.22)', numbers: true }))}
-              <div class="dial-center"><div class="dial-time" data-elapsed>${clock(elapsed)}</div><div class="dial-label">${wk.active ? `ETA ~${Math.round(wk.eta / 60000)} min` : 'Ready'}</div></div></div>
+              <div class="dial-center" data-focus="arrival"><div class="dial-time" data-elapsed>${clock(elapsed)}</div><div class="dial-label">${wk.active ? `ETA ~${Math.round(wk.eta / 60000)} min` : 'Ready'}</div></div></div>
             ${wk.active
               ? html`<div class="grid g-2"><button class="btn btn-white btn-lg btn-block" data-fine>${icon('shield-check')} ${t('imFine')}</button><button class="btn btn-glass btn-lg btn-block" data-arrived>${icon('house')} ${t('reachedSafely')}</button></div>
                  <button class="btn btn-glass btn-block" data-help>${icon('siren')} I need help now</button>`
@@ -585,7 +592,7 @@ export const walk = {
       on(el, 'click', '[data-start]', () => { const d = PLACES.find((p) => p.id === destId) || PLACES[0]; wkStart(d, lng); }),
       on(el, 'click', '[data-fine]', () => { if (wk.replyCb) wk.replyCb(t('imFine')); else { wk.missed = 0; wkSay(t('imFine'), 'me'); } }),
       on(el, 'click', '[data-arrived]', () => wkStop(true)),
-      on(el, 'click', '[data-help]', () => { alerts.trigger({ source: 'walk-with-me' }); }),
+      on(el, 'click', '[data-help]', () => { alerts.trigger({ source: 'button' }); }),
     ];
     return () => { wk.subs.delete(sub); clearInterval(tick); offs.forEach((f) => f()); };
   },

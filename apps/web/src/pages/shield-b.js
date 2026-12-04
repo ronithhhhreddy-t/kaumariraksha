@@ -415,7 +415,7 @@ export const accessibility = {
         e.preventDefault();
         const msg = f.msg.value.trim();
         if (!msg) { toast('Type a short message first', 'warn'); return; }
-        await alerts.trigger({ source: 'text-sos' });
+        await alerts.trigger({ source: 'typed' });
         alerts.logEvent('text', { msg });
         if (settings().deafMode) flashAlert(2);
         f.reset();

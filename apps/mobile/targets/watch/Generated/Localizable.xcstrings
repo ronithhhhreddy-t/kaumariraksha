@@ -1,2559 +1,2652 @@
 {
-  "sourceLanguage": "en",
-  "version": "1.0",
-  "strings": {
-    "appName": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "MOTHER:001"
+  "sourceLanguage" : "en",
+  "strings" : {
+    "—" : {
+
+    },
+    "%@ · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ · %2$@"
+          }
+        }
+      }
+    },
+    "%@: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@: %2$@"
+          }
+        }
+      }
+    },
+    "%@%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@%2$@"
+          }
+        }
+      }
+    },
+    "%lld" : {
+
+    },
+    "%lld digits entered" : {
+
+    },
+    "%lld s" : {
+
+    },
+    "%lld seconds" : {
+
+    },
+    "%lld%%" : {
+
+    },
+    "29°" : {
+
+    },
+    "Alerts your trusted contacts with your location." : {
+
+    },
+    "amISafe" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Am I safe here?"
           }
         },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "MOTHER:001"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "क्या मैं यहाँ सुरक्षित हूँ?"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "MOTHER:001"
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "నేను ఇక్కడ సురక్షితమేనా?"
           }
         }
       }
     },
-    "tagline": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Protect · Locate · Nurture · Empower"
+    "Apple's fall detection needs an Apple entitlement and runs Apple's own SOS first." : {
+
+    },
+    "appName" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MOTHER:001"
           }
         },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "రక్షణ · స్థానం · సంరక్షణ · సాధికారత"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MOTHER:001"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "सुरक्षा · स्थान · देखभाल · सशक्तिकरण"
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MOTHER:001"
           }
         }
       }
     },
-    "tabShield": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Shield"
+    "areYouOk" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Are you okay?"
           }
         },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "రక్ష"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "क्या आप ठीक हैं?"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "रक्षा"
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "మీరు బాగున్నారా?"
           }
         }
       }
     },
-    "tabMap": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Safe Map"
+    "askSakhi" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ask Sakhi or search"
           }
         },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "సేఫ్ మ్యాప్"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सखी से पूछें या खोजें"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "सेफ मैप"
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "సఖిని అడగండి లేదా వెతకండి"
           }
         }
       }
     },
-    "tabMother": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mother"
+    "back" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Back"
           }
         },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "అమ్మ"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पीछे"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "माँ"
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "వెనక్కి"
           }
         }
       }
     },
-    "tabYojana": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Yojana"
+    "call108" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Call 108 ambulance"
           }
         },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "యోజన"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "108 एम्बुलेंस को कॉल"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "योजना"
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "108 అంబులెన్స్‌కు కాల్"
           }
         }
       }
     },
-    "tabSakhi": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sakhi"
+    "call112" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Call 112"
           }
         },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "సఖి"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "112 पर कॉल"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "सखी"
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "112కి కాల్"
           }
         }
       }
     },
-    "askSakhi": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ask Sakhi or search"
+    "callNow" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Call now"
           }
         },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "సఖిని అడగండి లేదా వెతకండి"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अभी कॉल करें"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "सखी से पूछें या खोजें"
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ఇప్పుడే కాల్"
           }
         }
       }
     },
-    "holdSos": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hold 3 s for SOS"
+    "cancel" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel"
           }
         },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "SOS కోసం 3 సె. నొక్కి ఉంచండి"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "रद्द"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "SOS के लिए 3 सेकंड दबाए रखें"
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "రద్దు"
           }
         }
       }
     },
-    "keepHolding": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Keep holding…"
+    "cancelSos" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel SOS"
           }
         },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "నొక్కి ఉంచండి…"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SOS रद्द करें"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "दबाए रखें…"
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SOS రద్దు చేయండి"
           }
         }
       }
     },
-    "sosActive": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "SOS active"
+    "careful" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Be careful"
           }
         },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "SOS యాక్టివ్"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सावधान"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "SOS सक्रिय"
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "జాగ్రత్త"
           }
         }
       }
     },
-    "helpOnWay": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Your circle is being alerted"
+    "close" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close"
           }
         },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "మీ వాళ్లకు సమాచారం వెళ్తోంది"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "बंद करें"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "आपके अपनों को सूचना जा रही है"
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "మూసివేయి"
           }
         }
       }
     },
-    "cancelSos": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cancel SOS"
+    "countdownSub" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter your PIN to cancel"
           }
         },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "SOS రద్దు చేయండి"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "रद्द करने के लिए अपना PIN डालें"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "SOS रद्द करें"
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "రద్దు చేయడానికి మీ PIN ఇవ్వండి"
           }
         }
       }
     },
-    "sosCancelled": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "SOS cancelled"
+    "countdownTitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starting SOS"
           }
         },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "SOS రద్దు అయింది"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SOS शुरू हो रहा है"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "SOS रद्द हुआ"
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SOS మొదలవుతోంది"
           }
         }
       }
     },
-    "countdownTitle": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Starting SOS"
+    "dangerSign" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Danger sign · see a doctor now"
           }
         },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "SOS మొదలవుతోంది"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "खतरे का संकेत · अभी डॉक्टर से मिलें"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "SOS शुरू हो रहा है"
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ప్రమాద సంకేతం · వెంటనే డాక్టర్‌ను కలవండి"
           }
         }
       }
     },
-    "countdownSub": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Enter your PIN to cancel"
+    "demoBanner" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demo mode · no real emergency calls"
           }
         },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "రద్దు చేయడానికి మీ PIN ఇవ్వండి"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "डेमो मोड · कोई असली आपात कॉल नहीं"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "रद्द करने के लिए अपना PIN डालें"
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "డెమో మోడ్ · నిజమైన అత్యవసర కాల్స్ లేవు"
           }
         }
       }
     },
-    "areYouOk": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Are you okay?"
+    "demoMode" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demo mode"
           }
         },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "మీరు బాగున్నారా?"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "डेमो मोड"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "क्या आप ठीक हैं?"
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "డెమో మోడ్"
           }
         }
       }
     },
-    "imOk": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "I'm OK"
+    "done" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Done"
           }
         },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "నేను బాగున్నాను"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पूरा"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "मैं ठीक हूँ"
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "పూర్తి"
           }
         }
       }
     },
-    "needHelp": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Need help"
+    "enterPin" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter PIN"
           }
         },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "సహాయం కావాలి"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PIN डालें"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "मदद चाहिए"
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PIN ఇవ్వండి"
           }
         }
       }
     },
-    "helpCalled": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Help is being called"
+    "fakeCall" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fake call"
           }
         },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "సహాయం కోసం కాల్ చేస్తున్నాం"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नकली कॉल"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "मदद बुलाई जा रही है"
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "నకిలీ కాల్"
           }
         }
       }
     },
-    "sendingLocation": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sending your location"
+    "goodAfternoon" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Good afternoon"
           }
         },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "మీ స్థానం పంపుతున్నాం"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नमस्कार"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "आपकी लोकेशन भेजी जा रही है"
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "శుభ మధ్యాహ్నం"
           }
         }
       }
     },
-    "silentSos": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Silent SOS"
+    "goodEvening" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Good evening"
           }
         },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "నిశ్శబ్ద SOS"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "शुभ संध्या"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "साइलेंट SOS"
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "శుభ సాయంత్రం"
           }
         }
       }
     },
-    "medicalSos": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Medical SOS"
+    "goodMorning" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Good morning"
           }
         },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "వైద్య SOS"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सुप्रभात"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "मेडिकल SOS"
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "శుభోదయం"
           }
         }
       }
     },
-    "call112": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Call 112"
+    "helpCalled" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Help is being called"
           }
         },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "112కి కాల్"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मदद बुलाई जा रही है"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "112 पर कॉल"
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "సహాయం కోసం కాల్ చేస్తున్నాం"
           }
         }
       }
     },
-    "call108": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Call 108 ambulance"
+    "helpOnWay" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your circle is being alerted"
           }
         },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "108 అంబులెన్స్‌కు కాల్"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपके अपनों को सूचना जा रही है"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "108 एम्बुलेंस को कॉल"
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "మీ వాళ్లకు సమాచారం వెళ్తోంది"
           }
         }
       }
     },
-    "callNow": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Call now"
+    "holdSos" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hold 3 s for SOS"
           }
         },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ఇప్పుడే కాల్"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SOS के लिए 3 सेकंड दबाए रखें"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "अभी कॉल करें"
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SOS కోసం 3 సె. నొక్కి ఉంచండి"
           }
         }
       }
     },
-    "fakeCall": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fake call"
+    "imOk" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I'm OK"
           }
         },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "నకిలీ కాల్"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मैं ठीक हूँ"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "नकली कॉल"
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "నేను బాగున్నాను"
           }
         }
       }
     },
-    "walkWithMe": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Walk With Me"
+    "imSafe" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I'm safe"
           }
         },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "నాతో నడవండి"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मैं सुरक्षित हूँ"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "मेरे साथ चलें"
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "నేను సురక్షితం"
           }
         }
       }
     },
-    "shareLocation": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Share location"
+    "keepHolding" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep holding…"
           }
         },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "స్థానం షేర్"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "दबाए रखें…"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "लोकेशन शेयर"
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "నొక్కి ఉంచండి…"
           }
         }
       }
+    },
+    "Live heart rate needs an active session." : {
+
     },
-    "imSafe": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "I'm safe"
+    "medicalSos" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Medical SOS"
           }
         },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "నేను సురక్షితం"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मेडिकल SOS"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "मैं सुरक्षित हूँ"
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "వైద్య SOS"
           }
         }
       }
     },
-    "protected": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Protected"
+    "needHelp" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Need help"
           }
         },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "రక్షణలో ఉన్నారు"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मदद चाहिए"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "सुरक्षित"
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "సహాయం కావాలి"
           }
         }
       }
     },
-    "phoneConnected": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "iPhone connected"
+    "needsReview" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Needs professional review"
           }
         },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "iPhone కనెక్ట్ అయింది"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "विशेषज्ञ समीक्षा आवश्यक"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "iPhone जुड़ा है"
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "నిపుణుల సమీక్ష అవసరం"
           }
         }
       }
     },
-    "phoneUnreachable": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "iPhone not reachable"
+    "next" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next"
           }
         },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "iPhone అందుబాటులో లేదు"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आगे"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "iPhone उपलब्ध नहीं"
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "తర్వాత"
           }
         }
       }
     },
-    "demoMode": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Demo mode"
+    "No background microphone or motion outside a Walk Home session." : {
+
+    },
+    "normalPin" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Normal PIN"
           }
         },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "డెమో మోడ్"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सामान्य PIN"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "डेमो मोड"
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "సాధారణ PIN"
           }
         }
       }
     },
-    "demoBanner": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Demo mode · no real emergency calls"
+    "notDiagnosis" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This is not a diagnosis. When in doubt, see a doctor or call 108."
           }
         },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "డెమో మోడ్ · నిజమైన అత్యవసర కాల్స్ లేవు"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यह निदान नहीं है। संदेह हो तो डॉक्टर से मिलें या 108 पर कॉल करें।"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "डेमो मोड · कोई असली आपात कॉल नहीं"
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ఇది రోగ నిర్ధారణ కాదు. అనుమానం ఉంటే డాక్టర్‌ను కలవండి లేదా 108కి కాల్ చేయండి."
           }
         }
       }
     },
-    "enterPin": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Enter PIN"
+    "notLegalAdvice" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This is information, not legal advice. Free legal aid: call 15100 (NALSA)."
           }
         },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "PIN ఇవ్వండి"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यह जानकारी है, कानूनी सलाह नहीं। मुफ़्त कानूनी सहायता: 15100 (NALSA)।"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "PIN डालें"
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ఇది సమాచారం మాత్రమే, న్యాయ సలహా కాదు. ఉచిత న్యాయ సహాయం: 15100 (NALSA)."
           }
         }
       }
     },
-    "wrongPin": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wrong PIN"
+    "offline" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Offline"
           }
         },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "తప్పు PIN"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ऑफ़लाइन"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "गलत PIN"
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ఆఫ్‌లైన్"
           }
         }
       }
     },
-    "tooManyTries": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Too many tries — wait %@ s"
+    "online" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Online"
           }
         },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "చాలా ప్రయత్నాలు — %@ సె. ఆగండి"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ऑनलाइन"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "बहुत प्रयास — %@ सेकंड रुकें"
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ఆన్‌లైన్"
           }
         }
       }
     },
-    "normalPin": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Normal PIN"
+    "phoneConnected" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone connected"
           }
         },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "సాధారణ PIN"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone जुड़ा है"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "सामान्य PIN"
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone కనెక్ట్ అయింది"
           }
         }
       }
     },
-    "sosPin": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "SOS PIN"
+    "phoneUnreachable" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone not reachable"
           }
         },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "SOS PIN"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone उपलब्ध नहीं"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "SOS PIN"
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone అందుబాటులో లేదు"
           }
         }
       }
     },
-    "pinExplain": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Normal PIN opens the app. SOS PIN opens it too, but silently calls for help."
+    "pinExplain" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Normal PIN opens the app. SOS PIN opens it too, but silently calls for help."
           }
         },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "సాధారణ PIN యాప్ తెరుస్తుంది. SOS PIN కూడా తెరుస్తుంది, కానీ నిశ్శబ్దంగా సహాయం కోరుతుంది."
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सामान्य PIN ऐप खोलता है। SOS PIN भी खोलता है, लेकिन चुपचाप मदद बुलाता है।"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "सामान्य PIN ऐप खोलता है। SOS PIN भी खोलता है, लेकिन चुपचाप मदद बुलाता है।"
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "సాధారణ PIN యాప్ తెరుస్తుంది. SOS PIN కూడా తెరుస్తుంది, కానీ నిశ్శబ్దంగా సహాయం కోరుతుంది."
           }
         }
       }
     },
-    "next": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Next"
+    "protected" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Protected"
           }
         },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "తర్వాత"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सुरक्षित"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "आगे"
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "రక్షణలో ఉన్నారు"
           }
         }
       }
     },
-    "back": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Back"
+    "quickActions" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quick actions"
           }
         },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "వెనక్కి"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "त्वरित कार्य"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "पीछे"
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "త్వరిత చర్యలు"
           }
         }
       }
     },
-    "skip": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Skip"
+    "safe" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Safe"
           }
         },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "దాటవేయి"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सुरक्षित"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "छोड़ें"
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "సురక్షితం"
           }
         }
       }
     },
-    "done": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Done"
+    "save" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save"
           }
         },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "పూర్తి"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सहेजें"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "पूरा"
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "సేవ్"
           }
         }
       }
     },
-    "save": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Save"
+    "sendingLocation" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sending your location"
           }
         },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "సేవ్"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपकी लोकेशन भेजी जा रही है"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "सहेजें"
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "మీ స్థానం పంపుతున్నాం"
           }
         }
       }
     },
-    "cancel": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cancel"
+    "settings" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Settings"
           }
         },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "రద్దు"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सेटिंग्स"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "रद्द"
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "సెట్టింగ్స్"
           }
         }
       }
     },
-    "close": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Close"
+    "shareLocation" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share location"
           }
         },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "మూసివేయి"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लोकेशन शेयर"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "बंद करें"
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "స్థానం షేర్"
           }
         }
       }
+    },
+    "Silent SOS" : {
+
     },
-    "start": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Start"
+    "silentSos" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silent SOS"
           }
         },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ప్రారంభించు"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "साइलेंट SOS"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "शुरू करें"
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "నిశ్శబ్ద SOS"
           }
         }
       }
     },
-    "stop": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stop"
+    "skip" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skip"
           }
         },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ఆపు"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "छोड़ें"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "रोकें"
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "దాటవేయి"
           }
         }
       }
     },
-    "settings": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Settings"
+    "SOS" : {
+
+    },
+    "sosActive" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SOS active"
           }
         },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "సెట్టింగ్స్"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SOS सक्रिय"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "सेटिंग्स"
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SOS యాక్టివ్"
           }
         }
       }
     },
-    "safe": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Safe"
+    "sosCancelled" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SOS cancelled"
           }
         },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "సురక్షితం"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SOS रद्द हुआ"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "सुरक्षित"
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SOS రద్దు అయింది"
           }
         }
       }
     },
-    "careful": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Be careful"
+    "sosPin" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SOS PIN"
           }
         },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "జాగ్రత్త"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SOS PIN"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "सावधान"
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SOS PIN"
           }
         }
       }
     },
-    "unsafe": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Unsafe"
+    "start" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start"
           }
         },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "అసురక్షితం"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "शुरू करें"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "असुरक्षित"
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ప్రారంభించు"
           }
         }
       }
+    },
+    "Start MOTHER SOS" : {
+
+    },
+    "Start silent SOS" : {
+
+    },
+    "Start Walk With Me" : {
+
     },
-    "amISafe": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Am I safe here?"
+    "stop" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop"
           }
         },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "నేను ఇక్కడ సురక్షితమేనా?"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "रोकें"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "क्या मैं यहाँ सुरक्षित हूँ?"
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ఆపు"
           }
         }
       }
     },
-    "trustedCircle": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Trusted circle"
+    "tabMap" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Safe Map"
           }
         },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "నమ్మకమైన వాళ్ళు"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सेफ मैप"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "भरोसेमंद लोग"
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "సేఫ్ మ్యాప్"
           }
         }
       }
     },
-    "quickActions": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quick actions"
+    "tabMother" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mother"
           }
         },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "త్వరిత చర్యలు"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "माँ"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "त्वरित कार्य"
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "అమ్మ"
           }
         }
       }
     },
-    "notDiagnosis": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "This is not a diagnosis. When in doubt, see a doctor or call 108."
+    "tabSakhi" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sakhi"
           }
         },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ఇది రోగ నిర్ధారణ కాదు. అనుమానం ఉంటే డాక్టర్‌ను కలవండి లేదా 108కి కాల్ చేయండి."
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सखी"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "यह निदान नहीं है। संदेह हो तो डॉक्टर से मिलें या 108 पर कॉल करें।"
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "సఖి"
           }
         }
       }
     },
-    "notLegalAdvice": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "This is information, not legal advice. Free legal aid: call 15100 (NALSA)."
+    "tabShield" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shield"
           }
         },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ఇది సమాచారం మాత్రమే, న్యాయ సలహా కాదు. ఉచిత న్యాయ సహాయం: 15100 (NALSA)."
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "रक्षा"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "यह जानकारी है, कानूनी सलाह नहीं। मुफ़्त कानूनी सहायता: 15100 (NALSA)।"
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "రక్ష"
           }
         }
       }
     },
-    "dangerSign": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Danger sign · see a doctor now"
+    "tabYojana" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yojana"
           }
         },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ప్రమాద సంకేతం · వెంటనే డాక్టర్‌ను కలవండి"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "योजना"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "खतरे का संकेत · अभी डॉक्टर से मिलें"
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "యోజన"
           }
         }
       }
     },
-    "unverified": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Unverified"
+    "tagline" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Protect · Locate · Nurture · Empower"
           }
         },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ధృవీకరించలేదు"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सुरक्षा · स्थान · देखभाल · सशक्तिकरण"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "असत्यापित"
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "రక్షణ · స్థానం · సంరక్షణ · సాధికారత"
           }
         }
       }
     },
-    "verified": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Verified"
+    "The watch app's name and icon can't change with your disguise." : {
+
+    },
+    "The watch can't send SMS by itself — it uses your iPhone, the server, or a call you tap." : {
+
+    },
+    "tooManyTries" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Too many tries — wait %@ s"
           }
         },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ధృవీకరించబడింది"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "बहुत प्रयास — %@ सेकंड रुकें"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "सत्यापित"
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "చాలా ప్రయత్నాలు — %@ సె. ఆగండి"
           }
         }
       }
     },
-    "needsReview": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Needs professional review"
+    "Touch and hold for three seconds" : {
+
+    },
+    "trustedCircle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trusted circle"
           }
         },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "నిపుణుల సమీక్ష అవసరం"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "भरोसेमंद लोग"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "विशेषज्ञ समीक्षा आवश्यक"
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "నమ్మకమైన వాళ్ళు"
           }
         }
       }
     },
-    "offline": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Offline"
+    "unsafe" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unsafe"
           }
         },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ఆఫ్‌లైన్"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "असुरक्षित"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ऑफ़लाइन"
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "అసురక్షితం"
           }
         }
       }
     },
-    "online": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Online"
+    "unverified" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unverified"
           }
         },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ఆన్‌లైన్"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "असत्यापित"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ऑनलाइन"
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ధృవీకరించలేదు"
           }
         }
       }
     },
-    "goodMorning": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Good morning"
+    "verified" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verified"
           }
         },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "శుభోదయం"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सत्यापित"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "सुप्रभात"
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ధృవీకరించబడింది"
           }
         }
       }
     },
-    "goodAfternoon": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Good afternoon"
+    "wAccept" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accept"
           }
         },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "శుభ మధ్యాహ్నం"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "उठाएँ"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "नमस्कार"
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "స్వీకరించు"
           }
         }
       }
     },
-    "goodEvening": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Good evening"
+    "Walk With Me" : {
+
+    },
+    "walkWithMe" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Walk With Me"
           }
         },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "శుభ సాయంత్రం"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मेरे साथ चलें"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "शुभ संध्या"
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "నాతో నడవండి"
           }
         }
       }
     },
-    "wHoldSos": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hold for SOS"
+    "wAllergies" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allergies"
           }
         },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "SOS కోసం నొక్కి ఉంచండి"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "एलर्जी"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "SOS के लिए दबाए रखें"
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "అలర్జీలు"
           }
         }
       }
     },
-    "wSilentHold": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hold for silent SOS"
+    "wAllowAlerts" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow alerts & location"
           }
         },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "నిశ్శబ్ద SOS కోసం నొక్కి ఉంచండి"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अलर्ट और लोकेशन की अनुमति दें"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "साइलेंट SOS के लिए दबाए रखें"
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "హెచ్చరికలు, స్థానం అనుమతించండి"
           }
         }
       }
     },
-    "wSteps": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "What is happening"
+    "wAllowAlertsWhy" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "So MOTHER can ask “Are you okay?” and send your location if your iPhone is away"
           }
         },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ఏం జరుగుతోంది"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ताकि MOTHER “क्या आप ठीक हैं?” पूछ सके और iPhone पास न हो तो आपकी लोकेशन भेज सके"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "क्या हो रहा है"
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MOTHER “మీరు బాగున్నారా?” అని అడగడానికి, iPhone దగ్గర లేకపోతే మీ స్థానం పంపడానికి"
           }
         }
       }
     },
-    "wElapsed": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Elapsed"
+    "wBattery" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Battery"
           }
         },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "గడిచిన సమయం"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "बैटरी"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "बीता समय"
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "బ్యాటరీ"
           }
         }
       }
     },
-    "wMedicalCard": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Medical card"
+    "wBlood" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blood group"
           }
         },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "వైద్య కార్డు"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ब्लड ग्रुप"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "मेडिकल कार्ड"
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "రక్త గ్రూపు"
           }
         }
       }
     },
-    "wBlood": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Blood group"
+    "wCancelOnPhone" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set your PINs on the iPhone first — cancel there"
           }
         },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "రక్త గ్రూపు"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पहले iPhone पर PIN सेट करें — वहीं रद्द करें"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ब्लड ग्रुप"
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ముందు iPhoneలో PINలు సెట్ చేయండి — అక్కడ రద్దు చేయండి"
           }
         }
       }
     },
-    "wConditions": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Conditions"
+    "wConditions" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conditions"
           }
         },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ఆరోగ్య సమస్యలు"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "बीमारियाँ"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "बीमारियाँ"
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ఆరోగ్య సమస్యలు"
           }
         }
       }
     },
-    "wAllergies": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Allergies"
+    "wContacts" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Emergency contacts"
           }
         },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "అలర్జీలు"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपातकालीन संपर्क"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "एलर्जी"
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "అత్యవసర కాంటాక్టులు"
           }
         }
       }
     },
-    "wMedicines": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Medicines"
+    "wDecline" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Decline"
           }
         },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "మందులు"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "काटें"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "दवाइयाँ"
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "తిరస్కరించు"
           }
         }
       }
     },
-    "wContacts": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Emergency contacts"
+    "wDrain" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "About %@% battery per hour"
           }
         },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "అత్యవసర కాంటాక్టులు"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हर घंटे लगभग %@% बैटरी"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "आपातकालीन संपर्क"
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "గంటకు సుమారు %@% బ్యాటరీ"
           }
         }
       }
+    },
+    "Weather" : {
+
     },
-    "wHapticOnly": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Haptic-only mode"
+    "wElapsed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elapsed"
           }
         },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "వైబ్రేషన్ మాత్రమే"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "बीता समय"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "सिर्फ़ वाइब्रेशन"
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "గడిచిన సమయం"
           }
         }
       }
     },
-    "wSiren": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Siren"
+    "wEndSession" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "End session"
           }
         },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "సైరన్"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सत्र खत्म करें"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "सायरन"
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "సెషన్ ముగించు"
           }
         }
       }
     },
-    "wTriggers": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Watch triggers"
+    "wEnterPinCancel" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter PIN to cancel"
           }
         },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "వాచ్ ట్రిగ్గర్లు"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "रद्द करने के लिए PIN डालें"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "वॉच ट्रिगर"
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "రద్దుకు PIN ఇవ్వండి"
           }
         }
       }
     },
-    "wLanguage": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Language"
+    "wFallDetected" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It looks like you fell"
           }
         },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "భాష"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लगता है आप गिर गईं"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "भाषा"
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "మీరు పడిపోయినట్టు అనిపిస్తోంది"
           }
         }
       }
     },
-    "wSetOnPhone": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Change these on your iPhone"
+    "wHapticOnly" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Haptic-only mode"
           }
         },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "వీటిని మీ iPhoneలో మార్చండి"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सिर्फ़ वाइब्रेशन"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "इन्हें अपने iPhone पर बदलें"
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "వైబ్రేషన్ మాత్రమే"
           }
         }
       }
     },
-    "wWalkHome": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Walk Home"
+    "wHeartRate" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heart rate"
           }
         },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ఇంటికి నడక"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हृदय गति"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "घर तक पैदल"
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "గుండె వేగం"
           }
         }
       }
     },
-    "wEndSession": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "End session"
+    "wHoldSos" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hold for SOS"
           }
         },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "సెషన్ ముగించు"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SOS के लिए दबाए रखें"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "सत्र खत्म करें"
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SOS కోసం నొక్కి ఉంచండి"
           }
         }
       }
     },
-    "wHeartRate": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Heart rate"
+    "wIncomingCall" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Incoming call"
           }
         },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "గుండె వేగం"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इनकमिंग कॉल"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "हृदय गति"
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ఇన్‌కమింగ్ కాల్"
           }
         }
       }
     },
-    "wBattery": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Battery"
+    "wLanguage" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Language"
           }
         },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "బ్యాటరీ"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "भाषा"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "बैटरी"
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "భాష"
           }
         }
       }
     },
-    "wLocation": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Location"
+    "wLimits" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What the watch can’t do"
           }
         },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "స్థానం"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "वॉच क्या नहीं कर सकती"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "लोकेशन"
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "వాచ్ చేయలేనివి"
           }
         }
       }
     },
-    "wQueued": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Queued — will send when connected"
+    "wLocation" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Location"
           }
         },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "క్యూలో ఉంది — కనెక్ట్ అయ్యాక పంపుతాం"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लोकेशन"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "कतार में — जुड़ते ही भेजेंगे"
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "స్థానం"
           }
         }
       }
     },
-    "wNoServer": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No server set up — use the call buttons below"
+    "wMedicalCard" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Medical card"
           }
         },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "సర్వర్ సెటప్ లేదు — కింది కాల్ బటన్లు వాడండి"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मेडिकल कार्ड"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "सर्वर सेट नहीं है — नीचे दिए कॉल बटन इस्तेमाल करें"
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "వైద్య కార్డు"
           }
         }
       }
     },
-    "wServerRetry": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Server not reachable — retrying in 30 s"
+    "wMedicines" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Medicines"
           }
         },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "సర్వర్ అందడం లేదు — 30 సెకన్లలో మళ్లీ ప్రయత్నిస్తాం"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "दवाइयाँ"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "सर्वर से संपर्क नहीं — 30 सेकंड में फिर कोशिश"
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "మందులు"
           }
         }
       }
     },
-    "wSirenOn": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Siren on"
+    "wNextVaccine" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next vaccine"
           }
         },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "సైరన్ ఆన్"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अगला टीका"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "सायरन चालू"
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "తదుపరి టీకా"
           }
         }
       }
     },
-    "wViaServer": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sent through the server"
+    "wNoNetwork" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No phone, no network"
           }
         },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "సర్వర్ ద్వారా పంపాం"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "फ़ोन नहीं, नेटवर्क नहीं"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "सर्वर से भेजा गया"
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ఫోన్ లేదు, నెట్‌వర్క్ లేదు"
           }
         }
       }
     },
-    "wViaPhone": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sent to your iPhone"
+    "wNoServer" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No server set up — use the call buttons below"
           }
         },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "మీ iPhoneకి పంపాం"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सर्वर सेट नहीं है — नीचे दिए कॉल बटन इस्तेमाल करें"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "आपके iPhone को भेजा गया"
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "సర్వర్ సెటప్ లేదు — కింది కాల్ బటన్లు వాడండి"
           }
         }
       }
     },
-    "wEnterPinCancel": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Enter PIN to cancel"
+    "wQueued" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Queued — will send when connected"
           }
         },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "రద్దుకు PIN ఇవ్వండి"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कतार में — जुड़ते ही भेजेंगे"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "रद्द करने के लिए PIN डालें"
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "క్యూలో ఉంది — కనెక్ట్ అయ్యాక పంపుతాం"
           }
         }
       }
     },
-    "wIncomingCall": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Incoming call"
+    "wReadiness" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Readiness"
           }
         },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ఇన్‌కమింగ్ కాల్"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "तैयारी"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "इनकमिंग कॉल"
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "సన్నద్ధత"
           }
         }
       }
     },
-    "wAccept": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Accept"
+    "wrongPin" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wrong PIN"
           }
         },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "స్వీకరించు"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "गलत PIN"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "उठाएँ"
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "తప్పు PIN"
           }
         }
       }
     },
-    "wDecline": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Decline"
+    "wServerRetry" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Server not reachable — retrying in 30 s"
           }
         },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "తిరస్కరించు"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सर्वर से संपर्क नहीं — 30 सेकंड में फिर कोशिश"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "काटें"
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "సర్వర్ అందడం లేదు — 30 సెకన్లలో మళ్లీ ప్రయత్నిస్తాం"
           }
         }
       }
     },
-    "wLimits": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "What the watch can’t do"
+    "wSessionEnds" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Session ends automatically after %@ h"
           }
         },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "వాచ్ చేయలేనివి"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ घंटे बाद सत्र अपने आप खत्म होगा"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "वॉच क्या नहीं कर सकती"
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ గంటల తర్వాత సెషన్ ఆటోమేటిక్‌గా ముగుస్తుంది"
           }
         }
       }
     },
-    "wNoNetwork": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No phone, no network"
+    "wSetOnPhone" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change these on your iPhone"
           }
         },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ఫోన్ లేదు, నెట్‌వర్క్ లేదు"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इन्हें अपने iPhone पर बदलें"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "फ़ोन नहीं, नेटवर्क नहीं"
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "వీటిని మీ iPhoneలో మార్చండి"
           }
         }
       }
     },
-    "wTapToCall": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tap to call"
+    "wSilentHold" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hold for silent SOS"
           }
         },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "కాల్ చేయడానికి నొక్కండి"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "साइलेंट SOS के लिए दबाए रखें"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "कॉल करने के लिए दबाएँ"
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "నిశ్శబ్ద SOS కోసం నొక్కి ఉంచండి"
           }
         }
       }
     },
-    "wSessionEnds": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Session ends automatically after %@ h"
+    "wSiren" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siren"
           }
         },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ గంటల తర్వాత సెషన్ ఆటోమేటిక్‌గా ముగుస్తుంది"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सायरन"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ घंटे बाद सत्र अपने आप खत्म होगा"
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "సైరన్"
           }
         }
       }
     },
-    "wDrain": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "About %@% battery per hour"
+    "wSirenOn" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siren on"
           }
         },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "గంటకు సుమారు %@% బ్యాటరీ"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सायरन चालू"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "हर घंटे लगभग %@% बैटरी"
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "సైరన్ ఆన్"
           }
         }
       }
     },
-    "wReadiness": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Readiness"
+    "wSosSent" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SOS started"
           }
         },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "సన్నద్ధత"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SOS शुरू हुआ"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "तैयारी"
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SOS మొదలైంది"
           }
         }
       }
     },
-    "wSosSent": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "SOS started"
+    "wSteps" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What is happening"
           }
         },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "SOS మొదలైంది"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "क्या हो रहा है"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "SOS शुरू हुआ"
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ఏం జరుగుతోంది"
           }
         }
       }
     },
-    "wFallDetected": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "It looks like you fell"
+    "wTapToCall" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap to call"
           }
         },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "మీరు పడిపోయినట్టు అనిపిస్తోంది"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कॉल करने के लिए दबाएँ"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "लगता है आप गिर गईं"
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "కాల్ చేయడానికి నొక్కండి"
           }
         }
       }
     },
-    "wWeek": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Week %@"
+    "wTriggers" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Watch triggers"
           }
         },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@వ వారం"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "वॉच ट्रिगर"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "सप्ताह %@"
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "వాచ్ ట్రిగ్గర్లు"
           }
         }
       }
     },
-    "wAllowAlerts": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Allow alerts & location"
+    "wViaPhone" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sent to your iPhone"
           }
         },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "హెచ్చరికలు, స్థానం అనుమతించండి"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपके iPhone को भेजा गया"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "अलर्ट और लोकेशन की अनुमति दें"
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "మీ iPhoneకి పంపాం"
           }
         }
       }
     },
-    "wAllowAlertsWhy": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "So MOTHER can ask “Are you okay?” and send your location if your iPhone is away"
+    "wViaServer" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sent through the server"
           }
         },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "MOTHER “మీరు బాగున్నారా?” అని అడగడానికి, iPhone దగ్గర లేకపోతే మీ స్థానం పంపడానికి"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सर्वर से भेजा गया"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ताकि MOTHER “क्या आप ठीक हैं?” पूछ सके और iPhone पास न हो तो आपकी लोकेशन भेज सके"
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "సర్వర్ ద్వారా పంపాం"
           }
         }
       }
     },
-    "wCancelOnPhone": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Set your PINs on the iPhone first — cancel there"
+    "wWalkHome" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Walk Home"
           }
         },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ముందు iPhoneలో PINలు సెట్ చేయండి — అక్కడ రద్దు చేయండి"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "घर तक पैदल"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "पहले iPhone पर PIN सेट करें — वहीं रद्द करें"
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ఇంటికి నడక"
           }
         }
       }
     },
-    "wNextVaccine": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Next vaccine"
+    "wWeek" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Week %@"
           }
         },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "తదుపరి టీకా"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सप्ताह %@"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "अगला टीका"
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@వ వారం"
           }
         }
       }
     }
-  }
+  },
+  "version" : "1.0"
 }

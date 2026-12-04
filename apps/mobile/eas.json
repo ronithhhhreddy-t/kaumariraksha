@@ -4,7 +4,7 @@
     "development": { "developmentClient": true, "distribution": "internal", "ios": { "simulator": true }, "env": { "MOTHER_DEMO": "true" } },
     "development-device": { "developmentClient": true, "distribution": "internal", "env": { "MOTHER_DEMO": "true" } },
     "preview": { "distribution": "internal", "env": { "MOTHER_DEMO": "true" } },
-    "production": { "autoIncrement": true, "env": { "MOTHER_DEMO": "true" } }
+    "production": { "autoIncrement": true, "env": { "MOTHER_DEMO": "false" } }
   },
   "submit": { "production": {} }
 }

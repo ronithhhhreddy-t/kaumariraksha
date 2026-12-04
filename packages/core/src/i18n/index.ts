@@ -19,6 +19,9 @@ export const STRINGS = {
   tabMother: { en: 'Mother', te: 'అమ్మ', hi: 'माँ' },
   tabYojana: { en: 'Yojana', te: 'యోజన', hi: 'योजना' },
   tabSakhi: { en: 'Sakhi', te: 'సఖి', hi: 'सखी' },
+  tabHome: { en: 'Home', te: 'హోమ్', hi: 'होम' },
+  tabProtect: { en: 'Protect', te: 'రక్షణ', hi: 'सुरक्षा' },
+  tabMore: { en: 'More', te: 'మరిన్ని', hi: 'और' },
   askSakhi: { en: 'Ask Sakhi or search', te: 'సఖిని అడగండి లేదా వెతకండి', hi: 'सखी से पूछें या खोजें' },
   // SOS
   holdSos: { en: 'Hold 3 s for SOS', te: 'SOS కోసం 3 సె. నొక్కి ఉంచండి', hi: 'SOS के लिए 3 सेकंड दबाए रखें', critical: true },

@@ -48,3 +48,33 @@ tr:hover td { background:var(--surface-2); }
 .login { min-height:100vh; display:grid; place-items:center; } .login .card { width:min(460px, 92vw); }
 @media (max-width: 860px) { .app { grid-template-columns: 1fr; } .side { position:static; height:auto; display:flex; overflow-x:auto; } .split { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: no-preference) { .card, .btn { transition: transform .2s cubic-bezier(.2,.8,.2,1), background .2s; } .btn:active { transform: scale(.97); } }
+
+/* ───────── redesign (Nov 2026): same language as the phone and web apps, tuned for operational density ─────────
+   Monochrome navigation with a black active pill, borderless surfaces, a dark summary card for key metrics,
+   Inter Tight numbers, clean tables with sticky headers. No glass or gradients on working screens. */
+:root { --font:"Plus Jakarta Sans Variable","Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --num:"Inter Tight Variable","Inter Tight",var(--font); --radius:20px; }
+body { -webkit-font-smoothing: antialiased; }
+.side { border-right:0; box-shadow: 1px 0 0 var(--line); padding:18px 12px; }
+.side a { border-radius:14px; padding:10px 14px; }
+.side a.active { background:#111114; color:#fff; }
+[data-theme="dark"] .side a.active { background:#fff; color:#111114; }
+.side a:hover:not(.active) { background:var(--surface-2); }
+.brand { font-size:18px; letter-spacing:-.4px; }
+.top { border-bottom:0; box-shadow: 0 1px 0 var(--line); background: color-mix(in srgb, var(--surface) 86%, transparent); backdrop-filter: blur(16px) saturate(160%); -webkit-backdrop-filter: blur(16px) saturate(160%); }
+.top input { border-radius:999px; padding:10px 16px; min-width: 260px; }
+.page { padding:28px 28px 40px; gap:20px; }
+.h1 { font-size:32px; letter-spacing:-1px; }
+.card { border:0; border-radius:var(--radius); padding:20px; box-shadow: 0 1px 2px rgba(17,17,20,.04), 0 10px 30px -20px rgba(17,17,20,.2); }
+.grid > .card:first-child { background:#111114; color:#fff; }
+.grid > .card:first-child .muted { color:rgba(255,255,255,.6); }
+.big { font-family: var(--num); font-weight:700; letter-spacing:-2px; }
+.btn { padding:10px 18px; }
+.field, select, textarea { border-radius:12px; }
+table { border-collapse:separate; border-spacing:0; }
+th { position:sticky; top:0; background:var(--surface); text-transform:uppercase; letter-spacing:.06em; font-size:11px; font-weight:700; padding:10px 12px; }
+td { padding:12px; }
+tr:hover td { background:var(--surface-2); }
+.badge { padding:3px 10px; }
+.panel { border-left:0; border-radius: 24px 0 0 24px; padding:24px; }
+.map { border:0; border-radius:24px; }
+.envbar { letter-spacing:.06em; text-transform:uppercase; font-size:11px; }

@@ -13,12 +13,14 @@ export type Origin = 'user' | 'sensor' | 'system' | 'contact' | 'watch' | 'backe
 export type TriggerSource =
   | 'hold' | 'button' | 'silent-button' | 'voice' | 'codeword' | 'sound' | 'shake' | 'fall'
   | 'arrival-timer' | 'checkin-missed' | 'wearable' | 'watch' | 'watch-silent' | 'tile' | 'widget'
-  | 'shortcut' | 'siri' | 'duress-pin' | 'typed' | 'drill' | 'danger-sign';
+  | 'shortcut' | 'siri' | 'duress-pin' | 'typed' | 'drill' | 'danger-sign'
+  /** Sakhi proposed it and the urgency rules agreed (countdown) / she confirmed it (starts now) */
+  | 'assistant' | 'assistant-confirmed';
 
 /** Triggers that come from a detector, not a deliberate press: they always get the 10 s countdown. */
-export const AUTOMATIC_SOURCES: ReadonlySet<TriggerSource> = new Set(['voice', 'codeword', 'sound', 'shake', 'fall', 'arrival-timer', 'checkin-missed']);
+export const AUTOMATIC_SOURCES: ReadonlySet<TriggerSource> = new Set(['voice', 'codeword', 'sound', 'shake', 'fall', 'arrival-timer', 'checkin-missed', 'assistant']);
 /** Deliberate presses that start immediately. */
-export const MANUAL_SOURCES: ReadonlySet<TriggerSource> = new Set(['hold', 'button', 'silent-button', 'wearable', 'watch', 'watch-silent', 'tile', 'widget', 'shortcut', 'siri', 'duress-pin', 'typed', 'drill', 'danger-sign']);
+export const MANUAL_SOURCES: ReadonlySet<TriggerSource> = new Set(['hold', 'button', 'silent-button', 'wearable', 'watch', 'watch-silent', 'tile', 'widget', 'shortcut', 'siri', 'duress-pin', 'typed', 'drill', 'danger-sign', 'assistant-confirmed']);
 
 export interface Env {
   platform: Platform;
@@ -53,6 +55,10 @@ export interface Env {
 }
 
 export type Channel = 'sms' | 'data' | 'call' | 'ble' | 'watch';
+
+export type ContactResponse = 'acknowledged' | 'on_my_way' | 'contacting_services' | 'cannot_help' | 'need_info';
+/** Responses that stop the escalation ladder. */
+export const STOPS_LADDER: ReadonlySet<ContactResponse> = new Set(['acknowledged', 'on_my_way', 'contacting_services']);
 
 export type ToolName =
   | 'send_sms' | 'open_sms_composer' | 'open_whatsapp' | 'call' | 'share_location' | 'record_audio'
@@ -120,7 +126,9 @@ export type AgentEvent =
   | { type: 'TOOL_RESULT'; stepId: string; ok: boolean; state?: StepState; note?: string; channel?: Channel }
   | { type: 'ENV'; env: Partial<Env> }
   | { type: 'LOCATION'; fix: Fix }
-  | { type: 'ACK'; by: string }
+  /** A contact answered. No response (v3) = "I'm on it". Only on_my_way / contacting_services stop the ladder;
+   *  cannot_help moves the ladder to the next person now; need_info is logged for her to see. */
+  | { type: 'ACK'; by: string; response?: ContactResponse }
   | { type: 'RESOLVE'; by: string }
   | { type: 'RESUME' }
   | { type: 'LLM_TEXT'; field: 'summary'; text: string };

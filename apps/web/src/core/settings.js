@@ -78,9 +78,9 @@ export function seedIfNeeded() {
   if (s.seeded) return;
   if (!store.list('contacts').length) {
     store.set('contacts', [
-      { id: 'c1', name: 'Lakshmi', relation: 'Amma', phone: '+91 90000 00001', whatsapp: true, order: 1, demo: true },
-      { id: 'c2', name: 'Ravi', relation: 'Anna (brother)', phone: '+91 90000 00002', whatsapp: true, order: 2, demo: true },
-      { id: 'c3', name: 'Priya', relation: 'Friend', phone: '+91 90000 00003', whatsapp: false, order: 3, demo: true },
+      { id: 'c1', name: 'Lakshmi', relation: 'Amma', phone: '+91 55555 00001', whatsapp: true, order: 1, demo: true },
+      { id: 'c2', name: 'Ravi', relation: 'Anna (brother)', phone: '+91 55555 00002', whatsapp: true, order: 2, demo: true },
+      { id: 'c3', name: 'Priya', relation: 'Friend', phone: '+91 55555 00003', whatsapp: false, order: 3, demo: true },
     ]);
   }
   if (!store.list('children').length) {

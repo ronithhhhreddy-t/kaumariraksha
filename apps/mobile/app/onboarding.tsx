@@ -18,9 +18,11 @@ import { useStore, update, setSettings, getState, uid, type Contact, type Settin
 import { useT, useTheme } from '../src/theme';
 import { readinessScore, trigger } from '../src/sos/engine';
 import { watch, listener } from '../modules/mother-native';
+import { IOS } from '../src/platform/os';
 
-type Step = 'language' | 'intro' | 'path' | 'permissions' | 'about' | 'medical' | 'contacts' | 'asha' | 'children' | 'wearable' | 'voice' | 'pins' | 'disguise' | 'triggers' | 'drill' | 'done';
-const FULL: Step[] = ['language', 'path', 'intro', 'permissions', 'about', 'medical', 'contacts', 'asha', 'children', 'wearable', 'voice', 'pins', 'disguise', 'triggers', 'drill', 'done'];
+type Step = 'language' | 'intro' | 'path' | 'permissions' | 'about' | 'medical' | 'contacts' | 'wearable' | 'voice' | 'pins' | 'disguise' | 'triggers' | 'drill' | 'done';
+// Android skips the Apple Watch step and voice training (on-device speech models are iPhone-only so far).
+const FULL: Step[] = (['language', 'path', 'intro', 'permissions', 'about', 'medical', 'contacts', 'wearable', 'voice', 'pins', 'disguise', 'triggers', 'drill', 'done'] as Step[]).filter((s) => IOS || (s !== 'wearable' && s !== 'voice'));
 const QUICK: Step[] = ['language', 'path', 'contacts', 'pins', 'permissions', 'done'];
 
 export default function Onboarding() {
@@ -33,7 +35,7 @@ export default function Onboarding() {
   const step = steps[i];
   const go = (d: number) => update((s) => ({ onboarding: { ...s.onboarding, step: Math.max(0, Math.min(steps.length - 1, s.onboarding.step + d)) } }), { now: true });
   const skip = () => { update((s) => ({ onboarding: { ...s.onboarding, skipped: [...new Set([...s.onboarding.skipped, step])] } })); go(1); };
-  const finish = () => { update((s) => ({ onboarding: { ...s.onboarding, done: true } }), { now: true }); router.replace('/(tabs)/shield'); };
+  const finish = () => { update((s) => ({ onboarding: { ...s.onboarding, done: true } }), { now: true }); router.replace('/(tabs)/home'); };
 
   return (
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: c.bg }}>
@@ -52,8 +54,6 @@ export default function Onboarding() {
         {step === 'about' && <AboutStep next={() => go(1)} />}
         {step === 'medical' && <MedicalStep next={() => go(1)} />}
         {step === 'contacts' && <ContactsStep next={() => go(1)} />}
-        {step === 'asha' && <AshaStep next={() => go(1)} />}
-        {step === 'children' && <ChildrenStep next={() => go(1)} />}
         {step === 'wearable' && <WearableStep next={() => go(1)} />}
         {step === 'voice' && <VoiceStep next={() => go(1)} />}
         {step === 'pins' && <PinsStep next={() => go(1)} />}
@@ -82,7 +82,7 @@ function LanguageStep({ next }: { next: () => void }) {
   const lang = useStore((s) => s.settings.lang);
   return (
     <>
-      <Hero g="rose"><T v="title" color="#fff">MOTHER:001</T><T color="#ffd6de">Choose your language · భాష ఎంచుకోండి · भाषा चुनें</T></Hero>
+      <Hero g="rose"><T v="title" color="#fff">MOTHER:001</T><T color="#ffd6e6">Choose your language · భాష ఎంచుకోండి · भाषा चुनें</T></Hero>
       {i18n.LANGS.map((l) => (
         <Card key={l.code} onPress={() => { setSettings({ lang: l.code }); update((s) => ({ profile: { ...s.profile, sosLang: l.code } })); }} a11y={l.name}>
           <Row>
@@ -103,7 +103,7 @@ function PathStep({ choose }: { choose: (p: 'quick' | 'full') => void }) {
     <>
       <T v="title">{tr('How much time do you have?', 'మీకు ఎంత సమయం ఉంది?', 'आपके पास कितना समय है?')}</T>
       <Card onPress={() => choose('quick')}><Tag text="≈ 2 min" tone="bad" /><T v="h2">{tr('Quick setup', 'త్వరిత సెటప్', 'जल्दी सेटअप')}</T><T muted>{tr('One trusted contact, your two PINs, location. Protected right away — finish the rest later.', 'ఒక నమ్మకమైన వ్యక్తి, రెండు PINలు, లొకేషన్. వెంటనే రక్షణ — మిగతావి తర్వాత.', 'एक भरोसेमंद व्यक्ति, दो PIN, लोकेशन। तुरंत सुरक्षा — बाकी बाद में।')}</T></Card>
-      <Card onPress={() => choose('full')}><Tag text="≈ 10 min" tone="info" /><T v="h2">{tr('Full setup', 'పూర్తి సెటప్', 'पूरा सेटअप')}</T><T muted>{tr('Medical ID, children, ASHA worker, Apple Watch, voice, disguise, triggers and a practice drill.', 'వైద్య ID, పిల్లలు, ఆశా వర్కర్, ఆపిల్ వాచ్, వాయిస్, మారువేషం, ట్రిగ్గర్లు, ప్రాక్టీస్.', 'मेडिकल ID, बच्चे, आशा कार्यकर्ता, ऐपल वॉच, आवाज़, भेस, ट्रिगर और अभ्यास।')}</T></Card>
+      <Card onPress={() => choose('full')}><Tag text="≈ 10 min" tone="info" /><T v="h2">{tr('Full setup', 'పూర్తి సెటప్', 'पूरा सेटअप')}</T><T muted>{(IOS ? tr('Medical ID, children, ASHA worker, Apple Watch, voice, disguise, triggers and a practice drill.', 'వైద్య ID, పిల్లలు, ఆశా వర్కర్, ఆపిల్ వాచ్, వాయిస్, మారువేషం, ట్రిగ్గర్లు, ప్రాక్టీస్.', 'मेडिकल ID, बच्चे, आशा कार्यकर्ता, ऐपल वॉच, आवाज़, भेस, ट्रिगर और अभ्यास।') : tr('Medical ID, children, ASHA worker, disguise, triggers and a practice drill.', 'వైద్య ID, పిల్లలు, ఆశా వర్కర్, మారువేషం, ట్రిగ్గర్లు, ప్రాక్టీస్.', 'मेडिकल ID, बच्चे, आशा कार्यकर्ता, भेस, ट्रिगर और अभ्यास।'))}</T></Card>
     </>
   );
 }
@@ -133,8 +133,8 @@ function PermissionsStep({ next }: { next: () => void }) {
   const [k, setK] = useState(0);
   const [results, setResults] = useState<Record<string, boolean>>({});
   const items = [
-    { id: 'location', icon: 'location.fill' as const, title: tr('Location', 'లొకేషన్', 'लोकेशन'), why: tr('Shows the nearest help and sends your position to your contacts only during an SOS or a trip you start. Choose “Always” so it keeps working when the phone is locked.', 'దగ్గరి సహాయం చూపడానికి, SOS లేదా మీరు మొదలుపెట్టిన ప్రయాణంలో మాత్రమే మీ స్థానం పంపడానికి.', 'नज़दीकी मदद दिखाने और सिर्फ़ SOS या आपकी यात्रा में आपकी लोकेशन भेजने के लिए।'), off: tr('Without it, SOS messages say “location unknown”.', 'లేకపోతే SOSలో “స్థానం తెలియదు” అని ఉంటుంది.', 'इसके बिना SOS में “लोकेशन अज्ञात” होगा।'), ask: async () => { const f = await Location.requestForegroundPermissionsAsync(); if (f.granted) await Location.requestBackgroundPermissionsAsync(); return f.granted; } },
-    { id: 'mic', icon: 'mic.fill' as const, title: tr('Microphone', 'మైక్రోఫోన్', 'माइक्रोफ़ोन'), why: tr('Hears “Kapadandi”, “Bachao”, “Help me” or your code word in Safe Mode, and records encrypted evidence in an SOS. Audio stays on this phone.', 'సేఫ్ మోడ్‌లో SOS పదాలు వినడానికి, SOSలో సాక్ష్యం రికార్డ్ చేయడానికి.', 'सेफ़ मोड में SOS शब्द सुनने और SOS में सबूत रिकॉर्ड करने के लिए।'), off: tr('Voice SOS and evidence recording won’t work.', 'వాయిస్ SOS, రికార్డింగ్ పనిచేయవు.', 'आवाज़ SOS और रिकॉर्डिंग काम नहीं करेंगे।'), ask: async () => (await requestRecordingPermissionsAsync()).granted && (await listener.requestPermissions()).microphone !== false },
+    { id: 'location', icon: 'location.fill' as const, title: tr('Location', 'లొకేషన్', 'लोकेशन'), why: tr(IOS ? 'Shows the nearest help and sends your position to your contacts only during an SOS or a trip you start. Choose “Always” so it keeps working when the phone is locked.' : 'Shows the nearest help and sends your position to your contacts only during an SOS or a trip you start. Android then opens Settings: choose “Allow all the time” so it keeps working when the phone is locked, and press Back to return.', 'దగ్గరి సహాయం చూపడానికి, SOS లేదా మీరు మొదలుపెట్టిన ప్రయాణంలో మాత్రమే మీ స్థానం పంపడానికి.', 'नज़दीकी मदद दिखाने और सिर्फ़ SOS या आपकी यात्रा में आपकी लोकेशन भेजने के लिए।'), off: tr('Without it, SOS messages say “location unknown”.', 'లేకపోతే SOSలో “స్థానం తెలియదు” అని ఉంటుంది.', 'इसके बिना SOS में “लोकेशन अज्ञात” होगा।'), ask: async () => { const f = await Location.requestForegroundPermissionsAsync(); if (f.granted) await Location.requestBackgroundPermissionsAsync(); return f.granted; } },
+    { id: 'mic', icon: 'mic.fill' as const, title: tr('Microphone', 'మైక్రోఫోన్', 'माइक्रोफ़ोन'), why: tr(IOS ? 'Hears “Kapadandi”, “Bachao”, “Help me” or your code word in Safe Mode, and records encrypted evidence in an SOS. Audio stays on this phone.' : 'Records encrypted evidence during an SOS. Audio stays on this phone. (Listening for SOS words is iPhone-only for now.)', 'సేఫ్ మోడ్‌లో SOS పదాలు వినడానికి, SOSలో సాక్ష్యం రికార్డ్ చేయడానికి.', 'सेफ़ मोड में SOS शब्द सुनने और SOS में सबूत रिकॉर्ड करने के लिए।'), off: tr('Voice SOS and evidence recording won’t work.', 'వాయిస్ SOS, రికార్డింగ్ పనిచేయవు.', 'आवाज़ SOS और रिकॉर्डिंग काम नहीं करेंगे।'), ask: async () => (await requestRecordingPermissionsAsync()).granted && (await listener.requestPermissions()).microphone !== false },
     { id: 'notifications', icon: 'bell.badge.fill' as const, title: tr('Notifications', 'నోటిఫికేషన్లు', 'सूचनाएँ'), why: tr('“Are you okay?” check-ins, vaccine reminders and arrival-timer alerts.', 'చెక్-ఇన్లు, టీకా గుర్తింపులు, ప్రయాణ టైమర్.', 'चेक-इन, टीका याद और यात्रा टाइमर।'), off: tr('You won’t get check-ins when the app is closed.', 'యాప్ మూసి ఉంటే చెక్-ఇన్లు రావు.', 'ऐप बंद होने पर चेक-इन नहीं आएँगे।'), ask: async () => (await Notifications.requestPermissionsAsync()).granted },
     { id: 'contacts', icon: 'person.2.fill' as const, title: tr('Contacts', 'కాంటాక్టులు', 'संपर्क'), why: tr('Pick trusted people from your phonebook. They stay on this phone.', 'ఫోన్‌బుక్ నుండి నమ్మకమైన వ్యక్తులను ఎంచుకోవడానికి.', 'फ़ोनबुक से भरोसेमंद लोगों को चुनने के लिए।'), off: tr('You can still type numbers.', 'నంబర్లు టైప్ చేయవచ్చు.', 'आप नंबर टाइप कर सकती हैं।'), ask: async () => (await Contacts.requestPermissionsAsync()).granted },
     { id: 'motion', icon: 'figure.fall' as const, title: tr('Motion', 'కదలిక', 'गति'), why: tr('Detects a fall or a hard shake so we can ask “Are you okay?”.', 'పడిపోవడం లేదా గట్టిగా ఊపడం గుర్తించడానికి.', 'गिरने या ज़ोर से हिलाने का पता लगाने के लिए।'), off: tr('Shake and fall triggers won’t work.', 'షేక్, ఫాల్ ట్రిగ్గర్లు పనిచేయవు.', 'शेक और गिरने के ट्रिगर काम नहीं करेंगे।'), ask: async () => (await DeviceMotion.requestPermissionsAsync()).granted },
@@ -222,7 +222,7 @@ export function ContactsEditor() {
     const to = demo ? demoPhone : cn.phone;
     if (!to) return alert(tr('Demo mode: set a test number in Settings first. Nothing was sent.', 'డెమో: ముందుగా సెట్టింగ్స్‌లో టెస్ట్ నంబర్ ఇవ్వండి.', 'डेमो: पहले सेटिंग्स में टेस्ट नंबर डालें।'));
     if (await SMS.isAvailableAsync()) await SMS.sendSMSAsync([to], `${getState().profile.name || 'I'} added you as a trusted contact in MOTHER:001. If you get an SOS from me, please call me and come to the location in the message.${demo ? ' [DEMO]' : ''}`);
-    else alert('SMS is not available on this device (simulator).');
+    else alert(tr('This phone cannot send SMS, so the test message was not sent.', 'ఈ ఫోన్ SMS పంపలేదు, టెస్ట్ సందేశం వెళ్లలేదు.', 'यह फ़ोन SMS नहीं भेज सकता, टेस्ट संदेश नहीं गया।'));
   };
   return (
     <>
@@ -230,7 +230,7 @@ export function ContactsEditor() {
         <Card key={cn.id}>
           <Row><Bloom name={cn.name} size={40} hue={(['rose', 'dusk', 'mint', 'sky', 'ember'] as const)[i % 5]} /><View style={{ flex: 1 }}><T w="bold">{i + 1}. {cn.name}</T><T v="small" muted>{cn.phone}{cn.relation ? ` · ${cn.relation}` : ''}</T></View>
             <Pressable onPress={() => test(cn)} accessibilityLabel="Send test message" hitSlop={10}><Icon name="paperplane.fill" /></Pressable>
-            <Pressable onPress={() => update((s) => ({ contacts: s.contacts.filter((x) => x.id !== cn.id).map((x, k) => ({ ...x, order: k + 1 })) }))} accessibilityLabel="Remove" hitSlop={10}><Icon name="trash" color="#e5254f" /></Pressable></Row>
+            <Pressable onPress={() => update((s) => ({ contacts: s.contacts.filter((x) => x.id !== cn.id).map((x, k) => ({ ...x, order: k + 1 })) }))} accessibilityLabel="Remove" hitSlop={10}><Icon name="trash" color="#c2185b" /></Pressable></Row>
         </Card>
       ))}
       {contacts.length < 5 ? (
@@ -250,39 +250,6 @@ function ContactsStep({ next }: { next: () => void }) {
   const { tr, t } = useT();
   const n = useStore((s) => s.contacts.length);
   return <><T v="title">{tr('Trusted contacts', 'నమ్మకమైన వ్యక్తులు', 'भरोसेमंद लोग')}</T><ContactsEditor /><Button title={t('next')} onPress={next} disabled={n === 0} /></>;
-}
-
-function AshaStep({ next }: { next: () => void }) {
-  const { tr, t } = useT();
-  const a = useStore((s) => s.asha);
-  const set = (k: keyof typeof a, v: unknown) => update((s) => ({ asha: { ...s.asha, [k]: v } }));
-  return (
-    <>
-      <T v="title">{tr('ASHA / Anganwadi worker', 'ఆశా / అంగన్‌వాడీ', 'आशा / आंगनवाड़ी')}</T>
-      <Field label={tr('Name', 'పేరు', 'नाम')} value={a.name} onChange={(v) => set('name', v)} />
-      <Field label={tr('Phone', 'ఫోన్', 'फ़ोन')} value={a.phone} onChange={(v) => set('phone', v)} keyboard="phone-pad" />
-      <Row><T style={{ flex: 1 }}>{tr('Share my status with my ASHA (vaccines, danger-sign checks). You can stop any time.', 'నా స్థితిని ఆశాతో పంచుకో (ఎప్పుడైనా ఆపవచ్చు).', 'मेरी स्थिति आशा से साझा करें (कभी भी बंद कर सकती हैं)।')}</T><Switch value={a.share} onValueChange={(v) => set('share', v)} /></Row>
-      <Button title={t('next')} onPress={next} />
-    </>
-  );
-}
-
-function ChildrenStep({ next }: { next: () => void }) {
-  const { tr, t } = useT();
-  const kids = useStore((s) => s.children);
-  const [name, setName] = useState('');
-  const [dob, setDob] = useState('');
-  return (
-    <>
-      <T v="title">{tr('Children', 'పిల్లలు', 'बच्चे')}</T>
-      {kids.map((k) => <ListRow key={k.id} icon="figure.child" title={k.name} sub={`${k.dob} · QR tag ${k.qrToken.slice(0, 6)}…`} />)}
-      <Field label={tr('Child’s name', 'బిడ్డ పేరు', 'बच्चे का नाम')} value={name} onChange={setName} />
-      <Field label={tr('Birth date (YYYY-MM-DD)', 'పుట్టిన తేదీ', 'जन्म तिथि')} value={dob} onChange={setDob} placeholder="2026-08-01" />
-      <Button title={tr('Add child + lost-child QR tag', 'బిడ్డను జోడించు + QR', 'बच्चा जोड़ें + QR')} kind="soft" icon="qrcode" onPress={() => { if (name && /^\d{4}-\d\d-\d\d$/.test(dob)) { update((s) => ({ children: [...s.children, { id: uid('k_'), name, dob, qrToken: C.token(12) }] })); setName(''); setDob(''); } }} />
-      <T v="caption" muted>{tr('The QR tag holds only a random code — no name or number.', 'QRలో యాదృచ్ఛిక కోడ్ మాత్రమే — పేరు/నంబర్ ఉండదు.', 'QR में सिर्फ़ एक रैंडम कोड — कोई नाम या नंबर नहीं।')}</T>
-      <Button title={t('next')} onPress={next} />
-    </>
-  );
 }
 
 function WearableStep({ next }: { next: () => void }) {
@@ -363,7 +330,7 @@ export function PinSetup({ done }: { done: () => void }) {
       <Banner tone="info" icon="lock.shield.fill" text={t('pinExplain')} />
       <TextInput value={val} onChangeText={(v) => setVal(v.replace(/\D/g, '').slice(0, 6))} keyboardType="number-pad" secureTextEntry autoFocus maxLength={6} accessibilityLabel={title} onSubmitEditing={submit}
         style={{ fontSize: 34, letterSpacing: 14, textAlign: 'center', padding: 16, borderRadius: 18, backgroundColor: '#fff', borderWidth: 1, borderColor: '#ddd' }} />
-      {err ? <T color="#e5254f">{err}</T> : null}
+      {err ? <T color="#c2185b">{err}</T> : null}
       <Button title={busy ? '…' : t('next')} onPress={submit} disabled={val.length < 4 || busy} />
       {demo ? <Button title={tr(`Demo: use ${DEMO_PINS.normal} / ${DEMO_PINS.sos}`, `డెమో: ${DEMO_PINS.normal} / ${DEMO_PINS.sos}`, `डेमो: ${DEMO_PINS.normal} / ${DEMO_PINS.sos}`)} kind="ghost" onPress={() => save(DEMO_PINS.normal, DEMO_PINS.sos)} /> : null}
     </>
@@ -403,7 +370,8 @@ export function TriggerToggles() {
     ['shake', tr('Shake 3 times', '3 సార్లు ఊపడం', '3 बार हिलाना'), 'iphone.radiowaves.left.and.right'], ['fall', tr('Fall + no movement', 'పడిపోవడం', 'गिरना'), 'figure.fall'], ['safeMode', tr('Safe Mode listening', 'సేఫ్ మోడ్', 'सेफ़ मोड'), 'ear.fill'],
     ['wearable', 'Apple Watch', 'applewatch'], ['widget', tr('Widget / Shortcuts', 'విడ్జెట్ / షార్ట్‌కట్', 'विजेट / शॉर्टकट'), 'square.grid.2x2.fill'], ['arrival', tr('Arrival timer', 'చేరిక టైమర్', 'पहुँच टाइमर'), 'timer'],
   ];
-  return <Card>{rows.map(([k, label, icon]) => <ListRow key={k} icon={icon as never} title={label} right={<Switch value={tg[k]} onValueChange={(v) => setSettings({ triggers: { ...tg, [k]: v } })} />} />)}</Card>;
+  const shown = IOS ? rows : rows.filter(([k]) => k !== 'wearable' && k !== 'voice' && k !== 'codeWord');
+  return <Card>{shown.map(([k, label, icon]) => <ListRow key={k} icon={icon as never} title={label} right={<Switch value={tg[k]} onValueChange={(v) => setSettings({ triggers: { ...tg, [k]: v } })} />} />)}</Card>;
 }
 function TriggersStep({ next }: { next: () => void }) {
   const { tr, t } = useT();

@@ -29,3 +29,6 @@ coverage/
 ml/kws/data/
 .claude/settings.local.json
 .build/
+.watch-screen.png
+# third-party research material (ARRC kit has no licence: ideas only, never committed)
+research/

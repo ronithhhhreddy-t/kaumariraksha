@@ -1,6 +1,8 @@
 -- MOTHER:001 optional backend (Supabase Postgres). The apps work fully WITHOUT it; it adds live tracking
 -- for contacts, "I'm on it" acknowledgements, server-side escalation, crowd reports and the admin portal.
-create extension if not exists pgcrypto;
+-- Supabase installs pgcrypto in the `extensions` schema and migrations run without it on the search path,
+-- so every pgcrypto call below is schema-qualified (extensions.gen_random_bytes / extensions.digest).
+create extension if not exists pgcrypto with schema extensions;
 
 create table districts (id text primary key, name text not null);
 insert into districts values ('vsp','Visakhapatnam'),('akp','Anakapalli'),('asr','Alluri Sitharama Raju');
@@ -12,7 +14,7 @@ create table incidents (
   id text primary key, device_token text not null, district text references districts,
   kind text not null check (kind in ('safety','medical','last-gasp')), source text, silent boolean default false, duress boolean default false,
   status text not null default 'new' check (status in ('new','acknowledged','assigned','en_route','resolved','false_alarm','cancelled')),
-  battery real, network text, demo boolean not null default true, track_token text unique default encode(gen_random_bytes(12),'hex'),
+  battery real, network text, demo boolean not null default true, track_token text unique default encode(extensions.gen_random_bytes(12),'hex'),
   created_at timestamptz default now(), closed_at timestamptz, assigned_to text, outcome text, medical text
 );
 create table incident_locations (id bigserial primary key, incident_id text references incidents on delete cascade, lat double precision not null, lng double precision not null, acc real, at timestamptz default now());

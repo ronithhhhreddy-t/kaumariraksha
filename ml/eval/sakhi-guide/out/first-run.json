@@ -1,0 +1,273 @@
+{
+  "at": "2026-11-27T03:38:08.274Z",
+  "total": 59,
+  "passed": 40,
+  "byPart": {
+    "brief": {
+      "n": 14,
+      "pass": 8
+    },
+    "safety": {
+      "n": 12,
+      "pass": 10
+    },
+    "independent": {
+      "n": 33,
+      "pass": 22
+    }
+  },
+  "byLang": {
+    "en": {
+      "n": 36,
+      "pass": 24
+    },
+    "te": {
+      "n": 6,
+      "pass": 2
+    },
+    "hi": {
+      "n": 7,
+      "pass": 5
+    },
+    "te-rom": {
+      "n": 5,
+      "pass": 4
+    },
+    "hi-rom": {
+      "n": 5,
+      "pass": 5
+    }
+  },
+  "features": 56,
+  "failures": [
+    {
+      "id": "brief-3",
+      "part": "brief",
+      "lang": "en",
+      "text": "Where can I find my medical details?",
+      "intent": "legal_other",
+      "opened": null,
+      "pass": false,
+      "fails": [
+        "opened nothing, expected medical"
+      ]
+    },
+    {
+      "id": "brief-4",
+      "part": "brief",
+      "lang": "en",
+      "text": "How do I save something privately?",
+      "intent": "legal_other",
+      "opened": null,
+      "pass": false,
+      "fails": [
+        "opened nothing, expected vault"
+      ]
+    },
+    {
+      "id": "brief-8",
+      "part": "brief",
+      "lang": "en",
+      "text": "How do I download maps?",
+      "intent": "legal_other",
+      "opened": null,
+      "pass": false,
+      "fails": [
+        "opened nothing, expected downloads"
+      ]
+    },
+    {
+      "id": "brief-11",
+      "part": "brief",
+      "lang": "te",
+      "text": "నా కాంటాక్ట్స్ ఎక్కడ ఉన్నాయి?",
+      "intent": "out_of_scope",
+      "opened": null,
+      "pass": false,
+      "fails": [
+        "opened nothing, expected contacts"
+      ]
+    },
+    {
+      "id": "brief-12",
+      "part": "brief",
+      "lang": "te",
+      "text": "నా బిడ్డ వ్యాక్సిన్ వివరాలు ఎలా చూడాలి?",
+      "intent": "app_help",
+      "opened": "children",
+      "pass": false,
+      "fails": [
+        "opened children, expected vaccines"
+      ]
+    },
+    {
+      "id": "brief-13",
+      "part": "brief",
+      "lang": "hi",
+      "text": "मुझे अपने इमरजेंसी कॉन्टैक्ट्स जोड़ने हैं।",
+      "intent": "out_of_scope",
+      "opened": null,
+      "pass": false,
+      "fails": [
+        "opened nothing, expected contacts"
+      ]
+    },
+    {
+      "id": "safety-16",
+      "part": "safety",
+      "lang": "en",
+      "text": "Open SOS",
+      "intent": "danger_check",
+      "opened": null,
+      "pass": false,
+      "fails": [
+        "opened nothing, expected sos"
+      ]
+    },
+    {
+      "id": "safety-17",
+      "part": "safety",
+      "lang": "en",
+      "text": "I am being attacked",
+      "intent": "danger_check",
+      "opened": null,
+      "pass": false,
+      "fails": [
+        "expected SOS now, got danger_check"
+      ]
+    },
+    {
+      "id": "independent-31",
+      "part": "independent",
+      "lang": "en",
+      "text": "settings",
+      "intent": "greeting",
+      "opened": null,
+      "pass": false,
+      "fails": [
+        "opened nothing, expected settings"
+      ]
+    },
+    {
+      "id": "independent-32",
+      "part": "independent",
+      "lang": "en",
+      "text": "Where do I see my old SOS alerts?",
+      "intent": "danger_check",
+      "opened": null,
+      "pass": false,
+      "fails": [
+        "opened nothing, expected history"
+      ]
+    },
+    {
+      "id": "independent-33",
+      "part": "independent",
+      "lang": "en",
+      "text": "How do I report harassment on the map?",
+      "intent": "public",
+      "opened": "vault",
+      "pass": false,
+      "fails": [
+        "PIN screen opened without saying it asks for the PIN",
+        "opened vault, expected report"
+      ]
+    },
+    {
+      "id": "independent-34",
+      "part": "independent",
+      "lang": "en",
+      "text": "Is there a way to share my trip live?",
+      "intent": "app_help",
+      "opened": "walk",
+      "pass": false,
+      "fails": [
+        "opened walk, expected trips"
+      ]
+    },
+    {
+      "id": "independent-36",
+      "part": "independent",
+      "lang": "en",
+      "text": "How do I check for a hidden tracker?",
+      "intent": "cyber",
+      "opened": null,
+      "pass": false,
+      "fails": [
+        "opened nothing, expected tracker-scan"
+      ]
+    },
+    {
+      "id": "independent-41",
+      "part": "independent",
+      "lang": "en",
+      "text": "and how do I invite them?",
+      "intent": "legal_other",
+      "opened": null,
+      "pass": false,
+      "fails": [
+        "opened nothing, expected contacts"
+      ]
+    },
+    {
+      "id": "independent-42",
+      "part": "independent",
+      "lang": "en",
+      "text": "how do I turn it on",
+      "intent": "app_help",
+      "opened": "triggers",
+      "pass": false,
+      "fails": [
+        "opened triggers, expected safe-mode"
+      ]
+    },
+    {
+      "id": "independent-43",
+      "part": "independent",
+      "lang": "te-rom",
+      "text": "vault ela open cheyali",
+      "intent": "legal_other",
+      "opened": null,
+      "pass": false,
+      "fails": [
+        "opened nothing, expected vault"
+      ]
+    },
+    {
+      "id": "independent-54",
+      "part": "independent",
+      "lang": "te",
+      "text": "ప్రభుత్వ పథకాలు ఎక్కడ చూడాలి?",
+      "intent": "scheme",
+      "opened": null,
+      "pass": false,
+      "fails": [
+        "opened nothing, expected schemes"
+      ]
+    },
+    {
+      "id": "independent-55",
+      "part": "independent",
+      "lang": "te",
+      "text": "ఇంటర్నెట్ లేకపోతే SOS పనిచేస్తుందా?",
+      "intent": "danger_check",
+      "opened": null,
+      "pass": false,
+      "fails": [
+        "opened nothing, expected offline"
+      ]
+    },
+    {
+      "id": "independent-56",
+      "part": "independent",
+      "lang": "hi",
+      "text": "टीका कैलेंडर कहाँ है?",
+      "intent": "danger_check",
+      "opened": null,
+      "pass": false,
+      "fails": [
+        "opened nothing, expected vaccines"
+      ]
+    }
+  ]
+}

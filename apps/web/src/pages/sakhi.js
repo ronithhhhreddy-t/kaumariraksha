@@ -6,10 +6,11 @@ import * as store from '../core/store.js';
 import { settings, isDemo, waHref } from '../core/settings.js';
 import * as alerts from '../core/alerts.js';
 import { pageHead, empty, sparkline, avatar, ticks } from '../components/widgets.js';
-import { retrieve } from '../data/legal-kb.js';
 import { checkScam } from '../ai/scam-rules.js';
-import { sentiment, emotion, urgency } from '../ai/text.js';
-import { listen, canListen } from '../core/voice.js';
+import { sentiment } from '../ai/text.js';
+import { listen, canListen, speak, stopSpeaking } from '../core/voice.js';
+import { sakhi as S } from '@mother/core';
+import { NAV } from '../nav.js';
 import { post, extractReply, n8nEnabled } from '../core/n8n.js';
 import { deviceKey, encryptJSON, decryptJSON, sha256 } from '../core/crypto.js';
 import * as vk from '../core/vault-key.js';
@@ -19,38 +20,54 @@ import { printHtml } from '../core/print.js';
 import { dial } from './shield-b.js';
 
 /* ═════════════════════════ Sakhi assistant ═════════════════════════ */
-const PROMPTS = [
-  'My husband beats me. What can I do?',
-  'Police refused to file my FIR',
-  'Someone keeps following me and messaging',
-  'Is asking for dowry illegal?',
-  'I need a free lawyer',
-  'A child marriage is being planned nearby',
-  'My manager harasses me at work',
-  'My photo was morphed and posted online',
-];
-
-function localAnswer(q) {
-  const hits = retrieve(q, 3);
-  const u = urgency(q);
-  const danger = u === 'critical' || /following me now|right now|attack|hurt me|kill/i.test(q);
-  if (!hits.length) {
-    return { text: `I could not find this in my sources, so I won't guess.\n\nFor help, call 181 (Women Helpline) or 15100 (free legal aid). If you are in danger now, hold the SOS button or call 112.`, sources: [], danger };
-  }
-  const parts = hits.map(({ e }) => `• ${e.title} — ${e.text}\n  What you can do: ${e.action}`);
-  return { text: `${danger ? 'If you are in danger right now, hold the SOS button or call 112.\n\n' : ''}Here is what the law says:\n\n${parts.join('\n\n')}`, sources: hits.map(({ e }) => `${e.act} · ${e.sec}`), danger };
-}
+// v4: the same on-device brain as the iPhone app (packages/core/src/sakhi) — our own AI, no API, works
+// offline, nothing typed or said leaves the browser. Replies come in her language and script, grounded in
+// the library with the act and section, with ONE proposed action she confirms, helplines, and an SOS card
+// when the urgency rules see danger (the SOS page still needs her hold, so nothing is sent by the brain).
+const PROMPTS = {
+  en: ['My husband beats me. What can I do?', 'Police refused to file my FIR', 'Someone keeps following me and messaging', 'He threatens to post my photos', 'Schemes for me', 'How does SOS work?'],
+  te: ['నా భర్త కొడుతున్నాడు, ఏం చేయాలి?', 'పోలీసులు FIR తీసుకోలేదు', 'ఎవరో వెంటపడుతూ మెసేజ్‌లు పంపుతున్నారు', 'నా ఫోటోలు పెడతానని బెదిరిస్తున్నాడు', 'నాకు ఏ పథకాలు?', 'SOS ఎలా పనిచేస్తుంది?'],
+  hi: ['मेरे पति मारते हैं, क्या करूँ?', 'पुलिस ने FIR नहीं लिखी', 'कोई पीछा करता है और मैसेज करता है', 'वह मेरी तस्वीरें डालने की धमकी देता है', 'मेरे लिए योजनाएँ', 'SOS कैसे काम करता है?'],
+};
+const TOOL_ROUTES = { draft_complaint: '#/sakhi/complaint', build_safety_plan: '#/sakhi/safety-plan', save_note_to_vault: '#/sakhi/journal', find_help_point: '#/map', check_scam: '#/sakhi/scam', check_scheme_eligibility: '#/yojana', check_danger_signs: '#/mother', start_fake_call: '#/shield', start_walk_with_me: '#/shield', start_check_in: '#/shield', share_live_location: '#/shield' };
+// Sakhi's open_screen carries a feature id from the app guide (core sakhi/app-guide.ts). On the web it opens the sidebar
+// item with the same English name; an unknown id (or a feature the web app does not have) stays on Sakhi.
+const WEB_ACCOUNT = { 'my-account': '#/login' };
+const featureHref = (id) => {
+  const f = S.featureById(String(id ?? ''));
+  if (!f) return '#/sakhi';
+  const item = NAV.flatMap((g) => g.items).find((i) => i.label.en === f.name.en);
+  return item?.href ?? WEB_ACCOUNT[f.id] ?? '#/sakhi';
+};
+let brain = null;
+const getBrain = () => (brain ||= S.createSakhi({ lang: lang(), codeWord: settings().codeWord || '' }, store.get?.('sakhi-session') || S.newSession()));
 
 export const assistant = {
   render(el, { route }) {
     let rec = null;
     const chat = () => store.list('chat');
-    const bubble = (m) => html`<div class="bubble ${m.who === 'me' ? 'me' : 'bot'}">${m.text}${m.sources?.length ? html`<span class="srcs">${m.sources.map((s) => html`<span class="chip src">${icon('book-open')} ${s}</span>`)}</span>` : ''}${m.who === 'bot' && !m.greeting ? html`<span class="note">${t('notLegalAdvice')}</span>` : ''}${m.danger ? html`<span class="srcs"><a class="btn btn-sm btn-accent" href="#/shield/sos">${icon('siren')} Open SOS</a></span>` : ''}</div>`;
-    const greeting = { who: 'bot', greeting: true, text: { en: `Namaste ${settings().name}. I'm Sakhi. Ask me about your rights, the law or government schemes — I'll show where each answer comes from.`, te: `నమస్తే ${settings().name}. నేను సఖి. మీ హక్కులు, చట్టం లేదా ప్రభుత్వ పథకాల గురించి అడగండి — ప్రతి సమాధానం ఎక్కడి నుంచి వచ్చిందో చూపిస్తాను.`, hi: `नमस्ते ${settings().name}। मैं सखी हूँ। अपने अधिकारों, कानून या सरकारी योजनाओं के बारे में पूछिए — हर जवाब का स्रोत दिखाऊँगी।` }[lang()] };
+    const actHref = (a) => (a.tool === 'open_screen' ? featureHref(a.args.feature) : TOOL_ROUTES[a.tool]);
+    const bubble = (m) => {
+      if (m.who === 'me') return html`<div class="bubble me">${m.text}</div>`;
+      const r = m.reply;
+      if (!r) return html`<div class="bubble bot">${m.text}</div>`;
+      const act = r.action && r.action.tool !== 'request_sos' && r.action.tool !== 'call_helpline' ? r.action : null;
+      return html`<div class="bubble bot" lang="${r.lang}">
+        ${r.sos ? html`<div class="card soft" style="border:2px solid var(--accent);margin-bottom:8px"><b>${icon('siren')} ${r.sos.auto ? 'Danger words detected — open SOS now' : 'If you are in danger, SOS is one tap away'}</b>
+          <span class="srcs"><a class="btn btn-sm btn-accent" href="#/shield/sos">${icon('siren')} Open SOS</a> <button class="btn btn-sm" data-dial="112">${icon('phone')} 112</button></span></div>` : ''}
+        <span style="white-space:pre-wrap">${r.text}</span>
+        ${r.citations?.length ? html`<span class="srcs">${r.citations.map((c) => html`<a class="chip src" ${c.link ? raw(`href="${safeUrl(c.link)}" target="_blank" rel="noopener"`) : ''} title="${c.title}">${icon('book-open')} ${c.cite}</a>`)}</span>` : ''}
+        ${r.review ? html`<span class="note">${r.review}</span>` : ''}
+        <span class="srcs">${act && actHref(act) ? html`<a class="btn btn-sm btn-dark" href="${actHref(act)}">${act.label}</a>` : ''}${(r.helplines || []).map((h) => html`<button class="btn btn-sm" data-dial="${h}">${icon('phone')} ${h}</button>`)}</span>
+        ${r.chips?.length ? html`<span class="srcs">${r.chips.map((q) => html`<button class="chip" data-ask="${q}">${q}</button>`)}</span>` : ''}
+        <span class="note">On this device · ${r.ms} ms <button class="ib" style="width:28px;height:28px" data-say="${m.id || ''}" aria-label="Read aloud">${icon('volume-2')}</button></span>
+      </div>`;
+    };
+    const greeting = { who: 'bot', text: { en: `Namaste ${settings().name}. I'm Sakhi — I run on this device, so nothing you say leaves it. Talk or type in Telugu, Hindi or English.`, te: `నమస్తే ${settings().name}. నేను సఖి — ఈ పరికరంలోనే పనిచేస్తాను, మీరు చెప్పేది బయటకు వెళ్ళదు. తెలుగు, హిందీ లేదా ఇంగ్లీషులో మాట్లాడండి లేదా టైప్ చేయండి.`, hi: `नमस्ते ${settings().name}। मैं सखी हूँ — इसी डिवाइस पर चलती हूँ, आपकी बात बाहर नहीं जाती। तेलुगु, हिंदी या अंग्रेज़ी में बोलें या लिखें।` }[lang()] };
     const draw = () => {
       const msgs = chat();
       mount(el, html`<div class="page">
-        ${pageHead(route, { actions: msgs.length ? html`<button class="btn btn-ghost btn-sm" data-clear>${icon('trash-2')} Clear chat</button>` : '' })}
+        ${pageHead(route, { actions: html`${msgs.length ? html`<button class="btn btn-ghost btn-sm" data-clear>${icon('trash-2')} Clear chat</button>` : ''}<button class="btn btn-ghost btn-sm" data-exit>${icon('eye-off')} Quick exit</button>` })}
         <div class="grid g-main">
           <section class="card roomy" style="display:flex;flex-direction:column;min-height:min(70vh,640px)">
             <div class="chat grow" data-chat style="overflow:auto;padding-bottom:12px">
@@ -65,35 +82,26 @@ export const assistant = {
           </section>
           <div class="stack">
             <section class="card"><div class="card-head"><h2 class="card-title">${icon('sparkles')} Try asking</h2></div>
-              <div class="stack-sm">${PROMPTS.map((p) => html`<button class="lrow" data-ask="${p}" style="min-height:48px"><span class="grow"><b style="font-weight:550;font-size:14px">${p}</b></span>${icon('arrow-up-right', 'class="chev"')}</button>`)}</div></section>
-            <section class="card soft"><div class="row-top"><span class="tile info">${icon('book-open')}</span><p class="small ink2">${n8nEnabled() ? 'Answers come from the server (Claude, using only official legal texts) with sources.' : 'Answers come from a small on-device library of laws — PWDVA, POSH, POCSO, BNS, BNSS, BSA, IT Act and more — each with its act and section. The full search over official texts runs on the server when it is connected.'}</p></div></section>
+              <div class="stack-sm">${(PROMPTS[lang()] || PROMPTS.en).map((p) => html`<button class="lrow" data-ask="${p}" style="min-height:48px"><span class="grow"><b style="font-weight:550;font-size:14px">${p}</b></span>${icon('arrow-up-right', 'class="chev"')}</button>`)}</div></section>
+            <section class="card soft"><div class="row-top"><span class="tile info">${icon('shield-check')}</span><p class="small ink2">Sakhi is our own AI and runs fully in this browser — no cloud AI, no account, works offline. It answers only from the library of laws (BNS, BNSS, BSA, PWDVA, POSH, POCSO, IT Act…), schemes, helplines and MCP-card danger signs, with the source. It can be wrong; check important steps with 181, 15100 or a doctor.</p></div></section>
           </div>
         </div>
       </div>`);
       const c = el.querySelector('[data-chat]');
       c.scrollTop = c.scrollHeight;
     };
-    const ask = async (q) => {
+    const ask = (q, via = 'text') => {
       q = q.trim().slice(0, 800);
       if (!q) return;
+      const r = getBrain().respond(q);
+      const id = Math.random().toString(36).slice(2, 10);
       store.add('chat', { who: 'me', text: q }, { append: true });
-      draw();
-      const c = el.querySelector('[data-chat]');
-      c.insertAdjacentHTML('beforeend', '<div class="bubble bot typing" data-typing><i></i><i></i><i></i></div>');
-      c.scrollTop = c.scrollHeight;
-      let ans = null;
-      const local = localAnswer(q);
-      if (n8nEnabled()) {
-        const r = await post('user_message', { message: q, language: lang(), userContext: { emotion: emotion(q).emotion, urgency: urgency(q) }, retrieved: local.sources });
-        const tx = extractReply(r);
-        if (tx) ans = { text: tx, sources: Array.isArray(r?.sources) ? r.sources.slice(0, 6).map(String) : local.sources, danger: local.danger };
-      } else {
-        await new Promise((r) => setTimeout(r, 650));
-      }
-      ans ||= local;
-      store.add('chat', { who: 'bot', ...ans }, { append: true });
+      store.add('chat', { who: 'bot', id, text: r.text, reply: r }, { append: true });
       if (store.list('chat').length > 60) store.set('chat', store.list('chat').slice(-60));
+      store.set?.('sakhi-session', getBrain().session());
       draw();
+      if (via === 'voice' && r.speech) speak(r.speech, S.speechLocale(r.lang));
+      if (r.sos?.auto && !r.sos.silent) { haptic?.(); location.hash = '#/shield/sos'; }
     };
     draw();
     const offs = [
@@ -101,14 +109,18 @@ export const assistant = {
       on(el, 'keydown', 'textarea[name=q]', (e, ta) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); ask(ta.value); } }),
       on(el, 'input', 'textarea[name=q]', (e, ta) => { ta.style.height = 'auto'; ta.style.height = Math.min(140, ta.scrollHeight) + 'px'; }),
       on(el, 'click', '[data-ask]', (e, b) => ask(b.dataset.ask)),
-      on(el, 'click', '[data-clear]', () => { store.set('chat', []); draw(); }),
+      on(el, 'click', '[data-dial]', (e, b) => dial(b.dataset.dial)),
+      on(el, 'click', '[data-say]', (e, b) => { const m = store.list('chat').find((x) => x.id === b.dataset.say); if (m?.reply) speak(m.reply.speech, S.speechLocale(m.reply.lang)); }),
+      on(el, 'click', '[data-clear]', () => { store.set('chat', []); store.set?.('sakhi-session', null); brain = null; draw(); }),
+      on(el, 'click', '[data-exit]', () => { stopSpeaking(); rec?.stop(); store.set('chat', []); brain = null; location.replace('#/'); }),
       on(el, 'click', '[data-mic]', () => {
         if (rec) { rec.stop(); rec = null; draw(); return; }
-        rec = listen({ lang: speechLang(), continuous: false, onResult: ({ text, final }) => { if (final) { rec = null; ask(text); } }, onEnd: () => { rec = null; }, onError: () => { rec = null; toast('Microphone not available', 'warn'); draw(); } });
+        stopSpeaking();
+        rec = listen({ lang: speechLang(), continuous: false, onResult: ({ text, final }) => { if (final) { rec = null; ask(text, 'voice'); } }, onEnd: () => { rec = null; }, onError: () => { rec = null; toast('Microphone not available', 'warn'); draw(); } });
         draw();
       }),
     ];
-    return () => { rec?.stop(); offs.forEach((f) => f()); };
+    return () => { rec?.stop(); stopSpeaking(); offs.forEach((f) => f()); };
   },
 };
 

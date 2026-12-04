@@ -34,23 +34,29 @@ function scrollTop() {
 async function render({ keepScroll = false } = {}) {
   let path = (location.hash || '#/home').slice(1).split('?')[0] || '/home';
   if (!path.startsWith('/')) path = '/' + path;
-  if (settings().disguise && !isUnlocked() && !isDecoy() && !path.startsWith('/calc') && !path.startsWith('/found')) {
+  const focus = new URLSearchParams((location.hash.split('?')[1] || '')).get('focus');
+  // pages for other people (a contact's tracking link, the found-a-child page) never show the disguise or her app
+  const external = path.startsWith('/track/') || path.startsWith('/found');
+  if (!external && settings().disguise && !isUnlocked() && !isDecoy() && !path.startsWith('/calc')) {
     location.replace('#/calc');
     return;
   }
   // A duress unlock only ever shows the decoy vault — never the rest of the app.
-  if (isDecoy() && path !== '/vault' && !path.startsWith('/calc') && !path.startsWith('/found')) {
+  if (isDecoy() && path !== '/vault' && !path.startsWith('/calc') && !external) {
     location.replace('#/vault');
     return;
   }
   const m = matchRoute(path) || matchRoute('/home');
+  // first install: guided onboarding before the app (existing installs have no onboarding record and skip it)
+  const ob = settings().onboarding;
+  if (ob && !ob.done && !m.route.public) { location.replace('#/welcome'); return; }
   const token = ++seq;
   try { cleanup?.(); } catch (e) { console.error(e); }
   cleanup = null;
   closeAllSheets();
   document.body.classList.toggle('bare', Boolean(m.route.bare) || (isDecoy() && m.route.path === '/vault'));
   document.body.dataset.route = m.route.path;
-  setActive(m.route);
+  setActive(m.route, false, focus);
   view.setAttribute('aria-busy', 'true');
 
   let page;
@@ -71,7 +77,7 @@ async function render({ keepScroll = false } = {}) {
     cleanup = typeof res === 'function' ? res : null;
   } catch (e) {
     console.error(e);
-    view.innerHTML = `<div class="card"><b>Something went wrong on this page.</b><p class="muted small">${String(e?.message || e).replace(/[<>&]/g, '')}</p></div>`;
+    view.innerHTML = `<div class="card"><b>Something went wrong on this page.</b><p class="muted small">Go back and try again. Your SOS button and saved data are not affected.</p></div>`;
   }
   view.removeAttribute('aria-busy');
   if (!keepScroll) {
@@ -82,6 +88,15 @@ async function render({ keepScroll = false } = {}) {
     if (main && matchMedia('(min-width:1024px)').matches) main.scrollTop = prevScroll; else window.scrollTo(0, prevScroll);
   }
   wireSegs(view);
+  if (focus) {
+    const target = view.querySelector(`[data-focus="${CSS.escape(focus)}"]`);
+    if (target) {
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches || settings().reduceMotion;
+      target.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' });
+      target.classList.add('focus-flash');
+      setTimeout(() => target.classList.remove('focus-flash'), 1600);
+    }
+  }
   document.title = m.route.bare && m.route.path === '/calc' ? 'Calculator' : isDecoy() ? 'Files' : `${L(m.route.title)} · MOTHER:001`;
 
   if (!m.route.hidden) {

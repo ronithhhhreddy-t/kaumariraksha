@@ -14,7 +14,7 @@ export default function Helplines() {
       <Stack.Screen options={{ title: tr('Helplines', 'హెల్ప్‌లైన్లు', 'हेल्पलाइन'), headerLargeTitle: false }} />
       <Screen>
         {demo ? <Banner text={t('demoBanner')} tone="warn" /> : null}
-        <Card>{(data.HELPLINES as H[]).map((h) => <ListRow key={h.number} icon="phone.fill" title={`${h.number} · ${L(h.name)}`} sub={L(h.purpose)} onPress={() => (demo ? alert(`Demo mode: ${h.number} is not dialled.`) : Linking.openURL(`tel:${h.number}`))} />)}</Card>
+        <Card>{(data.HELPLINES as H[]).map((h) => <ListRow key={h.number} icon="phone.fill" title={`${h.number} · ${L(h.name)}`} sub={L(h.purpose)} onPress={() => (demo ? alert(tr(`Demo mode: ${h.number} is not dialled.`, `డెమో మోడ్: ${h.number}కి కాల్ వెళ్లదు.`, `डेमो मोड: ${h.number} पर कॉल नहीं जाती।`)) : Linking.openURL(`tel:${h.number}`))} />)}</Card>
       </Screen>
     </>
   );

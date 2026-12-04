@@ -62,7 +62,7 @@ export const overview = {
       mount(el, html`<div class="page">
         ${pageHead(route, { actions: html`<button class="btn" data-addkid>${icon('plus')} Add child</button>` })}
         <div class="grid g-hero">
-          <section class="card grad g-peach roomy" style="display:grid;gap:22px;align-content:space-between;min-height:300px">
+          <section class="card grad g-peach roomy" data-focus="children" style="display:grid;gap:22px;align-content:space-between;min-height:300px">
             ${k ? html`<div class="row between"><div class="row" style="gap:14px">${avatar(k.name, { size: 'lg' })}<div><div class="hero-title">${k.name}</div><div class="hero-sub" style="color:rgba(255,255,255,.75)">${ageText(k.dob)} · ${k.gender}${k.demo ? ' · demo profile' : ''}</div></div></div><button class="ib glass-ib" data-editkid="${k.id}" aria-label="Edit child">${icon('pencil')}</button></div>
               ${nd ? html`<div><div class="caps" style="color:rgba(255,255,255,.7)">Next vaccines · ${L(nd.visit.label)}</div><div class="big mt-2">${nd.days < 0 ? html`${-nd.days}<span class="dim"> days late</span>` : nd.days === 0 ? html`Today` : html`${nd.days}<span class="dim"> days</span>`}</div>
                 <div class="pills wrap mt-3">${nd.visit.doses.map((d) => html`<span class="pill sm">${d}</span>`)}</div></div>` : html`<div class="h2">All vaccines done 🎉</div>`}
@@ -71,7 +71,7 @@ export const overview = {
           </section>
           <div class="stack">
             <section class="card">
-              <div class="card-head"><h2 class="card-title">${icon('baby')} Pregnancy</h2><span class="switch"><input type="checkbox" data-preg ${preg.on ? 'checked' : ''} aria-label="I am pregnant"><span class="track"></span><span class="knob"></span></span></div>
+              <div class="card-head"><h2 class="card-title" data-focus="pregnancy">${icon('baby')} Pregnancy</h2><span class="switch"><input type="checkbox" data-preg ${preg.on ? 'checked' : ''} aria-label="I am pregnant"><span class="track"></span><span class="knob"></span></span></div>
               ${preg.on ? html`<label class="field"><span>Due date</span><input class="input" type="date" data-due value="${preg.due || ''}"></label>${preg.due ? html`<p class="small ink2 mt-2">${Math.max(0, Math.round((new Date(preg.due) - Date.now()) / 86400000))} days to go · week ${Math.max(1, 40 - Math.round((new Date(preg.due) - Date.now()) / (7 * 86400000)))}</p>` : ''}` : html`<p class="small muted">Turn on to get pregnancy danger signs first and PMSMA check-up reminders on the 9th.</p>`}
             </section>
             <a class="card" href="#/mother/manasu"><div class="card-head"><h2 class="card-title">${icon('smile')} Manasu</h2>${icon('chevron-right', 'class="chev"')}</div>${mood ? html`<p class="small ink2">Last check-in ${ago(mood.createdAt)} · ${mood.band}</p>` : html`<p class="small muted">No check-in yet this week.</p>`}</a>

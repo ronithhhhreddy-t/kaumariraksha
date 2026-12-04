@@ -37,11 +37,11 @@ export default function Countdown() {
   if (shownCancelled) return <View style={{ flex: 1, backgroundColor: '#0b0b10', alignItems: 'center', justifyContent: 'center' }}><T v="title" color="#fff">{t('sosCancelled')}</T></View>;
   return (
     <View style={{ flex: 1 }}>
-      <LinearGradient colors={['#1d040c', '#7d1033', '#e5254f']} style={{ position: 'absolute', inset: 0 } as never} />
+      <LinearGradient colors={['#1d040c', '#7d1033', '#c2185b']} style={{ position: 'absolute', inset: 0 } as never} />
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 20, padding: 24 }}>
         <T v="title" color="#fff" center>{t('countdownTitle')}</T>
         <Ring value={left / 10} size={150} stroke={10} color="#fff" track="rgba(255,255,255,0.2)"><T v="hero" color="#fff">{String(left)}</T></Ring>
-        {inc?.timeline.at(-1) ? <T v="small" color="#ffd6de" center>{inc.timeline.find((e) => e.origin === 'sensor')?.text ?? inc.timeline[0].text}</T> : null}
+        {inc?.timeline.at(-1) ? <T v="small" color="#ffd6e6" center>{inc.timeline.find((e) => e.origin === 'sensor')?.text ?? inc.timeline[0].text}</T> : null}
         {hasPin ? <PinPad dark title={t('countdownSub')} message={msg} onSubmit={submit} submitLabel={t('cancel')} /> : <Button title={t('cancel')} kind="primary" onPress={() => { dispatch({ type: 'CANCEL', pin: 'real' }); router.back(); }} />}
         <Button title={t('callNow')} kind="soft" icon="sos" onPress={() => dispatch({ type: 'TRIGGER', source: 'hold' })} />
       </View>

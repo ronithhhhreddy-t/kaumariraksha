@@ -11,8 +11,11 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@fontsource-variable/inter-tight": "^5.3.0",
+    "@fontsource-variable/plus-jakarta-sans": "^5.3.0",
     "@mother/core": "*",
     "@mother/ui-tokens": "*",
+    "@supabase/supabase-js": "2.119.2",
     "@tanstack/react-query": "^5.108.4",
     "@tanstack/react-table": "^8.21.3",
     "maplibre-gl": "^6.19.0",

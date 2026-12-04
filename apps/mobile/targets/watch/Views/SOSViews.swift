@@ -16,34 +16,44 @@ struct ActiveSOSView: View {
         }
       } else {
         ScrollView {
-          VStack(alignment: .leading, spacing: 8) {
-            HStack {
-              Label(sos.kind == "medical" ? model.t("medicalSos") : model.t("sosActive"), systemImage: sos.kind == "medical" ? "cross.case.fill" : "light.beacon.max.fill").font(.headline).foregroundStyle(Theme.accent)
+          VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 6) {
+              Circle().fill(Theme.accent).frame(width: 8, height: 8)
+              Text(sos.kind == "medical" ? model.t("medicalSos") : model.t("sosActive"))
+                .font(.system(size: 14, weight: .semibold, design: .rounded)).foregroundStyle(Theme.accent)
               Spacer()
-              Text(Date(timeIntervalSince1970: sos.startedAt / 1000), style: .timer).font(.system(.body, design: .rounded).monospacedDigit())
             }
-            Text(model.t("helpOnWay")).font(.footnote).foregroundStyle(.secondary)
+            Text(Date(timeIntervalSince1970: sos.startedAt / 1000), style: .timer)
+              .font(.system(size: 44, weight: .bold, design: .rounded).monospacedDigit())
+              .foregroundStyle(.white).lineLimit(1).minimumScaleFactor(0.6)
+            Text(model.t("helpOnWay")).font(.system(size: 13)).foregroundStyle(.secondary)
             if !dimmed {
-              ForEach(sos.steps.suffix(8)) { s in
-                HStack(alignment: .top, spacing: 6) {
-                  Image(systemName: icon(s.state)).foregroundStyle(color(s.state)).font(.footnote)
-                  Text(s.text).font(.footnote).fixedSize(horizontal: false, vertical: true)
+              VStack(alignment: .leading, spacing: 6) {
+                ForEach(sos.steps.suffix(5)) { s in
+                  HStack(alignment: .top, spacing: 8) {
+                    Image(systemName: icon(s.state)).foregroundStyle(color(s.state)).font(.system(size: 12, weight: .bold)).frame(width: 14)
+                    Text(s.text).font(.system(size: 13)).foregroundStyle(.white.opacity(0.9)).fixedSize(horizontal: false, vertical: true)
+                  }
                 }
+                if sos.steps.isEmpty { ProgressView().frame(maxWidth: .infinity) }
               }
-              if sos.steps.isEmpty { ProgressView().frame(maxWidth: .infinity) }
+              .padding(10)
+              .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Color.white.opacity(0.08)))
               let numbers = callTargets()
               ForEach(numbers, id: \.0) { n in
                 if let url = SosController.shared.callURL(n.1) {
-                  Link(destination: url) { Label("\(model.t("callNow")) · \(n.0)", systemImage: "phone.fill") }.buttonStyle(.borderedProminent).tint(Theme.success)
+                  Link(destination: url) { Label("\(model.t("callNow")) · \(n.0)", systemImage: "phone.fill").frame(maxWidth: .infinity) }
+                    .buttonStyle(.borderedProminent).tint(Theme.success)
                 } else {
-                  Label("\(n.0): \(model.t("demoBanner"))", systemImage: "phone.badge.waveform").font(.caption2).foregroundStyle(.secondary)
+                  Label("\(n.0) · \(model.t("demoBanner"))", systemImage: "phone.badge.waveform").font(.system(size: 11)).foregroundStyle(.secondary)
                 }
               }
-              Button(role: .destructive) { showPin = true } label: { Label(model.t("cancelSos"), systemImage: "xmark") }
+              Button(role: .destructive) { showPin = true } label: { Label(model.t("cancelSos"), systemImage: "lock.fill").frame(maxWidth: .infinity) }
                 .buttonStyle(.bordered)
             }
           }
         }
+        .containerBackground(LinearGradient(colors: [Color(hex: 0x3d0612), .black], startPoint: .top, endPoint: .center), for: .navigation)
         .sheet(isPresented: $showPin) { PinPadView(title: model.t("wEnterPinCancel")) { _ in showPin = false } }
       }
     }
@@ -54,8 +64,8 @@ struct ActiveSOSView: View {
     out.append((model.sos?.kind == "medical" ? "108" : "112", model.sos?.kind == "medical" ? "108" : "112"))
     return out
   }
-  private func icon(_ s: String) -> String { ["done": "checkmark.circle.fill", "queued": "clock.fill", "failed": "exclamationmark.triangle.fill", "manual": "hand.tap.fill"][s] ?? "circle.dotted" }
-  private func color(_ s: String) -> Color { ["done": Theme.success, "queued": Theme.warning, "failed": Theme.accent][s] ?? Theme.muted }
+  private func icon(_ s: String) -> String { ["done": "checkmark", "simulated": "theatermasks.fill", "queued": "clock", "running": "arrow.triangle.2.circlepath", "failed": "exclamationmark", "manual": "hand.tap.fill"][s] ?? "circle.dotted" }
+  private func color(_ s: String) -> Color { ["done": Theme.success, "simulated": Theme.info, "running": Theme.sky, "queued": Theme.warning, "manual": Theme.warning, "failed": Theme.accent][s] ?? Theme.muted }
 }
 
 struct CountdownView: View {

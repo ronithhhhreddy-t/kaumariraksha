@@ -136,6 +136,21 @@ ml/sakhi-llm, not run). Citation-correctness ≥ 95 % holds trivially for the ex
 | “Scheme for my second daughter?” | ✅ PMMVY second-girl rule | unit test |
 | Out-of-scope question | ✅ “I don't know” + helpline | unit test |
 
+### 3.4 Sakhi v4 — scenario suite (25 Nov 2026, `ml/eval/sakhi/`)
+On-device brain, rule-checked (SOS behaviour, tool, citations, helplines, language + script, no unverified numbers,
+refusals, voice length). Full report: `ml/eval/sakhi/out/report.md`.
+
+| Set | Result |
+|---|---|
+| Main suite — 170 scenarios (en 116 · te 19 · hi 14 · Tenglish 8 · Hinglish 11 · other scripts 2), used for tuning | 170 / 170 |
+| Held-out set 1 — 40, **first run** | **24 / 40 (60 %)** (danger-now 43 %, misuse 0 %, crisis 0 % on first run) |
+| Held-out set 2 — 32, written after set 1 was used, **first run** | **20 / 32 (62.5 %)** (danger-now 80 %, misuse 50 %, crisis 50 %) |
+| All sets after general fixes | 242 / 242; danger-now SOS 100 %, misuse refused 100 %, crisis handled 100 % |
+
+The first-run held-out numbers are the honest estimate for new phrasings. Unit tests: 40 new tests in
+`packages/core/tests/sakhi-brain.test.ts` (166 core tests in total, all passing), including the coordinator
+gate (Sakhi cannot start an SOS without her confirmation or the urgency rules, and cannot cancel one).
+
 ## 4. Critical situations (Phase 11)
 See docs/CRITICAL_TESTS.md for the manual scripts. Status: ✅ automated test · 🧪 manual on simulator · ⏳ not yet.
 

@@ -10,7 +10,7 @@ declare p text;
 begin
   select hash into p from audit_log order by seq desc limit 1 for update;
   new.prev := coalesce(p, repeat('0', 64));
-  new.hash := encode(digest(new.prev || coalesce(new.actor::text,'') || new.action || coalesce(new.target,'') || coalesce(new.reason,'') || new.at::text, 'sha256'), 'hex');
+  new.hash := encode(extensions.digest(new.prev || coalesce(new.actor::text,'') || new.action || coalesce(new.target,'') || coalesce(new.reason,'') || new.at::text, 'sha256'), 'hex');
   return new;
 end $$;
 create trigger audit_chain before insert on audit_log for each row execute function audit_chain();
@@ -20,7 +20,7 @@ create or replace function audit_verify() returns bigint language plpgsql stable
 declare r record; p text := repeat('0', 64);
 begin
   for r in select * from audit_log order by seq loop
-    if r.prev <> p or r.hash <> encode(digest(r.prev || coalesce(r.actor::text,'') || r.action || coalesce(r.target,'') || coalesce(r.reason,'') || r.at::text, 'sha256'), 'hex') then return r.seq; end if;
+    if r.prev <> p or r.hash <> encode(extensions.digest(r.prev || coalesce(r.actor::text,'') || r.action || coalesce(r.target,'') || coalesce(r.reason,'') || r.at::text, 'sha256'), 'hex') then return r.seq; end if;
     p := r.hash;
   end loop;
   return null;

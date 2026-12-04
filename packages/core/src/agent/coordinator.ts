@@ -4,7 +4,7 @@
 // triggers, countdown, check-ins, cancel, duress fake-cancel, ladder timing, retry queue, re-planning,
 // resume after restart, and the rule that the LLM can never start, cancel or steer an SOS.
 import type { AgentEvent, CheckIn, Effect, Env, Event, Incident, IncidentKind, Origin, PlanStep, StepStatus, TimelineEntry, TriggerSource } from './types.ts';
-import { AUTOMATIC_SOURCES } from './types.ts';
+import { AUTOMATIC_SOURCES, STOPS_LADDER, type ContactResponse } from './types.ts';
 import { buildPlan, routeNumber } from './planner.ts';
 import { acknowledge, intervalMs, startLadder, targetAt, tickLadder, type LadderContact } from '../ladder.ts';
 import type { Fix } from '../geo.ts';
@@ -25,6 +25,33 @@ function log(inc: Incident, t: number, text: string, kind: TimelineEntry['kind']
 }
 
 /** Human line for the timeline, e.g. "21:42:05 SMS to Amma — delivered". */
+/** Plain-language name of a plan step for timelines (phone, watch, server), never the internal tool name. */
+export function stepLabel(tool: string, target?: string): string {
+  const to = target ? ` ${target}` : '';
+  switch (tool) {
+    case 'share_location': return 'Live location';
+    case 'record_audio': return 'Audio evidence';
+    case 'notify_backend': return 'MOTHER:001 server alert';
+    case 'send_sms': return `SMS to${to || ' contact'}`;
+    case 'open_sms_composer': return `Message to${to || ' contact'}`;
+    case 'open_whatsapp': return `WhatsApp to${to || ' contact'}`;
+    case 'call': return `Call${to}`;
+    case 'relay_ble': return 'Bluetooth relay';
+    case 'show_compass_to_help_point': return 'Compass to nearest help';
+    case 'speak_prompt': return 'Voice announcement';
+    case 'notify_watch': return 'Apple Watch';
+    case 'siren': return 'Siren';
+    default: return tool.replace(/_/g, ' ');
+  }
+}
+/** Honest state word: an opened composer is "opened, tap Send" (not "sent"); a demo step is "simulated, nothing sent". */
+function stateWord(tool: string, state: string): string {
+  if (state === 'simulated') return 'simulated (demo, nothing sent)';
+  if (state === 'done' && (tool === 'open_sms_composer' || tool === 'open_whatsapp')) return 'opened, tap Send';
+  if (state === 'manual') return 'needs your tap';
+  if (state === 'queued') return 'waiting for signal';
+  return state === 'done' ? 'done' : state;
+}
 export const timelineLine = (e: TimelineEntry): string => `${clock(e.t)} ${e.text}`;
 
 export interface NewIncidentInput {
@@ -87,6 +114,11 @@ function activate(inc0: Incident, at: number): Reduced {
 
 const LLM_ALLOWED = new Set<AgentEvent['type']>(['LLM_TEXT']);
 
+export const RESPONSE_TEXT: Record<ContactResponse, string> = {
+  acknowledged: "I'm on it", on_my_way: 'I am on my way', contacting_services: 'I am contacting emergency services',
+  cannot_help: 'I cannot help right now', need_info: 'I need more information',
+};
+
 /** The reducer. Every event is stamped with a time and an origin. */
 export function reduce(inc: Incident, ev: Event): Reduced {
   const at = ev.at;
@@ -109,9 +141,19 @@ export function reduce(inc: Incident, ev: Event): Reduced {
       return { incident: { ...inc, trail }, effects: [] };
     }
     case 'ACK': {
-      if (!inc.ladder) return { incident: log(inc, at, `${ev.by} acknowledged`, 'ok', ev.origin), effects: [{ kind: 'persist' }] };
+      const response = ev.response ?? 'acknowledged';
+      const said = RESPONSE_TEXT[response];
+      if (!STOPS_LADDER.has(response)) {
+        if (response === 'cannot_help' && inc.ladder && !inc.ladder.ackBy) {
+          // move on now instead of waiting for the 2-minute step; the next TICK escalates
+          const ladder = { ...inc.ladder, lastStepAt: at - intervalMs(inc.env.fastDemo) };
+          return { incident: log({ ...inc, ladder }, at, `${ev.by}: “${said}” — alerting the next person now`, 'warn', ev.origin), effects: [{ kind: 'persist' }] };
+        }
+        return { incident: log(inc, at, `${ev.by}: “${said}” — escalation continues`, 'warn', ev.origin), effects: [{ kind: 'persist' }] };
+      }
+      if (!inc.ladder) return { incident: log(inc, at, `${ev.by}: “${said}”`, 'ok', ev.origin), effects: [{ kind: 'persist' }] };
       const ladder = acknowledge(inc.ladder, ev.by, at);
-      return { incident: log({ ...inc, ladder }, at, `${ev.by}: “I'm on it” — escalation stopped`, 'ok', ev.origin), effects: [{ kind: 'persist' }] };
+      return { incident: log({ ...inc, ladder }, at, `${ev.by}: “${said}” — escalation stopped`, 'ok', ev.origin), effects: [{ kind: 'persist' }] };
     }
     case 'RESOLVE': {
       const done = log({ ...inc, phase: 'resolved', endedAt: at }, at, `Resolved by ${ev.by}`, 'ok', ev.origin);
@@ -225,8 +267,8 @@ function onToolResult(inc: Incident, ev: Extract<Event, { type: 'TOOL_RESULT' }>
   const retryMs = step?.retryMs;
   const nextRetryAt = (state === 'failed' || state === 'queued') && retryMs ? at + retryMs : null;
   const env = ev.channel ? { ...inc.env, channelHistory: { ...inc.env.channelHistory, [ev.channel]: ev.ok ? 'ok' : 'fail' } } : inc.env;
-  const label = `${st.tool.replace(/_/g, ' ')}${st.target ? ` to ${st.target}` : ''}`;
-  const text = `${label} — ${state === 'done' ? 'done' : state}${ev.note ? `: ${ev.note}` : ''}${nextRetryAt ? `, retrying in ${Math.round(retryMs! / 1000)} s` : ''}`;
+  const label = stepLabel(st.tool, st.target);
+  const text = `${label} — ${stateWord(st.tool, state)}${ev.note ? `: ${ev.note}` : ''}${nextRetryAt ? `, retrying in ${Math.round(retryMs! / 1000)} s` : ''}`;
   const kind: TimelineEntry['kind'] = state === 'done' || state === 'simulated' ? 'ok' : state === 'manual' ? 'info' : 'warn';
   const next = log({ ...inc, env, steps: { ...inc.steps, [ev.stepId]: { ...st, state, note: ev.note || '', nextRetryAt, at } } }, at, text, kind, 'system');
   return { incident: next, effects: [{ kind: 'persist' }] };

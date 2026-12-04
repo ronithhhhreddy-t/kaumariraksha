@@ -6,9 +6,12 @@ import { t, L, lang, setLang, LANGS } from '../core/i18n.js';
 import { settings, setSetting, isDemo } from '../core/settings.js';
 import * as store from '../core/store.js';
 import * as alerts from '../core/alerts.js';
+import { isVisible } from '../core/sos-engine.js';
 import { spring, project, VelocityTracker } from '../core/spring.js';
 import { avatar } from './widgets.js';
 import { badgeCounts } from '../core/badges.js';
+import { NAV, navFor, searchNav } from '../nav.js';
+import * as acct from '../core/account.js';
 
 const TABS = ['shield', 'map', 'mother', 'yojana', 'sakhi'];
 let currentRoute = null;
@@ -20,36 +23,57 @@ export function applyTheme(theme = settings().theme) {
   document.documentElement.dataset.scale = settings().scale || 'normal';
 }
 
-/* ───────── tree (sidebar + drawer) ───────── */
-function treeHtml() {
+/* ───────── menu (sidebar + drawer): HOME · PROTECT · LOCATE · NURTURE · EMPOWER · ACCOUNT ───────── */
+let navQuery = '';
+let currentFocus = null;
+function navHtml() {
   const s = settings();
   const counts = badgeCounts();
   const open = s.treeOpen || {};
-  const starred = (s.starred || []).map(routeByPath).filter(Boolean);
-  const recent = (s.recent || []).map(routeByPath).filter(Boolean).slice(0, 5);
+  const sections = searchNav(navQuery);
+  const a = acct.accountLabel();
   return html`
-    <div class="tree-section-label">${icon('star', 'style="width:12px;height:12px;display:inline;vertical-align:-1px"')} ${t('starred')}</div>
-    <div class="tree-mini">${starred.map((r) => html`<a href="#${r.path}">${L(r.title)}</a>`)}</div>
-    <div class="tree-section-label">${icon('clock', 'style="width:12px;height:12px;display:inline;vertical-align:-1px"')} ${t('recent')}</div>
-    ${recent.length ? html`<div class="tree-mini">${recent.map((r) => html`<a href="#${r.path}">${L(r.title)}</a>`)}</div>` : html`<p class="tree-empty">${t('noRecent')}</p>`}
-    <div class="tree" style="margin-top:10px">
-      <a class="tree-link" href="#/home" data-path="/home">${icon('house')}<span>${L(GROUPS[0].title)}</span></a>
-      ${GROUPS.slice(1).map((g) => {
-        const items = routesInGroup(g.id);
-        const isOpen = open[g.id] !== false;
-        const groupCount = items.reduce((n, r) => n + (counts[r.path] || 0), 0);
+    <div class="side-head">
+      <a class="side-brand" href="#/home" aria-label="Kaumari Raksha home">${logoMark()}<span><b class="brand-name">MOTHER<span>:001</span></b><span class="xs muted">Kaumari Raksha</span></span></a>
+      <button class="ib sm side-collapse" data-side-collapse aria-label="${s.sidebarCollapsed ? 'Expand menu' : 'Collapse menu'}" title="Collapse menu ( [ )">${icon(s.sidebarCollapsed ? 'panel-left-open' : 'panel-left-close')}</button>
+    </div>
+    <label class="side-search">${icon('search')}<input type="search" data-nav-search placeholder="${t('search') || 'Search'} ( / )" value="${navQuery}" aria-label="Search the menu" autocomplete="off"></label>
+    <nav class="tree" aria-label="All pages" data-tree>
+      ${sections.map((sec) => {
+        const isOpen = navQuery ? true : open[sec.id] !== false;
+        const groupCount = sec.items.reduce((n, r) => n + (r.focus ? 0 : counts[r.path] || 0), 0);
+        if (sec.items.length === 1 && sec.id === 'home') {
+          const r = sec.items[0];
+          return html`<a class="tree-link top" href="${r.href}" data-path="${r.path}" data-focus-key="">${icon(r.icon)}<span>${L(r.label)}</span></a>`;
+        }
         return html`
-          <button class="tree-toggle" aria-expanded="${isOpen}" data-group="${g.id}">
-            ${icon(g.icon)}<span>${L(g.title)}</span>
-            ${groupCount && !isOpen ? html`<span class="count">${groupCount}</span>` : ''}
+          <button class="tree-toggle" aria-expanded="${isOpen}" data-group="${sec.id}">
+            ${icon(sec.icon)}<span>${L(sec.title)}</span>
+            ${groupCount && !isOpen ? html`<span class="count" aria-label="${groupCount} new">${groupCount}</span>` : ''}
             ${icon('chevron-down', 'class="chev"')}
           </button>
-          <div class="tree-children ${isOpen ? '' : 'collapsed'}" data-children="${g.id}"><div>
-            ${items.map((r) => html`<a class="tree-link" href="#${r.path}" data-path="${r.path}">${icon(r.icon)}<span>${L(r.title)}</span>${counts[r.path] ? html`<span class="count">${counts[r.path]}</span>` : ''}</a>`)}
+          <div class="tree-children ${isOpen ? '' : 'collapsed'}" data-children="${sec.id}"><div>
+            ${sec.items.map((r) => html`<a class="tree-link" href="${r.href}" data-path="${r.path}" data-focus-key="${r.focus || ''}">${icon(r.icon)}<span>${L(r.label)}</span>${!r.focus && counts[r.path] ? html`<span class="count" aria-label="${counts[r.path]} new">${counts[r.path]}</span>` : ''}</a>`)}
           </div></div>`;
       })}
+      ${sections.length ? '' : html`<p class="tree-empty">No page matches “${navQuery}”.</p>`}
+    </nav>
+    <div class="side-foot">
+      <div class="side-account">
+        ${s.photo ? html`<img class="avatar sm" src="${s.photo}" alt="">` : avatar(a.title, { size: 'sm' })}
+        <span class="grow"><b>${a.title}</b><span class="xs muted">${a.sub}</span></span>
+        <a class="ib sm" href="#/account/notifications" aria-label="Notifications">${icon('bell')}</a>
+      </div>
+      <div class="side-actions">
+        <select class="select sm" data-side-lang aria-label="Language">${LANGS.map((l) => html`<option value="${l.code}" ${l.code === lang() ? 'selected' : ''}>${l.name}</option>`)}</select>
+        <a class="ib sm" href="#/settings" aria-label="Settings">${icon('settings')}</a>
+        <a class="ib sm" href="#/help" aria-label="Help centre">${icon('circle-help')}</a>
+        ${a.mode === 'signed-in' ? html`<button class="ib sm" data-logout aria-label="Sign out">${icon('log-out')}</button>` : acct.authConfigured() ? html`<a class="ib sm" href="#/login" aria-label="Sign in">${icon('log-in')}</a>` : ''}
+      </div>
     </div>`;
 }
+const treeHtml = navHtml;
+export const logoMark = () => html`<span class="logo-mark" aria-hidden="true"><svg viewBox="0 0 48 48"><defs><linearGradient id="lm-s" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff6a88"/><stop offset="1" stop-color="#6e56cf"/></linearGradient></defs><rect width="48" height="48" rx="15" fill="url(#lm-s)"/><path d="M13 33V16l11 11 11-11v17" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`;
 
 function wireTree(root) {
   on(root, 'click', '.tree-toggle', (e, b) => {
@@ -57,8 +81,35 @@ function wireTree(root) {
     const open = b.getAttribute('aria-expanded') !== 'true';
     b.setAttribute('aria-expanded', String(open));
     root.querySelector(`[data-children="${id}"]`)?.classList.toggle('collapsed', !open);
-    setSetting('treeOpen', { ...(settings().treeOpen || {}), [id]: open });
+    if (!navQuery) setSetting('treeOpen', { ...(settings().treeOpen || {}), [id]: open });
   });
+  on(root, 'input', '[data-nav-search]', (e, i) => {
+    navQuery = i.value;
+    const pos = i.selectionStart;
+    renderChrome();
+    const again = root.querySelector('[data-nav-search]');
+    again?.focus(); again?.setSelectionRange(pos, pos);
+  });
+  on(root, 'keydown', '[data-nav-search]', (e, i) => {
+    if (e.key === 'Escape') { i.value = ''; navQuery = ''; renderChrome(); root.querySelector('[data-nav-search]')?.focus(); }
+    if (e.key === 'Enter') { const first = root.querySelector('.tree-link'); if (first) { location.hash = first.getAttribute('href'); i.blur(); } }
+    if (e.key === 'ArrowDown') { e.preventDefault(); root.querySelector('.tree-link, .tree-toggle')?.focus(); }
+  });
+  // arrow keys move between menu items; Home / End jump
+  root.addEventListener('keydown', (e) => {
+    if (!e.target.closest?.('.tree') || !['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) return;
+    const items = [...root.querySelectorAll('.tree-toggle, .tree-children:not(.collapsed) .tree-link, .tree-link.top')].filter((x) => x.offsetParent !== null);
+    const i = items.indexOf(document.activeElement);
+    const next = e.key === 'Home' ? 0 : e.key === 'End' ? items.length - 1 : Math.max(0, Math.min(items.length - 1, i + (e.key === 'ArrowDown' ? 1 : -1)));
+    if (items[next]) { e.preventDefault(); items[next].focus(); }
+  });
+  on(root, 'click', '[data-side-collapse]', () => { setSetting('sidebarCollapsed', !settings().sidebarCollapsed); applySidebar(); renderChrome(); });
+  on(root, 'change', '[data-side-lang]', (e, sel) => setLang(sel.value));
+  on(root, 'click', '[data-logout]', async () => { await acct.signOut(); toast('Signed out — your data stays on this device', 'ok', { iconName: 'log-out' }); renderChrome(); });
+}
+
+export function applySidebar() {
+  document.body.classList.toggle('side-collapsed', Boolean(settings().sidebarCollapsed));
 }
 
 /* ───────── render ───────── */
@@ -71,6 +122,7 @@ export function buildShell() {
       <aside class="sidebar" aria-label="All pages" data-sidebar></aside>
       <div class="main" data-main>
         <header class="topbar" data-topbar></header>
+        <nav class="crumbs" aria-label="Breadcrumb" data-crumbs></nav>
         <main id="view" tabindex="-1"></main>
       </div>
     </div>
@@ -83,10 +135,18 @@ export function buildShell() {
   `);
   renderChrome();
   wireTree(app.querySelector('[data-sidebar]'));
+  on(app.querySelector('[data-rail]'), 'click', '[data-side-expand]', () => { setSetting('sidebarCollapsed', false); applySidebar(); renderChrome(); });
   wireTree(app.querySelector('[data-drawer]'));
   wireDrawer();
   wireSos();
   wireTopbar();
+  applySidebar();
+  acct.onAuth(() => scheduleChrome());
+  document.addEventListener('keydown', (e) => {
+    if (e.target.closest?.('input, textarea, select, [contenteditable]')) return;
+    if (e.key === '/' && matchMedia('(min-width:1024px)').matches) { e.preventDefault(); document.querySelector('[data-sidebar] [data-nav-search]')?.focus(); }
+    if (e.key === '[') { setSetting('sidebarCollapsed', !settings().sidebarCollapsed); applySidebar(); renderChrome(); }
+  });
 
   store.subscribe('*', (name) => {
     if (['contacts', 'checkinMissed', 'smsQueue', 'applications', 'children', 'vaccineGiven', 'settings'].includes(name)) scheduleChrome();
@@ -109,7 +169,8 @@ export function renderChrome() {
   const counts = badgeCounts();
 
   app.querySelector('[data-rail]').innerHTML = String(html`
-    <a class="brand-mark" href="#/home" aria-label="MOTHER:001 home">M</a>
+    <a class="brand-mark rail-logo" href="#/home" aria-label="Kaumari Raksha home">${logoMark()}</a>
+    ${settings().sidebarCollapsed ? html`<button class="rail-btn" data-side-expand aria-label="Expand menu">${icon('panel-left-open')}<span class="tip">Expand menu</span></button>` : ''}
     ${GROUPS.slice(0, 6).map((g) => {
       const has = routesInGroup(g.id).some((r) => counts[r.path]);
       return html`<a class="rail-btn" href="#${g.path}" data-group="${g.id}" aria-label="${L(g.title)}">${icon(g.icon)}<span class="tip">${L(g.title)}</span>${has ? html`<span class="dot"></span>` : ''}</a>`;
@@ -118,11 +179,9 @@ export function renderChrome() {
     <a class="rail-btn" href="#/settings" data-group="settings" aria-label="${L(GROUPS[6].title)}">${icon('settings')}<span class="tip">${L(GROUPS[6].title)}</span></a>
   `);
 
-  app.querySelector('[data-sidebar]').innerHTML = String(html`
-    <div style="padding:8px 12px 4px"><div class="brand-name" style="font-weight:800;letter-spacing:-.02em;font-size:16px">MOTHER<span>:001</span></div><div class="xs muted">${t('tagline')}</div></div>
-    ${treeHtml()}`);
+  app.querySelector('[data-sidebar]').innerHTML = String(html`${treeHtml()}`);
   app.querySelector('[data-drawer]').innerHTML = String(html`
-    <div class="drawer-head"><div class="row"><span class="brand-mark">M</span><div><div class="brand-name" style="font-weight:800">MOTHER<span>:001</span></div><div class="xs muted">${t('tagline')}</div></div></div>
+    <div class="drawer-head"><div class="row">${logoMark()}<div><div class="brand-name" style="font-weight:800">MOTHER<span>:001</span></div><div class="xs muted">${t('tagline')}</div></div></div>
     <button class="ib sm" data-drawer-close aria-label="${t('close')}">${icon('x')}</button></div>
     ${treeHtml()}`);
 
@@ -185,18 +244,28 @@ function wireTopbar() {
 }
 
 /** Highlight the current route everywhere. */
-export function setActive(route, instant = false) {
+export function setActive(route, instant = false, focus = currentFocus) {
   currentRoute = route;
+  currentFocus = focus || null;
   const app = document.getElementById('app');
-  app.querySelectorAll('[data-path]').forEach((a) => {
-    if (a.dataset.path === route.path) a.setAttribute('aria-current', 'page');
-    else a.removeAttribute('aria-current');
+  const links = [...app.querySelectorAll('[data-path]')];
+  const exact = (a) => a.dataset.path === route.path && (a.dataset.focusKey || '') === (currentFocus || '');
+  const hasExact = links.some(exact);
+  links.forEach((a) => {
+    const cur = hasExact ? exact(a) : a.dataset.path === route.path && !a.dataset.focusKey;
+    if (cur) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   });
   app.querySelectorAll('.rail-btn').forEach((a) => a.setAttribute('aria-current', String(a.dataset.group === route.group)));
   app.querySelectorAll('.tab').forEach((a) => {
     if (a.dataset.group === route.group) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
   });
+  const crumbs = app.querySelector('[data-crumbs]');
+  if (crumbs) {
+    const hit = navFor(route.path, currentFocus);
+    const parts = [hit?.section && hit.section.id !== 'home' ? L(hit.section.title) : null, hit?.item ? L(hit.item.label) : L(route.title)].filter(Boolean);
+    crumbs.innerHTML = route.path === '/home' ? '' : String(html`<a href="#/home">${icon('house')}<span class="sr-only">Home</span></a>${parts.map((p, i) => html`<span aria-hidden="true">›</span>${i === parts.length - 1 ? html`<span aria-current="page">${p}</span>` : html`<span>${p}</span>`}`)}`);
+  }
   const tt = app.querySelector('[data-topbar-title]');
   if (tt) tt.textContent = L(route.title);
   placePuck(instant);
@@ -298,7 +367,7 @@ function wireSos() {
       btn.classList.remove('holding');
       hint.classList.remove('show');
       setHold(0);
-      alerts.trigger({ source: 'button' });
+      alerts.trigger({ source: 'hold' });
       return;
     }
     raf = requestAnimationFrame(frame);
@@ -326,11 +395,11 @@ function wireSos() {
   btn.addEventListener('pointercancel', cancel);
   btn.addEventListener('lostpointercapture', cancel);
   btn.addEventListener('contextmenu', (e) => e.preventDefault());
-  btn.addEventListener('click', () => { if (alerts.isActive() && !alerts.getActive()?.silent) alerts.trigger(); });
+  btn.addEventListener('click', () => { if (isVisible(alerts.getActive())) alerts.trigger(); });
   btn.addEventListener('keydown', (e) => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); start(); } });
   btn.addEventListener('keyup', (e) => { if (e.key === ' ' || e.key === 'Enter') cancel(); });
   alerts.onSos((inc) => {
-    const live = inc && !inc.silent;
+    const live = isVisible(inc);
     btn.querySelector('.sos-sub').textContent = live ? 'LIVE' : 'HOLD';
     btn.setAttribute('aria-label', live ? 'SOS is active — open status' : t('holdSos'));
   });

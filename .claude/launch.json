@@ -4,14 +4,92 @@
     {
       "name": "mother001",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev", "-w", "@mother/web", "--", "--port=5173", "--host=127.0.0.1", "--strictPort"],
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "-w",
+        "@mother/web",
+        "--",
+        "--port=5173",
+        "--host=127.0.0.1",
+        "--strictPort"
+      ],
       "port": 5173
     },
     {
       "name": "admin",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev", "-w", "@mother/admin", "--", "--port=5174", "--host=127.0.0.1", "--strictPort"],
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "-w",
+        "@mother/admin",
+        "--",
+        "--port=5174",
+        "--host=127.0.0.1",
+        "--strictPort"
+      ],
       "port": 5174
+    },
+    {
+      "name": "dev-api",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev:api"
+      ],
+      "port": 54321
+    },
+    {
+      "name": "mother001-localapi",
+      "runtimeExecutable": "env",
+      "runtimeArgs": [
+        "VITE_SUPABASE_URL=http://127.0.0.1:54321",
+        "VITE_SUPABASE_PUBLISHABLE_KEY=local-dev-no-auth",
+        "npm",
+        "run",
+        "dev",
+        "-w",
+        "@mother/web",
+        "--",
+        "--port=5175",
+        "--host=127.0.0.1",
+        "--strictPort"
+      ],
+      "port": 5175
+    },
+    {
+      "name": "mother001-staging",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "-w",
+        "@mother/web",
+        "--",
+        "--port=5175",
+        "--host=127.0.0.1",
+        "--strictPort"
+      ],
+      "port": 5175
+    },
+    {
+      "name": "admin-demo",
+      "runtimeExecutable": "env",
+      "runtimeArgs": [
+        "VITE_ENV=demo",
+        "VITE_SUPABASE_URL=",
+        "npm",
+        "run",
+        "dev",
+        "-w",
+        "@mother/admin",
+        "--",
+        "--port=5176",
+        "--host=127.0.0.1",
+        "--strictPort"
+      ],
+      "port": 5176
     }
   ]
 }

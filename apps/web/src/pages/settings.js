@@ -39,7 +39,7 @@ export const profile = {
             <div class="lrow"><span class="tile">${icon('house')}</span><span class="grow"><b>Home location</b><span>${s.home?.label || loc.fmtCoord(s.home)} · used for “Reached home safely”</span></span><button class="btn btn-sm btn-ghost" data-home>Use current</button></div>
           </section>
           <section class="card roomy stack">
-            <div class="card-title">${icon('heart-pulse')} Medical info for responders</div>
+            <div class="card-title" data-focus="medical">${icon('heart-pulse')} Medical info for responders</div>
             <div class="form-row">
               <label class="field"><span>Blood group</span><select class="select" data-med="blood">${['', 'A+', 'A−', 'B+', 'B−', 'AB+', 'AB−', 'O+', 'O−'].map((b) => html`<option ${s.medical.blood === b ? 'selected' : ''} value="${b}">${b || 'Not set'}</option>`)}</select></label>
               <label class="field"><span>Allergies</span><input class="input" data-med="allergies" value="${s.medical.allergies}" maxlength="120"></label>

@@ -1,0 +1,93 @@
+{
+  "at": "2026-11-27T04:01:50.472Z",
+  "total": 59,
+  "passed": 55,
+  "byPart": {
+    "brief": {
+      "n": 14,
+      "pass": 14
+    },
+    "safety": {
+      "n": 12,
+      "pass": 12
+    },
+    "independent": {
+      "n": 33,
+      "pass": 29
+    }
+  },
+  "byLang": {
+    "en": {
+      "n": 36,
+      "pass": 33
+    },
+    "te": {
+      "n": 6,
+      "pass": 5
+    },
+    "hi": {
+      "n": 7,
+      "pass": 7
+    },
+    "te-rom": {
+      "n": 5,
+      "pass": 5
+    },
+    "hi-rom": {
+      "n": 5,
+      "pass": 5
+    }
+  },
+  "features": 56,
+  "failures": [
+    {
+      "id": "independent-33",
+      "part": "independent",
+      "lang": "en",
+      "text": "How do I report harassment on the map?",
+      "intent": "public",
+      "opened": "vault",
+      "pass": false,
+      "fails": [
+        "PIN screen opened without saying it asks for the PIN",
+        "opened vault, expected report"
+      ]
+    },
+    {
+      "id": "independent-34",
+      "part": "independent",
+      "lang": "en",
+      "text": "Is there a way to share my trip live?",
+      "intent": "app_help",
+      "opened": "walk",
+      "pass": false,
+      "fails": [
+        "opened walk, expected trips"
+      ]
+    },
+    {
+      "id": "independent-36",
+      "part": "independent",
+      "lang": "en",
+      "text": "How do I check for a hidden tracker?",
+      "intent": "cyber",
+      "opened": null,
+      "pass": false,
+      "fails": [
+        "opened nothing, expected tracker-scan"
+      ]
+    },
+    {
+      "id": "independent-54",
+      "part": "independent",
+      "lang": "te",
+      "text": "ప్రభుత్వ పథకాలు ఎక్కడ చూడాలి?",
+      "intent": "scheme",
+      "opened": null,
+      "pass": false,
+      "fails": [
+        "opened nothing, expected schemes"
+      ]
+    }
+  ]
+}

@@ -8,30 +8,69 @@ struct HomeView: View {
   @Environment(\.isLuminanceReduced) private var dimmed
   @State private var askAlerts = false
 
+  // Glanceable, OLED-dark (watch reference): readiness ring + status top, the hold-to-SOS disc in the middle,
+  // two plain facts at the bottom. Nothing personal is shown (no names, no places).
   var body: some View {
-    VStack(spacing: 6) {
-      HStack(spacing: 6) {
-        Circle().fill(model.readinessColor).frame(width: 8, height: 8).accessibilityHidden(true)
-        Text(model.statusLine).font(.system(size: 12, weight: .medium)).foregroundStyle(.secondary).lineLimit(2).minimumScaleFactor(0.8)
+    VStack(spacing: 4) {
+      HStack(alignment: .top) {
+        ReadinessRing(value: model.context.readiness).frame(width: 30, height: 30)
+        Spacer()
+        VStack(alignment: .trailing, spacing: 0) {
+          Text(model.sos?.phase == "active" ? model.t("sosActive") : model.t("protected"))
+            .font(.system(size: 15, weight: .semibold, design: .rounded))
+            .foregroundStyle(model.sos?.phase == "active" ? Theme.accent : .white)
+          Text(model.phoneReachable ? model.t("phoneConnected") : model.t("phoneUnreachable"))
+            .font(.system(size: 11, weight: .medium)).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.7)
+        }
       }
       .accessibilityElement(children: .combine)
+      if let j = model.context.journey { JourneyStrip(journey: j) }
       SOSRing(title: model.t("wHoldSos"), silent: false) { SosController.shared.start(source: "hold") }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .opacity(dimmed ? 0.6 : 1)
+        .opacity(dimmed ? 0.55 : 1)
       if askAlerts {
         Button { Task { await Notifications.requestPermission(); SosController.shared.requestLocationPermission(); askAlerts = await Notifications.needsPermission() } } label: {
           Label(model.t("wAllowAlerts"), systemImage: "bell.badge").font(.system(size: 12, weight: .semibold))
         }
         .buttonStyle(.bordered)
         .accessibilityHint(model.t("wAllowAlertsWhy"))
-      }
-      if model.context.demoMode {
-        Text(model.t("demoBanner")).font(.system(size: 10)).foregroundStyle(Theme.warning).multilineTextAlignment(.center).lineLimit(2)
+      } else if model.context.demoMode {
+        Text(model.t("demoBanner")).font(.system(size: 10, weight: .medium)).foregroundStyle(Theme.warning).multilineTextAlignment(.center).lineLimit(1).minimumScaleFactor(0.7)
       }
     }
-    .padding(.horizontal, 4)
+    .padding(.horizontal, 6)
     .task { askAlerts = await Notifications.needsPermission() || SosController.shared.locationNeedsPermission }
-    .containerBackground(Theme.gradient("rose").opacity(0.55), for: .tabView)
+    .containerBackground(Color.black, for: .tabView)
+  }
+}
+
+/// One line for a journey running on the phone: status, time left, arrival time (and the place only if allowed).
+struct JourneyStrip: View {
+  let journey: WatchJourney
+  var body: some View {
+    let asking = journey.status == "asking"
+    HStack(spacing: 4) {
+      Image(systemName: asking ? "exclamationmark.triangle.fill" : journey.protected ? "shield.lefthalf.filled" : "location.fill")
+        .foregroundStyle(asking ? Theme.warning : Color.green)
+      Text(asking ? "Are you safe? Check phone" : "\(journey.leftMin) min · ETA \(journey.eta)\(journey.dest.map { " · \($0)" } ?? "")")
+        .font(.system(size: 12, weight: .semibold, design: .rounded)).lineLimit(1).minimumScaleFactor(0.7)
+    }
+    .accessibilityElement(children: .combine)
+    .accessibilityLabel(asking ? "Journey check: are you safe? Answer on your phone" : "Journey, \(journey.leftMin) minutes left, arriving \(journey.eta)\(journey.protected ? ", protected" : "")")
+  }
+}
+
+/// Activity-style readiness ring: warm gradient arc on a dim track (how ready the phone setup is, 0…1).
+struct ReadinessRing: View {
+  let value: Double
+  var body: some View {
+    ZStack {
+      Circle().stroke(Theme.accent.opacity(0.22), lineWidth: 5)
+      Circle().trim(from: 0, to: max(0.02, min(1, value)))
+        .stroke(AngularGradient(colors: [Color(hex: 0xe5254f), Color(hex: 0xff7a45), Color(hex: 0xffb020)], center: .center), style: StrokeStyle(lineWidth: 5, lineCap: .round))
+        .rotationEffect(.degrees(-90))
+    }
+    .accessibilityLabel("Readiness \(Int(value * 100)) percent")
   }
 }
 
@@ -51,14 +90,18 @@ struct SOSRing: View {
     GeometryReader { geo in
       let size = min(geo.size.width, geo.size.height)
       ZStack {
-        Circle().fill(silent ? AnyShapeStyle(Theme.surface2) : AnyShapeStyle(Theme.gradient("rose")))
-        Circle().stroke(Color.white.opacity(0.15), lineWidth: 8)
-        Circle().trim(from: 0, to: progress).stroke(Color.white, style: StrokeStyle(lineWidth: 8, lineCap: .round)).rotationEffect(.degrees(-90))
-        VStack(spacing: 2) {
-          Image(systemName: silent ? "bell.slash.fill" : "sos").font(.system(size: size * 0.22, weight: .bold))
-          Text(pressing ? "\(max(1, Int(holdSeconds) - ticks))" : title).font(.system(size: pressing ? size * 0.16 : 12, weight: .semibold)).multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.5).padding(.horizontal, size * 0.14)
+        Circle().fill(silent ? AnyShapeStyle(Theme.surface2) : AnyShapeStyle(RadialGradient(colors: [Color(hex: 0x3d0612), Color.black], center: .center, startRadius: 0, endRadius: size * 0.55)))
+        Circle().inset(by: 5).stroke(Theme.accent.opacity(0.28), lineWidth: 10)
+        Circle().inset(by: 5).trim(from: 0, to: progress)
+          .stroke(AngularGradient(colors: [Color(hex: 0xe5254f), Color(hex: 0xff7a45), Color(hex: 0xe5254f)], center: .center), style: StrokeStyle(lineWidth: 10, lineCap: .round))
+          .rotationEffect(.degrees(-90))
+        VStack(spacing: 3) {
+          Text(pressing ? "\(max(1, Int(holdSeconds) - ticks))" : "SOS")
+            .font(.system(size: size * (pressing ? 0.34 : 0.26), weight: .heavy, design: .rounded))
+            .foregroundStyle(pressing ? Theme.accent : .white)
+            .contentTransition(.numericText())
+          Text(pressing ? " " : title).font(.system(size: 11, weight: .semibold)).foregroundStyle(.secondary).multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.6).padding(.horizontal, size * 0.18)
         }
-        .foregroundStyle(.white)
       }
       .frame(width: size, height: size)
       .scaleEffect(pressing && !reduceMotion ? 0.94 : 1)

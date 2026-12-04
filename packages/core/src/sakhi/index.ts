@@ -190,3 +190,17 @@ const toCitation = (c: Chunk): Citation => ({ id: c.id, cite: c.cite, link: c.li
 export function discouragesHelp(text: string): boolean {
   return /(don'?t|do not|no need to|never)\s+(call|contact|go to|tell)\s+(the\s+)?(police|112|181|helpline|anyone|doctor|hospital)/i.test(text);
 }
+
+/* ───────── v4: the on-device Sakhi brain (no network, no third-party AI) ─────────
+   lang → urgency → safety → dialogue → intent → library / tools → reply in her language and script.
+   The v3 ask() above stays for older callers and tests. */
+export { createSakhi, turn, newSession, type SakhiReply, type SakhiSession, type SakhiIntent, type BrainOptions, type SosCard, type Ask, type Citation as SakhiCitation } from './brain.ts';
+export { detectLang, transliterate, inUserScript, speechLocale, type LangInfo } from './lang.ts';
+export { concepts, expandQuery, type Concept } from './lexicon.ts';
+export { detectUrgency, type Urgency, type UrgencyLevel } from './urgency.ts';
+export { checkInput, checkOutput, allowedNumbers, forVoice, maskPII, type SafetyFlag } from './safety.ts';
+export { search, warmSearch, type Hit } from './search.ts';
+export { corpus, chunkById, type KChunk, type Topic } from './knowledge.ts';
+export { TOOLS, validateProposal, propose, type SakhiTool, type ToolProposal, type ToolSpec } from './tools.ts';
+export { PHRASES, CHIPS, say } from './phrases.ts';
+export { APP_FEATURES, featureById, matchFeature, whereIs, GUIDE_GROUPS, configureAppGuide, isFeatureAvailable, featureName, type AppFeature, type GuideView } from './app-guide.ts';

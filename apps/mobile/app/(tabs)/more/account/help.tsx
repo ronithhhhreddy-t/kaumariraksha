@@ -1,0 +1,44 @@
+// Help Centre: short answers to the questions that matter in a crisis, the helplines, and where to read more.
+import { useState } from 'react';
+import { Pressable, View } from 'react-native';
+import { useRouter } from 'expo-router';
+import { Card, T, Row, Button, Icon } from '../../../../src/ui';
+import { Page, Divider, Line, useDial } from '../../../../src/nav/kit';
+import { useT, useTheme } from '../../../../src/theme';
+import { IOS } from '../../../../src/platform/os';
+
+export default function Help() {
+  const router = useRouter();
+  const { tr } = useT();
+  const { c } = useTheme();
+  const dial = useDial();
+  const [open, setOpen] = useState(0);
+  const faq: [string, string][] = [
+    [tr('How do I send an SOS?', 'SOS ఎలా పంపాలి?', 'SOS कैसे भेजें?'), tr(IOS ? 'Hold the red SOS button for 3 seconds — on the home screen, the bar above the tabs, or your Apple Watch. Your location goes to your trusted contacts and, if nobody says “on my way”, the next person is alerted every 2 minutes.' : 'Hold the red SOS button for 3 seconds — on the home screen or the bar above the tabs. Your location goes to your trusted contacts and, if nobody says “on my way”, the next person is alerted every 2 minutes.', 'SOS బటన్‌ను 3 సెకన్లు నొక్కి ఉంచండి. మీ స్థానం కాంటాక్టులకు వెళ్తుంది; ఎవరూ స్పందించకపోతే ప్రతి 2 నిమిషాలకు తదుపరివారికి.', 'लाल SOS बटन 3 सेकंड दबाए रखें। आपकी जगह संपर्कों को जाती है; कोई जवाब न दे तो हर 2 मिनट में अगले को।')],
+    [tr('Someone is forcing me to cancel', 'ఎవరో రద్దు చేయమని బలవంతం చేస్తున్నారు', 'कोई रद्द करने को मजबूर कर रहा है'), tr('Type your SOS (duress) PIN instead of your normal PIN. The screen says “cancelled” but the SOS continues silently.', 'సాధారణ PINకు బదులు SOS PIN టైప్ చేయండి. రద్దయినట్టు కనిపిస్తుంది కానీ SOS కొనసాగుతుంది.', 'सामान्य PIN की जगह SOS PIN डालें। रद्द दिखेगा पर SOS चुपचाप चलता रहेगा।')],
+    [tr('Why do I have to tap Send?', 'పంపు ఎందుకు నొక్కాలి?', 'भेजें क्यों दबाना पड़ता है?'), tr(IOS ? 'iPhone never lets an app send an SMS or place a call by itself. The app opens the message ready to go; you tap once. It says “composer opened”, not “delivered”, because only the network can confirm delivery.' : 'Android lets only the default SMS app send messages by itself, and MOTHER:001 does not take over your SMS app. The app opens the message ready to go; you tap once. It says “composer opened”, not “delivered”, because only the network can confirm delivery.', IOS ? 'ఐఫోన్ యాప్‌ను స్వయంగా SMS పంపనివ్వదు. ఒక్క టాప్ చాలు.' : 'Androidలో డిఫాల్ట్ SMS యాప్ మాత్రమే స్వయంగా పంపగలదు. ఒక్క టాప్ చాలు.', IOS ? 'आईफ़ोन ऐप को खुद SMS भेजने नहीं देता। एक टैप काफ़ी है।' : 'Android में सिर्फ़ डिफ़ॉल्ट SMS ऐप खुद भेज सकता है। एक टैप काफ़ी है।')],
+    [tr('Does it work without internet?', 'ఇంటర్నెట్ లేకుండా పనిచేస్తుందా?', 'क्या बिना इंटरनेट चलता है?'), tr('Yes: SOS by SMS, GPS, Sakhi, helplines, the vault and downloaded maps all work offline.', 'అవును: SMS SOS, GPS, సఖి, హెల్ప్‌లైన్లు, వాల్ట్ ఆఫ్‌లైన్‌లో పనిచేస్తాయి.', 'हाँ: SMS SOS, GPS, सखी, हेल्पलाइन, वॉल्ट ऑफ़लाइन चलते हैं।')],
+    [tr('Is Sakhi a real person?', 'సఖి నిజమైన వ్యక్తా?', 'क्या सखी असली इंसान है?'), tr('No. Sakhi is an assistant that runs entirely on your phone. It quotes laws and schemes with sources, never diagnoses, and points you to people who can help.', 'కాదు. సఖి మీ ఫోన్‌లోనే నడిచే సహాయకురాలు.', 'नहीं। सखी आपके फ़ोन पर चलने वाली सहायक है।')],
+  ];
+  return (
+    <Page title={tr('Help Centre', 'సహాయ కేంద్రం', 'सहायता केंद्र')}>
+      <Card style={{ backgroundColor: c.accentSoft, borderColor: 'transparent' }}>
+        <T w="bold">{tr('In danger right now?', 'ఇప్పుడు ప్రమాదంలో ఉన్నారా?', 'अभी खतरे में हैं?')}</T>
+        <Row><Button kind="accent" title="112" icon="phone.fill" onPress={() => dial('112')} style={{ flex: 1 }} /><Button kind="soft" title={tr('181 Women', '181 మహిళలు', '181 महिला')} onPress={() => dial('181')} style={{ flex: 1 }} /></Row>
+      </Card>
+      <Card style={{ paddingVertical: 6 }}>
+        {faq.map(([q, a], i) => (
+          <View key={q}>{i ? <Divider /> : null}
+            <Pressable onPress={() => setOpen(open === i ? -1 : i)} accessibilityRole="button" accessibilityState={{ expanded: open === i }} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 12 }}>
+              <T w="semi" style={{ flex: 1 }}>{q}</T>
+              <View style={{ transform: [{ rotate: open === i ? '90deg' : '0deg' }] }}><Icon name="chevron.right" size={12} color={c.muted} /></View>
+            </Pressable>
+            {open === i ? <T v="small" color={c.ink2} style={{ paddingBottom: 12 }}>{a}</T> : null}
+          </View>
+        ))}
+      </Card>
+      <Line boxed icon="phone.fill" title={tr('All helplines', 'అన్ని హెల్ప్‌లైన్లు', 'सभी हेल्पलाइन')} onPress={() => router.navigate('/(tabs)/sakhi/helplines', { withAnchor: true })} />
+      <Line boxed icon="info.circle" title={tr('About, limitations & privacy', 'పరిమితులు, గోప్యత', 'सीमाएँ और निजता')} onPress={() => router.push('/settings/about')} />
+    </Page>
+  );
+}

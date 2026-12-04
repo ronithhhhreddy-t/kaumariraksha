@@ -1,10 +1,5 @@
-// Native stack inside the "map" tab: large titles, translucent header (Liquid Glass on iOS 26+).
-import { Stack } from 'expo-router';
-import { useTheme, fonts } from '../../../src/theme';
+// Native stack inside the "map" tab (shared options: src/nav/tab-stack.tsx).
+import { TabStack, tabStackSettings } from '../../../src/nav/tab-stack';
 
-export default function Layout() {
-  const { c } = useTheme();
-  return (
-    <Stack screenOptions={{ headerLargeTitle: true, headerTransparent: true, headerShadowVisible: false, headerLargeTitleShadowVisible: false, headerTintColor: c.accent, headerTitleStyle: { fontFamily: fonts.uiBold, color: c.ink }, headerLargeTitleStyle: { fontFamily: fonts.uiXBold, color: c.ink }, contentStyle: { backgroundColor: c.bg } }} />
-  );
-}
+export const unstable_settings = tabStackSettings;
+export default TabStack;

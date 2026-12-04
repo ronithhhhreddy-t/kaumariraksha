@@ -8,13 +8,13 @@ import { useT, useTheme } from '../../../src/theme';
 
 const TO: Record<string, string> = { police: 'The Station House Officer, ____ Police Station', posh: 'The Presiding Officer, Internal Committee (POSH Act 2013, s.9), ____', dv: 'The Protection Officer, ____ District (PWDVA 2005, s.12)', cyber: 'National Cyber Crime Reporting Portal (cybercrime.gov.in) / 1930', ncw: 'National Commission for Women' };
 export default function Complaint() {
-  const { kind: k0 } = useLocalSearchParams<{ kind?: string }>();
+  const { kind: k0, what: what0 } = useLocalSearchParams<{ kind?: string; what?: string }>();
   const { tr } = useT();
   const { c } = useTheme();
   const name = useStore((s) => s.profile.name);
   const phone = useStore((s) => s.profile.phone);
   const [kind, setKind] = useState(k0 ?? 'police');
-  const [what, setWhat] = useState('');
+  const [what, setWhat] = useState(what0 ?? '');
   const [when, setWhen] = useState('');
   const [where, setWhere] = useState('');
   const [who, setWho] = useState('');

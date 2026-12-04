@@ -10,6 +10,7 @@ const sakhiP = () => import('./pages/sakhi.js');
 const vaultP = () => import('./pages/vault.js');
 const settingsP = () => import('./pages/settings.js');
 const homeP = () => import('./pages/home.js');
+const accountP = () => import('./pages/account.js');
 
 export const GROUPS = [
   { id: 'home', path: '/home', icon: 'house', grad: 'g-sky', title: { en: 'Home', te: 'హోమ్', hi: 'होम' } },
@@ -77,8 +78,8 @@ export const ROUTES = [
     { en: 'Log the vehicle, watch the route, get reached-safely alerts', te: 'వాహనం నమోదు, మార్గ పర్యవేక్షణ, సురక్షితంగా చేరిన సమాచారం', hi: 'वाहन दर्ज करें, रास्ते पर नज़र, सुरक्षित पहुँचने की सूचना' },
     () => mapP().then((m) => m.trip), { status: 'demo' }),
   R('/map/route', 'map', 'route', { en: 'Safer route', te: 'సురక్షిత మార్గం', hi: 'सुरक्षित रास्ता' },
-    { en: 'Routes ranked by safety, not just speed', te: 'వేగం మాత్రమే కాదు, భద్రత ఆధారంగా మార్గాలు', hi: 'सिर्फ़ रफ़्तार नहीं, सुरक्षा के हिसाब से रास्ते' },
-    () => mapP().then((m) => m.route), { status: 'demo' }),
+    { en: 'Real road routes with time, traffic and a safety check for each', te: 'సమయం, ట్రాఫిక్, భద్రత చెక్‌తో నిజమైన రోడ్ మార్గాలు', hi: 'समय, ट्रैफ़िक और सुरक्षा जाँच के साथ असली सड़क रास्ते' },
+    () => mapP().then((m) => m.route)),
   R('/map/safe-spaces', 'map', 'store', { en: '24×7 safe spaces', te: '24×7 సురక్షిత ప్రదేశాలు', hi: '24×7 सुरक्षित स्थान' },
     { en: 'Shops, pharmacies and hospitals that welcome you in', te: 'మిమ్మల్ని లోపలికి ఆహ్వానించే షాపులు, ఫార్మసీలు', hi: 'दुकानें और फ़ार्मेसी जो आपको अंदर आने देती हैं' },
     () => mapP().then((m) => m.safeSpaces)),
@@ -148,6 +149,9 @@ export const ROUTES = [
   R('/sakhi/safety-plan', 'sakhi', 'life-buoy', { en: 'DV safety plan', te: 'గృహహింస భద్రత ప్రణాళిక', hi: 'घरेलू हिंसा सुरक्षा योजना' },
     { en: 'An escape checklist kept only inside the vault', te: 'వాల్ట్‌లో మాత్రమే ఉండే తప్పించుకునే జాబితా', hi: 'सिर्फ़ वॉल्ट में रखी बचाव सूची' },
     () => sakhiP().then((m) => m.safetyPlan)),
+  R('/sakhi/legal', 'sakhi', 'scale', { en: 'Legal library', te: 'చట్టాల గ్రంథాలయం', hi: 'कानूनी पुस्तकालय' },
+    { en: 'Plain-language summaries of the laws that protect you — each with its section and source', te: 'మిమ్మల్ని రక్షించే చట్టాల సులభ సారాంశాలు — సెక్షన్, ఆధారంతో', hi: 'आपकी रक्षा करने वाले कानूनों का सरल सार — धारा और स्रोत के साथ' },
+    () => accountP().then((m) => m.legal)),
   R('/vault', 'sakhi', 'folder-lock', { en: 'Vault', te: 'వాల్ట్', hi: 'वॉल्ट' },
     { en: 'Hidden evidence with SHA-256 hashes and a court-ready dossier', te: 'SHA-256 హాష్‌తో దాచిన సాక్ష్యాలు, కోర్టుకు సిద్ధమైన దస్త్రం', hi: 'SHA-256 हैश वाले छिपे सबूत और अदालत के लिए दस्तावेज़' },
     () => vaultP().then((m) => m.vault)),
@@ -171,6 +175,20 @@ export const ROUTES = [
   R('/settings/about', 'settings', 'info', { en: 'About & feature status', te: 'గురించి & ఫీచర్ స్థితి', hi: 'जानकारी और फ़ीचर स्थिति' },
     { en: 'Every feature and whether it works today', te: 'ప్రతి ఫీచర్, అది ఇప్పుడు పనిచేస్తుందా', hi: 'हर फ़ीचर और क्या वह अभी काम करता है' },
     () => settingsP().then((m) => m.about)),
+
+  // ── Account (v4)
+  R('/account/notifications', 'settings', 'bell', { en: 'Notifications', te: 'నోటిఫికేషన్లు', hi: 'सूचनाएँ' },
+    { en: 'Reminders, check-ins, SOS updates and messages from your account', te: 'రిమైండర్లు, చెక్-ఇన్‌లు, SOS సమాచారం', hi: 'रिमाइंडर, चेक-इन, SOS अपडेट' },
+    () => accountP().then((m) => m.notifications)),
+  R('/help', 'settings', 'life-buoy', { en: 'Help centre', te: 'సహాయ కేంద్రం', hi: 'सहायता केंद्र' },
+    { en: 'How SOS works, privacy, what the app cannot do, and who to call', te: 'SOS ఎలా పనిచేస్తుంది, గోప్యత, ఎవరికి కాల్ చేయాలి', hi: 'SOS कैसे काम करता है, गोपनीयता, किसे कॉल करें' },
+    () => accountP().then((m) => m.help)),
+  R('/login', 'settings', 'log-in', { en: 'Sign in', te: 'సైన్ ఇన్', hi: 'साइन इन' }, { en: '', te: '', hi: '' },
+    () => accountP().then((m) => m.login), { hidden: true, bare: true, public: true }),
+  R('/welcome', 'settings', 'sparkles', { en: 'Welcome', te: 'స్వాగతం', hi: 'स्वागत' }, { en: '', te: '', hi: '' },
+    () => accountP().then((m) => m.welcome), { hidden: true, bare: true, public: true }),
+  R('/track/:token', 'map', 'map-pin', { en: 'Live location', te: 'లైవ్ లొకేషన్', hi: 'लाइव लोकेशन' }, { en: '', te: '', hi: '' },
+    () => accountP().then((m) => m.track), { hidden: true, bare: true, public: true, external: true }),
 
   // ── Hidden entries
   R('/calc', 'settings', 'calculator', { en: 'Calculator', te: 'క్యాలిక్యులేటర్', hi: 'कैलकुलेटर' }, { en: '', te: '', hi: '' },

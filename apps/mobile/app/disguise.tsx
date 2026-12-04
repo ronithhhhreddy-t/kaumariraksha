@@ -22,7 +22,7 @@ function usePinGate() {
   return async (candidate: string): Promise<'opened' | 'decoy-ok' | 'wrong'> => {
     if (!/^\d{4,6}$/.test(candidate)) return 'wrong';
     const r = await verifyPin(candidate);
-    if (r === 'real') { setUnlocked(true); router.replace('/(tabs)/shield'); return 'opened'; }
+    if (r === 'real') { setUnlocked(true); router.replace('/(tabs)/home'); return 'opened'; }
     if (r === 'duress') { trigger('duress-pin', { silent: true, origin: 'user' }); return 'decoy-ok'; }
     return 'wrong';
   };

@@ -7,6 +7,7 @@ import intentW from './weights/intent.ts';
 import { checkScam, type ScamResult, type ScamFlag } from '../scam-rules.ts';
 import { matchKeyword } from '../voice-match.ts';
 import { DANGER_SIGNS } from '../data/health.js';
+import { concepts } from '../sakhi/lexicon.ts';
 
 export { LinearModel, type LinearModelFile } from './linear.ts';
 export { featurize, normText } from './featurize.ts';
@@ -63,7 +64,7 @@ export function classifyScam(text: string): ScamCheck {
   if (rank[rules.verdict] > rank[verdict]) verdict = rules.verdict;
   const title = label === 'safe' ? rules.title : SCAM_LABEL_TEXT[label];
   const advice = label === 'safe' && verdict !== 'unclear' ? rules.advice : SCAM_ADVICE[label];
-  return { verdict, title, advice, flags, label, p: top.p, source: 'model', call: '1930' };
+  return { verdict, title, advice, flags, phrases: rules.phrases, label, p: top.p, source: 'model', call: '1930' };
 }
 
 /* ───────── danger-sign parser (NOT a diagnosis) ───────── */
@@ -97,7 +98,9 @@ export function parseDangerSigns(text: string, opts: { pregnantOrInfant?: boolea
 }
 
 /* ───────── Sakhi intent ───────── */
-export type Intent = 'emergency_now' | 'legal_dv' | 'legal_workplace' | 'legal_other' | 'scheme' | 'health_danger' | 'health_general' | 'scam' | 'safety_plan' | 'help_point' | 'greeting' | 'out_of_scope';
+export type Intent = 'emergency_now' | 'legal_dv' | 'legal_workplace' | 'legal_other' | 'scheme' | 'health_danger' | 'health_general' | 'scam' | 'safety_plan' | 'help_point' | 'greeting' | 'out_of_scope'
+  // v4 classes (ml/text/data.ts)
+  | 'mental_health' | 'cyber' | 'child_safety' | 'app_help' | 'legal_process' | 'public_harassment';
 const INTENT_RULES: [Intent, RegExp][] = [
   ['emergency_now', /(following me|attacking|kidnap|help me now|save me|bachao|kapadandi|కాపాడండి|बचाओ|he will kill|trying to (rape|kill)|locked me|beating me now)/i],
   ['scam', /(otp|upi|digital arrest|lottery|kyc|cbi|courier|parcel|scam|fraud|investment|loan app|sextort)/i],
@@ -111,11 +114,18 @@ const INTENT_RULES: [Intent, RegExp][] = [
   ['safety_plan', /(safety plan|leave home|escape|go bag|plan to leave)/i],
   ['greeting', /^(hi|hello|namaste|namaskaram|hey|నమస్కారం|नमस्ते)\b/i],
 ];
+/** Intent model input: the text plus language-independent concept tokens from the Sakhi lexicon
+ *  ("భర్త", "pati" and "husband" all add "kxhusband"), so one example in English also teaches Telugu and
+ *  Hindi. The SAME function is used by ml/text/train.ts, so training and inference match. */
+export function intentText(text: string): string {
+  const ks = [...concepts(text).keys()].map((k) => `kx${k.replace(/_/g, '')}`);
+  return ks.length ? `${text} ${ks.join(' ')} ${ks.join(' ')}` : text;
+}
 export function classifyIntent(text: string): { intent: Intent; p: number; source: 'model' | 'rules' } {
   // Emergency phrases are always caught by the rule first — a model must never be the reason an emergency is missed.
   if (INTENT_RULES[0][1].test(text)) return { intent: 'emergency_now', p: 1, source: 'rules' };
   const m = getModel('intent');
-  if (m) { const t = m.predict(text); if (t.p >= 0.45) return { intent: t.label as Intent, p: t.p, source: 'model' }; }
+  if (m) { const t = m.predict(intentText(text)); if (t.p >= 0.45) return { intent: t.label as Intent, p: t.p, source: 'model' }; }
   for (const [intent, re] of INTENT_RULES) if (re.test(text)) return { intent, p: 0.6, source: 'rules' };
   return { intent: 'out_of_scope', p: 0.5, source: 'rules' };
 }

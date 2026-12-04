@@ -212,3 +212,16 @@ describe('incident summary', () => {
     for (const f of ['Who:', 'Where:', 'When:', 'What was detected:', 'Route:', 'Last check-in:', 'Shared with:']) expect(s).toContain(f);
   });
 });
+
+describe('user-facing timeline wording (redesign, 27 Nov 2026)', () => {
+  it('step results read in plain language: no tool names, "opened" is not "sent", demo says nothing was sent', () => {
+    let inc = make({ env: env({ canAutoSms: false }) }).incident;
+    const ids = inc.plan.steps.map((s) => s.id);
+    inc = dispatch(inc, { type: 'TOOL_RESULT', stepId: 'sms-0', ok: true }, T0 + 500, 'system').incident;
+    for (const id of ids.filter((x) => x !== 'sms-0')) inc = dispatch(inc, { type: 'TOOL_RESULT', stepId: id, ok: true, state: 'simulated' }, T0 + 800, 'system').incident;
+    const lines = inc.timeline.filter((e) => e.kind !== 'plan').map((e) => e.text);
+    for (const l of lines) expect(l, l).not.toMatch(/open sms composer|open whatsapp|share location|record audio|notify backend|speak prompt|notify watch|_/);
+    expect(lines.some((l) => /Message to Amma — opened, tap Send/.test(l))).toBe(true);
+    expect(lines.some((l) => /simulated \(demo, nothing sent\)/.test(l))).toBe(true);
+  });
+});
