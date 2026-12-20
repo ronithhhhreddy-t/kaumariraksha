@@ -5,7 +5,7 @@ to its **code**, **automated test**, **screenshot** and **demo-video segment**.
 
 - Repository tag: `phase2-final`. One command runs every test: `npm run test:phase2` (exit 0).
 - Full logs: [`docs/evidence/test-phase2.log`](docs/evidence/test-phase2.log), [`docs/evidence/test-coverage.log`](docs/evidence/test-coverage.log), [`docs/evidence/test-summary.txt`](docs/evidence/test-summary.txt), [`docs/evidence/r4-live-api-demo.txt`](docs/evidence/r4-live-api-demo.txt).
-- Screenshots: [`screenshots/`](screenshots/): `android/` (real phone, Android 17), `ios/` (iPhone 18 Pro Max simulator, iOS 27.2), `watchos/` (Apple Watch Series 12 simulator, watchOS 27.2), `admin-portal/`, `android-telugu-hindi/`, `android-extra/`, `tests/`.
+- Screenshots: `screenshots/`, submitted separately as **screenshots.zip** (kept out of git to keep the repo small; the paths below are inside that zip): `android/` (real phone, Android 17), `ios/` (iPhone 18 Pro Max simulator, iOS 27.2), `watchos/` (Apple Watch Series 12 simulator, watchOS 27.2), `admin-portal/`, `android-telugu-hindi/`, `android-extra/`, `tests/`.
 - Personal data on the real-phone screenshots (owner name, contact names, location) is blacked out for blind evaluation. Every account in the tests is synthetic.
 
 ## Results at a glance (run on 20 Dec 2026)

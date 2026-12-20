@@ -48,3 +48,17 @@ supabase/.temp/
 
 # older design-iteration screenshots (kept locally; submission screenshots live in screenshots/)
 docs/screenshots/
+
+# Binary evidence kept out of git so the submission zip stays small.
+# Screenshots are submitted as screenshots.zip and the docs as HWA26-LD9B_docs.pdf.
+screenshots/
+docs/**/*.png
+docs/**/*.jpg
+docs/**/*.jpeg
+docs/**/*.webp
+docs/*.pdf
+demo-video/**/*.png
+demo-video/**/*.mp3
+demo-video/**/*.wav
+film/assets/
+ml/eval/**/*.wav

@@ -10,7 +10,7 @@ An offline-first safety and care companion for women in rural Andhra Pradesh and
 - **R4 Security:** roles (woman user, trusted contact, admin) with 403 for the wrong role, strict validation, 429 rate limits, scrypt hashing, owner-only Postgres RLS, and a tamper-resistant audit log.
 - **R5 Accessibility:** a full Telugu/Hindi/English UI, read-aloud in the selected language, 360 px layouts (Lighthouse accessibility 100), and a 5-step onboarding you can replay.
 
-Requirement-by-requirement proof (file, test, screenshot) is in **[EVIDENCE.md](EVIDENCE.md)**. Screenshots are in **[screenshots/](screenshots/)**.
+Requirement-by-requirement proof (file, test, screenshot) is in **[EVIDENCE.md](EVIDENCE.md)**. Screenshots (`screenshots/`) and the full documentation PDF (`HWA26-LD9B_docs.pdf`) are submitted as separate files and are not stored in git, which keeps the repository small.
 
 ## One-Page Architecture
 
