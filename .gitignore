@@ -45,3 +45,6 @@ demo-video/studio/out/
 .claude/skills/
 *.zip
 supabase/.temp/
+
+# older design-iteration screenshots (kept locally; submission screenshots live in screenshots/)
+docs/screenshots/
