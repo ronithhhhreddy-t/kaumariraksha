@@ -1,0 +1,24 @@
+# R4 live demo against the local Phase-2 API (2026-12-20 11:42 IST), synthetic accounts only
+woman_user  GET /api/me/pregnancy -> HTTP 200
+trusted_contact GET /api/me/pregnancy (wrong role) -> HTTP 403
+woman_user  GET /api/admin/audit (wrong role) -> HTTP 403
+trusted_contact GET /api/shared/alerts -> HTTP 200
+no token GET /api/me/pregnancy -> HTTP 401
+wrong password login -> HTTP 401
+mass-assignment {role:admin} on PUT pregnancy -> HTTP 400
+invalid date on PUT pregnancy -> HTTP 400
+SOS with lat=999 -> HTTP 400
+SOS valid (demo) -> HTTP 201
+rate limit: 25 rapid GET /api/shared/alerts as trusted_contact:
+200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 429 429 429 429 429 429 
+admin GET /api/admin/audit (latest 8 rows):
+  2026-12-20T06:12:33.298Z actor=null role=anonymous action=rate_limit.exceeded target=/api/shared/alerts result=429
+  2026-12-20T06:12:33.266Z actor=null role=anonymous action=rate_limit.exceeded target=/api/shared/alerts result=429
+  2026-12-20T06:12:33.230Z actor=null role=anonymous action=rate_limit.exceeded target=/api/shared/alerts result=429
+  2026-12-20T06:12:33.194Z actor=null role=anonymous action=rate_limit.exceeded target=/api/shared/alerts result=429
+  2026-12-20T06:12:33.111Z actor=null role=anonymous action=rate_limit.exceeded target=/api/shared/alerts result=429
+  2026-12-20T06:12:33.051Z actor=null role=anonymous action=rate_limit.exceeded target=/api/shared/alerts result=429
+  2026-12-20T06:12:33.010Z actor=11111111-1111-4111-8111-111111111102 role=trusted_contact action=shared.alerts.read target=shared_alerts result=ok
+  2026-12-20T06:12:32.968Z actor=11111111-1111-4111-8111-111111111102 role=trusted_contact action=shared.alerts.read target=shared_alerts result=ok
+  response contains password/hash: false
+server log contains password: 0

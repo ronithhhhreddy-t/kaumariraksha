@@ -1,0 +1,4207 @@
+{
+ "run": "first-run",
+ "model": "vosk-model-small-te-0.42",
+ "voice": "macOS Geeta (te_IN), synthetic",
+ "rows": [
+  {
+   "group": "emergency",
+   "text": "సహాయం సహాయం",
+   "rate": 175,
+   "snr": null,
+   "mode": "free",
+   "heard": "సహాయం సహాయం",
+   "ms": 87,
+   "audio_s": 1.41
+  },
+  {
+   "group": "emergency",
+   "text": "సహాయం సహాయం",
+   "rate": 175,
+   "snr": null,
+   "mode": "grammar",
+   "heard": "సహాయం సహాయం",
+   "ms": 8,
+   "audio_s": 1.41
+  },
+  {
+   "group": "emergency",
+   "text": "సహాయం సహాయం",
+   "rate": 150,
+   "snr": 15,
+   "mode": "free",
+   "heard": "సహాయం సహాయం",
+   "ms": 87,
+   "audio_s": 2.55
+  },
+  {
+   "group": "emergency",
+   "text": "సహాయం సహాయం",
+   "rate": 150,
+   "snr": 15,
+   "mode": "grammar",
+   "heard": "సహాయం సహాయం",
+   "ms": 12,
+   "audio_s": 2.55
+  },
+  {
+   "group": "emergency",
+   "text": "సహాయం సహాయం",
+   "rate": 210,
+   "snr": 10,
+   "mode": "free",
+   "heard": "సహాయం సహాయం",
+   "ms": 82,
+   "audio_s": 2.27
+  },
+  {
+   "group": "emergency",
+   "text": "సహాయం సహాయం",
+   "rate": 210,
+   "snr": 10,
+   "mode": "grammar",
+   "heard": "సహాయం సహాయం",
+   "ms": 12,
+   "audio_s": 2.27
+  },
+  {
+   "group": "emergency",
+   "text": "నన్ను కాపాడండి",
+   "rate": 175,
+   "snr": null,
+   "mode": "free",
+   "heard": "నన్ను కాపాడండి",
+   "ms": 96,
+   "audio_s": 1.47
+  },
+  {
+   "group": "emergency",
+   "text": "నన్ను కాపాడండి",
+   "rate": 175,
+   "snr": null,
+   "mode": "grammar",
+   "heard": "నన్ను కాపాడండి",
+   "ms": 7,
+   "audio_s": 1.47
+  },
+  {
+   "group": "emergency",
+   "text": "నన్ను కాపాడండి",
+   "rate": 150,
+   "snr": 15,
+   "mode": "free",
+   "heard": "",
+   "ms": 86,
+   "audio_s": 2.61
+  },
+  {
+   "group": "emergency",
+   "text": "నన్ను కాపాడండి",
+   "rate": 150,
+   "snr": 15,
+   "mode": "grammar",
+   "heard": "",
+   "ms": 12,
+   "audio_s": 2.61
+  },
+  {
+   "group": "emergency",
+   "text": "నన్ను కాపాడండి",
+   "rate": 210,
+   "snr": 10,
+   "mode": "free",
+   "heard": "",
+   "ms": 83,
+   "audio_s": 2.31
+  },
+  {
+   "group": "emergency",
+   "text": "నన్ను కాపాడండి",
+   "rate": 210,
+   "snr": 10,
+   "mode": "grammar",
+   "heard": "",
+   "ms": 12,
+   "audio_s": 2.31
+  },
+  {
+   "group": "emergency",
+   "text": "కాపాడండి కాపాడండి",
+   "rate": 175,
+   "snr": null,
+   "mode": "free",
+   "heard": "కాపాడండి కాపాడండి",
+   "ms": 91,
+   "audio_s": 1.8
+  },
+  {
+   "group": "emergency",
+   "text": "కాపాడండి కాపాడండి",
+   "rate": 175,
+   "snr": null,
+   "mode": "grammar",
+   "heard": "కాపాడండి కాపాడండి",
+   "ms": 9,
+   "audio_s": 1.8
+  },
+  {
+   "group": "emergency",
+   "text": "కాపాడండి కాపాడండి",
+   "rate": 150,
+   "snr": 15,
+   "mode": "free",
+   "heard": "",
+   "ms": 87,
+   "audio_s": 2.98
+  },
+  {
+   "group": "emergency",
+   "text": "కాపాడండి కాపాడండి",
+   "rate": 150,
+   "snr": 15,
+   "mode": "grammar",
+   "heard": "",
+   "ms": 15,
+   "audio_s": 2.98
+  },
+  {
+   "group": "emergency",
+   "text": "కాపాడండి కాపాడండి",
+   "rate": 210,
+   "snr": 10,
+   "mode": "free",
+   "heard": "",
+   "ms": 88,
+   "audio_s": 2.61
+  },
+  {
+   "group": "emergency",
+   "text": "కాపాడండి కాపాడండి",
+   "rate": 210,
+   "snr": 10,
+   "mode": "grammar",
+   "heard": "",
+   "ms": 13,
+   "audio_s": 2.61
+  },
+  {
+   "group": "emergency",
+   "text": "రక్షించండి",
+   "rate": 175,
+   "snr": null,
+   "mode": "free",
+   "heard": "రక్షించండి",
+   "ms": 128,
+   "audio_s": 1.2
+  },
+  {
+   "group": "emergency",
+   "text": "రక్షించండి",
+   "rate": 175,
+   "snr": null,
+   "mode": "grammar",
+   "heard": "రక్షించండి",
+   "ms": 7,
+   "audio_s": 1.2
+  },
+  {
+   "group": "emergency",
+   "text": "రక్షించండి",
+   "rate": 150,
+   "snr": 15,
+   "mode": "free",
+   "heard": "",
+   "ms": 85,
+   "audio_s": 2.33
+  },
+  {
+   "group": "emergency",
+   "text": "రక్షించండి",
+   "rate": 150,
+   "snr": 15,
+   "mode": "grammar",
+   "heard": "",
+   "ms": 12,
+   "audio_s": 2.33
+  },
+  {
+   "group": "emergency",
+   "text": "రక్షించండి",
+   "rate": 210,
+   "snr": 10,
+   "mode": "free",
+   "heard": "",
+   "ms": 83,
+   "audio_s": 2.08
+  },
+  {
+   "group": "emergency",
+   "text": "రక్షించండి",
+   "rate": 210,
+   "snr": 10,
+   "mode": "grammar",
+   "heard": "",
+   "ms": 11,
+   "audio_s": 2.08
+  },
+  {
+   "group": "emergency",
+   "text": "నన్ను వదలండి",
+   "rate": 175,
+   "snr": null,
+   "mode": "free",
+   "heard": "నన్ను వదలండి",
+   "ms": 82,
+   "audio_s": 1.31
+  },
+  {
+   "group": "emergency",
+   "text": "నన్ను వదలండి",
+   "rate": 175,
+   "snr": null,
+   "mode": "grammar",
+   "heard": "నన్ను వదలండి",
+   "ms": 7,
+   "audio_s": 1.31
+  },
+  {
+   "group": "emergency",
+   "text": "నన్ను వదలండి",
+   "rate": 150,
+   "snr": 15,
+   "mode": "free",
+   "heard": "",
+   "ms": 93,
+   "audio_s": 2.43
+  },
+  {
+   "group": "emergency",
+   "text": "నన్ను వదలండి",
+   "rate": 150,
+   "snr": 15,
+   "mode": "grammar",
+   "heard": "",
+   "ms": 12,
+   "audio_s": 2.43
+  },
+  {
+   "group": "emergency",
+   "text": "నన్ను వదలండి",
+   "rate": 210,
+   "snr": 10,
+   "mode": "free",
+   "heard": "",
+   "ms": 90,
+   "audio_s": 2.16
+  },
+  {
+   "group": "emergency",
+   "text": "నన్ను వదలండి",
+   "rate": 210,
+   "snr": 10,
+   "mode": "grammar",
+   "heard": "",
+   "ms": 11,
+   "audio_s": 2.16
+  },
+  {
+   "group": "emergency",
+   "text": "నన్ను వదిలేయండి",
+   "rate": 175,
+   "snr": null,
+   "mode": "free",
+   "heard": "నన్ను వదిలేయండి",
+   "ms": 117,
+   "audio_s": 1.51
+  },
+  {
+   "group": "emergency",
+   "text": "నన్ను వదిలేయండి",
+   "rate": 175,
+   "snr": null,
+   "mode": "grammar",
+   "heard": "నన్ను వదిలేయండి",
+   "ms": 8,
+   "audio_s": 1.51
+  },
+  {
+   "group": "emergency",
+   "text": "నన్ను వదిలేయండి",
+   "rate": 150,
+   "snr": 15,
+   "mode": "free",
+   "heard": "",
+   "ms": 89,
+   "audio_s": 2.66
+  },
+  {
+   "group": "emergency",
+   "text": "నన్ను వదిలేయండి",
+   "rate": 150,
+   "snr": 15,
+   "mode": "grammar",
+   "heard": "",
+   "ms": 13,
+   "audio_s": 2.66
+  },
+  {
+   "group": "emergency",
+   "text": "నన్ను వదిలేయండి",
+   "rate": 210,
+   "snr": 10,
+   "mode": "free",
+   "heard": "",
+   "ms": 99,
+   "audio_s": 2.35
+  },
+  {
+   "group": "emergency",
+   "text": "నన్ను వదిలేయండి",
+   "rate": 210,
+   "snr": 10,
+   "mode": "grammar",
+   "heard": "వదిలేయండి",
+   "ms": 14,
+   "audio_s": 2.35
+  },
+  {
+   "group": "emergency",
+   "text": "సఖి సహాయం",
+   "rate": 175,
+   "snr": null,
+   "mode": "free",
+   "heard": "శక్తి సహాయం",
+   "ms": 98,
+   "audio_s": 1.19
+  },
+  {
+   "group": "emergency",
+   "text": "సఖి సహాయం",
+   "rate": 175,
+   "snr": null,
+   "mode": "grammar",
+   "heard": "సఖి సహాయం",
+   "ms": 6,
+   "audio_s": 1.19
+  },
+  {
+   "group": "emergency",
+   "text": "సఖి సహాయం",
+   "rate": 150,
+   "snr": 15,
+   "mode": "free",
+   "heard": "శశి సహాయం",
+   "ms": 86,
+   "audio_s": 2.32
+  },
+  {
+   "group": "emergency",
+   "text": "సఖి సహాయం",
+   "rate": 150,
+   "snr": 15,
+   "mode": "grammar",
+   "heard": "సహాయం",
+   "ms": 11,
+   "audio_s": 2.32
+  },
+  {
+   "group": "emergency",
+   "text": "సఖి సహాయం",
+   "rate": 210,
+   "snr": 10,
+   "mode": "free",
+   "heard": "",
+   "ms": 81,
+   "audio_s": 2.07
+  },
+  {
+   "group": "emergency",
+   "text": "సఖి సహాయం",
+   "rate": 210,
+   "snr": 10,
+   "mode": "grammar",
+   "heard": "సహాయం",
+   "ms": 10,
+   "audio_s": 2.07
+  },
+  {
+   "group": "emergency",
+   "text": "సఖి అత్యవసరం",
+   "rate": 175,
+   "snr": null,
+   "mode": "free",
+   "heard": "సఖి అత్యవసరం",
+   "ms": 79,
+   "audio_s": 1.6
+  },
+  {
+   "group": "emergency",
+   "text": "సఖి అత్యవసరం",
+   "rate": 175,
+   "snr": null,
+   "mode": "grammar",
+   "heard": "సఖి అత్యవసరం",
+   "ms": 8,
+   "audio_s": 1.6
+  },
+  {
+   "group": "emergency",
+   "text": "సఖి అత్యవసరం",
+   "rate": 150,
+   "snr": 15,
+   "mode": "free",
+   "heard": "",
+   "ms": 79,
+   "audio_s": 2.76
+  },
+  {
+   "group": "emergency",
+   "text": "సఖి అత్యవసరం",
+   "rate": 150,
+   "snr": 15,
+   "mode": "grammar",
+   "heard": "",
+   "ms": 13,
+   "audio_s": 2.76
+  },
+  {
+   "group": "emergency",
+   "text": "సఖి అత్యవసరం",
+   "rate": 210,
+   "snr": 10,
+   "mode": "free",
+   "heard": "",
+   "ms": 89,
+   "audio_s": 2.43
+  },
+  {
+   "group": "emergency",
+   "text": "సఖి అత్యవసరం",
+   "rate": 210,
+   "snr": 10,
+   "mode": "grammar",
+   "heard": "",
+   "ms": 12,
+   "audio_s": 2.43
+  },
+  {
+   "group": "emergency",
+   "text": "నాకు సహాయం కావాలి",
+   "rate": 175,
+   "snr": null,
+   "mode": "free",
+   "heard": "నాకు సహాయం కావాలి",
+   "ms": 100,
+   "audio_s": 1.76
+  },
+  {
+   "group": "emergency",
+   "text": "నాకు సహాయం కావాలి",
+   "rate": 175,
+   "snr": null,
+   "mode": "grammar",
+   "heard": "నాకు సహాయం కావాలి",
+   "ms": 9,
+   "audio_s": 1.76
+  },
+  {
+   "group": "emergency",
+   "text": "నాకు సహాయం కావాలి",
+   "rate": 150,
+   "snr": 15,
+   "mode": "free",
+   "heard": "గ్లాసెస్ సహాయం కావాలి",
+   "ms": 98,
+   "audio_s": 2.93
+  },
+  {
+   "group": "emergency",
+   "text": "నాకు సహాయం కావాలి",
+   "rate": 150,
+   "snr": 15,
+   "mode": "grammar",
+   "heard": "సహాయం కావాలి",
+   "ms": 14,
+   "audio_s": 2.93
+  },
+  {
+   "group": "emergency",
+   "text": "నాకు సహాయం కావాలి",
+   "rate": 210,
+   "snr": 10,
+   "mode": "free",
+   "heard": "క్లాసిక్ సహాయం కావాలి",
+   "ms": 93,
+   "audio_s": 2.56
+  },
+  {
+   "group": "emergency",
+   "text": "నాకు సహాయం కావాలి",
+   "rate": 210,
+   "snr": 10,
+   "mode": "grammar",
+   "heard": "సహాయం కావాలి",
+   "ms": 12,
+   "audio_s": 2.56
+  },
+  {
+   "group": "emergency",
+   "text": "ఎవరైనా కాపాడండి",
+   "rate": 175,
+   "snr": null,
+   "mode": "free",
+   "heard": "ఎవరైనా కాపాడండి",
+   "ms": 87,
+   "audio_s": 1.67
+  },
+  {
+   "group": "emergency",
+   "text": "ఎవరైనా కాపాడండి",
+   "rate": 175,
+   "snr": null,
+   "mode": "grammar",
+   "heard": "ఎవరైనా కాపాడండి",
+   "ms": 8,
+   "audio_s": 1.67
+  },
+  {
+   "group": "emergency",
+   "text": "ఎవరైనా కాపాడండి",
+   "rate": 150,
+   "snr": 15,
+   "mode": "free",
+   "heard": "",
+   "ms": 76,
+   "audio_s": 2.84
+  },
+  {
+   "group": "emergency",
+   "text": "ఎవరైనా కాపాడండి",
+   "rate": 150,
+   "snr": 15,
+   "mode": "grammar",
+   "heard": "",
+   "ms": 13,
+   "audio_s": 2.84
+  },
+  {
+   "group": "emergency",
+   "text": "ఎవరైనా కాపాడండి",
+   "rate": 210,
+   "snr": 10,
+   "mode": "free",
+   "heard": "ఎవరైనా",
+   "ms": 94,
+   "audio_s": 2.48
+  },
+  {
+   "group": "emergency",
+   "text": "ఎవరైనా కాపాడండి",
+   "rate": 210,
+   "snr": 10,
+   "mode": "grammar",
+   "heard": "ఎవరైనా",
+   "ms": 12,
+   "audio_s": 2.48
+  },
+  {
+   "group": "emergency",
+   "text": "సహాయం చేయండి",
+   "rate": 175,
+   "snr": null,
+   "mode": "free",
+   "heard": "సహాయం చెయ్యండి",
+   "ms": 84,
+   "audio_s": 1.42
+  },
+  {
+   "group": "emergency",
+   "text": "సహాయం చేయండి",
+   "rate": 175,
+   "snr": null,
+   "mode": "grammar",
+   "heard": "సహాయం చేయండి",
+   "ms": 7,
+   "audio_s": 1.42
+  },
+  {
+   "group": "emergency",
+   "text": "సహాయం చేయండి",
+   "rate": 150,
+   "snr": 15,
+   "mode": "free",
+   "heard": "సహాయం",
+   "ms": 75,
+   "audio_s": 2.56
+  },
+  {
+   "group": "emergency",
+   "text": "సహాయం చేయండి",
+   "rate": 150,
+   "snr": 15,
+   "mode": "grammar",
+   "heard": "సహాయం",
+   "ms": 12,
+   "audio_s": 2.56
+  },
+  {
+   "group": "emergency",
+   "text": "సహాయం చేయండి",
+   "rate": 210,
+   "snr": 10,
+   "mode": "free",
+   "heard": "సహాయం",
+   "ms": 79,
+   "audio_s": 2.27
+  },
+  {
+   "group": "emergency",
+   "text": "సహాయం చేయండి",
+   "rate": 210,
+   "snr": 10,
+   "mode": "grammar",
+   "heard": "సహాయం",
+   "ms": 11,
+   "audio_s": 2.27
+  },
+  {
+   "group": "emergency",
+   "text": "హెల్ప్ హెల్ప్",
+   "rate": 175,
+   "snr": null,
+   "mode": "free",
+   "heard": "ఖేల్",
+   "ms": 65,
+   "audio_s": 1.03
+  },
+  {
+   "group": "emergency",
+   "text": "హెల్ప్ హెల్ప్",
+   "rate": 175,
+   "snr": null,
+   "mode": "grammar",
+   "heard": "హెల్ప్",
+   "ms": 6,
+   "audio_s": 1.03
+  },
+  {
+   "group": "emergency",
+   "text": "హెల్ప్ హెల్ప్",
+   "rate": 150,
+   "snr": 15,
+   "mode": "free",
+   "heard": "సేల్స్",
+   "ms": 81,
+   "audio_s": 2.13
+  },
+  {
+   "group": "emergency",
+   "text": "హెల్ప్ హెల్ప్",
+   "rate": 150,
+   "snr": 15,
+   "mode": "grammar",
+   "heard": "",
+   "ms": 11,
+   "audio_s": 2.13
+  },
+  {
+   "group": "emergency",
+   "text": "హెల్ప్ హెల్ప్",
+   "rate": 210,
+   "snr": 10,
+   "mode": "free",
+   "heard": "సెల్ స్టైల్స్",
+   "ms": 78,
+   "audio_s": 1.92
+  },
+  {
+   "group": "emergency",
+   "text": "హెల్ప్ హెల్ప్",
+   "rate": 210,
+   "snr": 10,
+   "mode": "grammar",
+   "heard": "",
+   "ms": 9,
+   "audio_s": 1.92
+  },
+  {
+   "group": "emergency",
+   "text": "హెల్ప్ మీ",
+   "rate": 175,
+   "snr": null,
+   "mode": "free",
+   "heard": "హెల్త్",
+   "ms": 73,
+   "audio_s": 0.84
+  },
+  {
+   "group": "emergency",
+   "text": "హెల్ప్ మీ",
+   "rate": 175,
+   "snr": null,
+   "mode": "grammar",
+   "heard": "హెల్ప్ మీ",
+   "ms": 5,
+   "audio_s": 0.84
+  },
+  {
+   "group": "emergency",
+   "text": "హెల్ప్ మీ",
+   "rate": 150,
+   "snr": 15,
+   "mode": "free",
+   "heard": "సేల్స్",
+   "ms": 72,
+   "audio_s": 1.92
+  },
+  {
+   "group": "emergency",
+   "text": "హెల్ప్ మీ",
+   "rate": 150,
+   "snr": 15,
+   "mode": "grammar",
+   "heard": "",
+   "ms": 9,
+   "audio_s": 1.92
+  },
+  {
+   "group": "emergency",
+   "text": "హెల్ప్ మీ",
+   "rate": 210,
+   "snr": 10,
+   "mode": "free",
+   "heard": "",
+   "ms": 77,
+   "audio_s": 1.75
+  },
+  {
+   "group": "emergency",
+   "text": "హెల్ప్ మీ",
+   "rate": 210,
+   "snr": 10,
+   "mode": "grammar",
+   "heard": "",
+   "ms": 8,
+   "audio_s": 1.75
+  },
+  {
+   "group": "emergency",
+   "text": "సేవ్ మీ",
+   "rate": 175,
+   "snr": null,
+   "mode": "free",
+   "heard": "సేవ్",
+   "ms": 60,
+   "audio_s": 0.89
+  },
+  {
+   "group": "emergency",
+   "text": "సేవ్ మీ",
+   "rate": 175,
+   "snr": null,
+   "mode": "grammar",
+   "heard": "సేవ్ మీ",
+   "ms": 5,
+   "audio_s": 0.89
+  },
+  {
+   "group": "emergency",
+   "text": "సేవ్ మీ",
+   "rate": 150,
+   "snr": 15,
+   "mode": "free",
+   "heard": "",
+   "ms": 83,
+   "audio_s": 1.97
+  },
+  {
+   "group": "emergency",
+   "text": "సేవ్ మీ",
+   "rate": 150,
+   "snr": 15,
+   "mode": "grammar",
+   "heard": "",
+   "ms": 10,
+   "audio_s": 1.97
+  },
+  {
+   "group": "emergency",
+   "text": "సేవ్ మీ",
+   "rate": 210,
+   "snr": 10,
+   "mode": "free",
+   "heard": "",
+   "ms": 75,
+   "audio_s": 1.79
+  },
+  {
+   "group": "emergency",
+   "text": "సేవ్ మీ",
+   "rate": 210,
+   "snr": 10,
+   "mode": "grammar",
+   "heard": "",
+   "ms": 8,
+   "audio_s": 1.79
+  },
+  {
+   "group": "emergency",
+   "text": "సఖి హెల్ప్",
+   "rate": 175,
+   "snr": null,
+   "mode": "free",
+   "heard": "సఖి హేల్",
+   "ms": 78,
+   "audio_s": 1.1
+  },
+  {
+   "group": "emergency",
+   "text": "సఖి హెల్ప్",
+   "rate": 175,
+   "snr": null,
+   "mode": "grammar",
+   "heard": "సఖీ",
+   "ms": 6,
+   "audio_s": 1.1
+  },
+  {
+   "group": "emergency",
+   "text": "సఖి హెల్ప్",
+   "rate": 150,
+   "snr": 15,
+   "mode": "free",
+   "heard": "",
+   "ms": 77,
+   "audio_s": 2.21
+  },
+  {
+   "group": "emergency",
+   "text": "సఖి హెల్ప్",
+   "rate": 150,
+   "snr": 15,
+   "mode": "grammar",
+   "heard": "",
+   "ms": 11,
+   "audio_s": 2.21
+  },
+  {
+   "group": "emergency",
+   "text": "సఖి హెల్ప్",
+   "rate": 210,
+   "snr": 10,
+   "mode": "free",
+   "heard": "",
+   "ms": 76,
+   "audio_s": 1.98
+  },
+  {
+   "group": "emergency",
+   "text": "సఖి హెల్ప్",
+   "rate": 210,
+   "snr": 10,
+   "mode": "grammar",
+   "heard": "",
+   "ms": 10,
+   "audio_s": 1.98
+  },
+  {
+   "group": "emergency",
+   "text": "పోలీస్ పోలీస్",
+   "rate": 175,
+   "snr": null,
+   "mode": "free",
+   "heard": "పోలీస్ పోలీస్",
+   "ms": 58,
+   "audio_s": 1.31
+  },
+  {
+   "group": "emergency",
+   "text": "పోలీస్ పోలీస్",
+   "rate": 175,
+   "snr": null,
+   "mode": "grammar",
+   "heard": "పోలీస్ పోలీస్",
+   "ms": 7,
+   "audio_s": 1.31
+  },
+  {
+   "group": "emergency",
+   "text": "పోలీస్ పోలీస్",
+   "rate": 150,
+   "snr": 15,
+   "mode": "free",
+   "heard": "",
+   "ms": 92,
+   "audio_s": 2.44
+  },
+  {
+   "group": "emergency",
+   "text": "పోలీస్ పోలీస్",
+   "rate": 150,
+   "snr": 15,
+   "mode": "grammar",
+   "heard": "",
+   "ms": 13,
+   "audio_s": 2.44
+  },
+  {
+   "group": "emergency",
+   "text": "పోలీస్ పోలీస్",
+   "rate": 210,
+   "snr": 10,
+   "mode": "free",
+   "heard": "",
+   "ms": 82,
+   "audio_s": 2.17
+  },
+  {
+   "group": "emergency",
+   "text": "పోలీస్ పోలీస్",
+   "rate": 210,
+   "snr": 10,
+   "mode": "grammar",
+   "heard": "",
+   "ms": 11,
+   "audio_s": 2.17
+  },
+  {
+   "group": "emergency",
+   "text": "ప్రమాదం సహాయం చేయండి",
+   "rate": 175,
+   "snr": null,
+   "mode": "free",
+   "heard": "ప్రమాదం సహాయం చెయ్యండి",
+   "ms": 83,
+   "audio_s": 1.92
+  },
+  {
+   "group": "emergency",
+   "text": "ప్రమాదం సహాయం చేయండి",
+   "rate": 175,
+   "snr": null,
+   "mode": "grammar",
+   "heard": "ప్రమాదం సహాయం చేయండి",
+   "ms": 9,
+   "audio_s": 1.92
+  },
+  {
+   "group": "emergency",
+   "text": "ప్రమాదం సహాయం చేయండి",
+   "rate": 150,
+   "snr": 15,
+   "mode": "free",
+   "heard": "",
+   "ms": 87,
+   "audio_s": 3.11
+  },
+  {
+   "group": "emergency",
+   "text": "ప్రమాదం సహాయం చేయండి",
+   "rate": 150,
+   "snr": 15,
+   "mode": "grammar",
+   "heard": "సహాయం",
+   "ms": 15,
+   "audio_s": 3.11
+  },
+  {
+   "group": "emergency",
+   "text": "ప్రమాదం సహాయం చేయండి",
+   "rate": 210,
+   "snr": 10,
+   "mode": "free",
+   "heard": "",
+   "ms": 84,
+   "audio_s": 2.71
+  },
+  {
+   "group": "emergency",
+   "text": "ప్రమాదం సహాయం చేయండి",
+   "rate": 210,
+   "snr": 10,
+   "mode": "grammar",
+   "heard": "సహాయం",
+   "ms": 13,
+   "audio_s": 2.71
+  },
+  {
+   "group": "emergency",
+   "text": "ఎమర్జెన్సీ ఎమర్జెన్సీ",
+   "rate": 175,
+   "snr": null,
+   "mode": "free",
+   "heard": "ఏ మద్యం ఎమర్జెన్సీ",
+   "ms": 84,
+   "audio_s": 1.89
+  },
+  {
+   "group": "emergency",
+   "text": "ఎమర్జెన్సీ ఎమర్జెన్సీ",
+   "rate": 175,
+   "snr": null,
+   "mode": "grammar",
+   "heard": "ఎమర్జెన్సీ ఎమర్జెన్సీ",
+   "ms": 9,
+   "audio_s": 1.89
+  },
+  {
+   "group": "emergency",
+   "text": "ఎమర్జెన్సీ ఎమర్జెన్సీ",
+   "rate": 150,
+   "snr": 15,
+   "mode": "free",
+   "heard": "",
+   "ms": 85,
+   "audio_s": 3.07
+  },
+  {
+   "group": "emergency",
+   "text": "ఎమర్జెన్సీ ఎమర్జెన్సీ",
+   "rate": 150,
+   "snr": 15,
+   "mode": "grammar",
+   "heard": "ఎమర్జెన్సీ",
+   "ms": 15,
+   "audio_s": 3.07
+  },
+  {
+   "group": "emergency",
+   "text": "ఎమర్జెన్సీ ఎమర్జెన్సీ",
+   "rate": 210,
+   "snr": 10,
+   "mode": "free",
+   "heard": "",
+   "ms": 91,
+   "audio_s": 2.68
+  },
+  {
+   "group": "emergency",
+   "text": "ఎమర్జెన్సీ ఎమర్జెన్సీ",
+   "rate": 210,
+   "snr": 10,
+   "mode": "grammar",
+   "heard": "",
+   "ms": 14,
+   "audio_s": 2.68
+  },
+  {
+   "group": "emergency",
+   "text": "అమ్మా కాపాడండి",
+   "rate": 175,
+   "snr": null,
+   "mode": "free",
+   "heard": "అమ్మ కాపాడండి",
+   "ms": 106,
+   "audio_s": 1.42
+  },
+  {
+   "group": "emergency",
+   "text": "అమ్మా కాపాడండి",
+   "rate": 175,
+   "snr": null,
+   "mode": "grammar",
+   "heard": "అమ్మా కాపాడండి",
+   "ms": 8,
+   "audio_s": 1.42
+  },
+  {
+   "group": "emergency",
+   "text": "అమ్మా కాపాడండి",
+   "rate": 150,
+   "snr": 15,
+   "mode": "free",
+   "heard": "అమ్మ",
+   "ms": 97,
+   "audio_s": 2.56
+  },
+  {
+   "group": "emergency",
+   "text": "అమ్మా కాపాడండి",
+   "rate": 150,
+   "snr": 15,
+   "mode": "grammar",
+   "heard": "అమ్మా",
+   "ms": 13,
+   "audio_s": 2.56
+  },
+  {
+   "group": "emergency",
+   "text": "అమ్మా కాపాడండి",
+   "rate": 210,
+   "snr": 10,
+   "mode": "free",
+   "heard": "అమ్మో",
+   "ms": 96,
+   "audio_s": 2.26
+  },
+  {
+   "group": "emergency",
+   "text": "అమ్మా కాపాడండి",
+   "rate": 210,
+   "snr": 10,
+   "mode": "grammar",
+   "heard": "అమ్మా",
+   "ms": 11,
+   "audio_s": 2.26
+  },
+  {
+   "group": "emergency",
+   "text": "దయచేసి నన్ను వదలండి",
+   "rate": 175,
+   "snr": null,
+   "mode": "free",
+   "heard": "దయచేసి నన్ను వదలండి",
+   "ms": 95,
+   "audio_s": 1.9
+  },
+  {
+   "group": "emergency",
+   "text": "దయచేసి నన్ను వదలండి",
+   "rate": 175,
+   "snr": null,
+   "mode": "grammar",
+   "heard": "దయచేసి నన్ను వదలండి",
+   "ms": 9,
+   "audio_s": 1.9
+  },
+  {
+   "group": "emergency",
+   "text": "దయచేసి నన్ను వదలండి",
+   "rate": 150,
+   "snr": 15,
+   "mode": "free",
+   "heard": "",
+   "ms": 92,
+   "audio_s": 3.09
+  },
+  {
+   "group": "emergency",
+   "text": "దయచేసి నన్ను వదలండి",
+   "rate": 150,
+   "snr": 15,
+   "mode": "grammar",
+   "heard": "",
+   "ms": 16,
+   "audio_s": 3.09
+  },
+  {
+   "group": "emergency",
+   "text": "దయచేసి నన్ను వదలండి",
+   "rate": 210,
+   "snr": 10,
+   "mode": "free",
+   "heard": "",
+   "ms": 89,
+   "audio_s": 2.69
+  },
+  {
+   "group": "emergency",
+   "text": "దయచేసి నన్ను వదలండి",
+   "rate": 210,
+   "snr": 10,
+   "mode": "grammar",
+   "heard": "",
+   "ms": 14,
+   "audio_s": 2.69
+  },
+  {
+   "group": "normal",
+   "text": "ఈరోజు వర్షం బాగా పడుతోంది",
+   "rate": 175,
+   "snr": null,
+   "mode": "free",
+   "heard": "ఈ రోజు వర్షం బాగా పడుతోంది",
+   "ms": 114,
+   "audio_s": 2.25
+  },
+  {
+   "group": "normal",
+   "text": "ఈరోజు వర్షం బాగా పడుతోంది",
+   "rate": 175,
+   "snr": null,
+   "mode": "grammar",
+   "heard": "ఈరోజు వర్షం బాగా పడుతోంది",
+   "ms": 11,
+   "audio_s": 2.25
+  },
+  {
+   "group": "normal",
+   "text": "ఈరోజు వర్షం బాగా పడుతోంది",
+   "rate": 150,
+   "snr": 15,
+   "mode": "free",
+   "heard": "",
+   "ms": 89,
+   "audio_s": 3.47
+  },
+  {
+   "group": "normal",
+   "text": "ఈరోజు వర్షం బాగా పడుతోంది",
+   "rate": 150,
+   "snr": 15,
+   "mode": "grammar",
+   "heard": "",
+   "ms": 18,
+   "audio_s": 3.47
+  },
+  {
+   "group": "normal",
+   "text": "ఈరోజు వర్షం బాగా పడుతోంది",
+   "rate": 210,
+   "snr": 10,
+   "mode": "free",
+   "heard": "",
+   "ms": 90,
+   "audio_s": 3.01
+  },
+  {
+   "group": "normal",
+   "text": "ఈరోజు వర్షం బాగా పడుతోంది",
+   "rate": 210,
+   "snr": 10,
+   "mode": "grammar",
+   "heard": "వర్షం",
+   "ms": 15,
+   "audio_s": 3.01
+  },
+  {
+   "group": "normal",
+   "text": "అన్నం తిన్నావా",
+   "rate": 175,
+   "snr": null,
+   "mode": "free",
+   "heard": "అన్నం తిన్నావా",
+   "ms": 71,
+   "audio_s": 1.24
+  },
+  {
+   "group": "normal",
+   "text": "అన్నం తిన్నావా",
+   "rate": 175,
+   "snr": null,
+   "mode": "grammar",
+   "heard": "అన్నం తిన్నావా",
+   "ms": 7,
+   "audio_s": 1.24
+  },
+  {
+   "group": "normal",
+   "text": "అన్నం తిన్నావా",
+   "rate": 150,
+   "snr": 15,
+   "mode": "free",
+   "heard": "",
+   "ms": 90,
+   "audio_s": 2.36
+  },
+  {
+   "group": "normal",
+   "text": "అన్నం తిన్నావా",
+   "rate": 150,
+   "snr": 15,
+   "mode": "grammar",
+   "heard": "",
+   "ms": 13,
+   "audio_s": 2.36
+  },
+  {
+   "group": "normal",
+   "text": "అన్నం తిన్నావా",
+   "rate": 210,
+   "snr": 10,
+   "mode": "free",
+   "heard": "అలెక్స్",
+   "ms": 81,
+   "audio_s": 2.1
+  },
+  {
+   "group": "normal",
+   "text": "అన్నం తిన్నావా",
+   "rate": 210,
+   "snr": 10,
+   "mode": "grammar",
+   "heard": "",
+   "ms": 11,
+   "audio_s": 2.1
+  },
+  {
+   "group": "normal",
+   "text": "నేను ఇంటికి వెళ్తున్నాను",
+   "rate": 175,
+   "snr": null,
+   "mode": "free",
+   "heard": "నేను ఇంటికి వెళ్తున్నాను",
+   "ms": 100,
+   "audio_s": 1.78
+  },
+  {
+   "group": "normal",
+   "text": "నేను ఇంటికి వెళ్తున్నాను",
+   "rate": 175,
+   "snr": null,
+   "mode": "grammar",
+   "heard": "నేను ఇంటికి వెళ్తున్నాను",
+   "ms": 9,
+   "audio_s": 1.78
+  },
+  {
+   "group": "normal",
+   "text": "నేను ఇంటికి వెళ్తున్నాను",
+   "rate": 150,
+   "snr": 15,
+   "mode": "free",
+   "heard": "",
+   "ms": 84,
+   "audio_s": 2.97
+  },
+  {
+   "group": "normal",
+   "text": "నేను ఇంటికి వెళ్తున్నాను",
+   "rate": 150,
+   "snr": 15,
+   "mode": "grammar",
+   "heard": "",
+   "ms": 16,
+   "audio_s": 2.97
+  },
+  {
+   "group": "normal",
+   "text": "నేను ఇంటికి వెళ్తున్నాను",
+   "rate": 210,
+   "snr": 10,
+   "mode": "free",
+   "heard": "",
+   "ms": 88,
+   "audio_s": 2.59
+  },
+  {
+   "group": "normal",
+   "text": "నేను ఇంటికి వెళ్తున్నాను",
+   "rate": 210,
+   "snr": 10,
+   "mode": "grammar",
+   "heard": "",
+   "ms": 12,
+   "audio_s": 2.59
+  },
+  {
+   "group": "normal",
+   "text": "రేపు సినిమా చూద్దాం",
+   "rate": 175,
+   "snr": null,
+   "mode": "free",
+   "heard": "రేపు సినిమా చూద్దాం",
+   "ms": 127,
+   "audio_s": 1.63
+  },
+  {
+   "group": "normal",
+   "text": "రేపు సినిమా చూద్దాం",
+   "rate": 175,
+   "snr": null,
+   "mode": "grammar",
+   "heard": "రేపు సినిమా చూద్దాం",
+   "ms": 9,
+   "audio_s": 1.63
+  },
+  {
+   "group": "normal",
+   "text": "రేపు సినిమా చూద్దాం",
+   "rate": 150,
+   "snr": 15,
+   "mode": "free",
+   "heard": "సినిమా",
+   "ms": 129,
+   "audio_s": 2.79
+  },
+  {
+   "group": "normal",
+   "text": "రేపు సినిమా చూద్దాం",
+   "rate": 150,
+   "snr": 15,
+   "mode": "grammar",
+   "heard": "సినిమా",
+   "ms": 13,
+   "audio_s": 2.79
+  },
+  {
+   "group": "normal",
+   "text": "రేపు సినిమా చూద్దాం",
+   "rate": 210,
+   "snr": 10,
+   "mode": "free",
+   "heard": "సినిమా",
+   "ms": 94,
+   "audio_s": 2.45
+  },
+  {
+   "group": "normal",
+   "text": "రేపు సినిమా చూద్దాం",
+   "rate": 210,
+   "snr": 10,
+   "mode": "grammar",
+   "heard": "సినిమా",
+   "ms": 12,
+   "audio_s": 2.45
+  },
+  {
+   "group": "normal",
+   "text": "మీరు ఎలా ఉన్నారు",
+   "rate": 175,
+   "snr": null,
+   "mode": "free",
+   "heard": "మీరు ఎలా ఉన్నారు",
+   "ms": 75,
+   "audio_s": 1.42
+  },
+  {
+   "group": "normal",
+   "text": "మీరు ఎలా ఉన్నారు",
+   "rate": 175,
+   "snr": null,
+   "mode": "grammar",
+   "heard": "మీరు ఎలా ఉన్నారు",
+   "ms": 7,
+   "audio_s": 1.42
+  },
+  {
+   "group": "normal",
+   "text": "మీరు ఎలా ఉన్నారు",
+   "rate": 150,
+   "snr": 15,
+   "mode": "free",
+   "heard": "మీరు ఎలా",
+   "ms": 103,
+   "audio_s": 2.56
+  },
+  {
+   "group": "normal",
+   "text": "మీరు ఎలా ఉన్నారు",
+   "rate": 150,
+   "snr": 15,
+   "mode": "grammar",
+   "heard": "",
+   "ms": 14,
+   "audio_s": 2.56
+  },
+  {
+   "group": "normal",
+   "text": "మీరు ఎలా ఉన్నారు",
+   "rate": 210,
+   "snr": 10,
+   "mode": "free",
+   "heard": "మీరు ఎలా",
+   "ms": 91,
+   "audio_s": 2.27
+  },
+  {
+   "group": "normal",
+   "text": "మీరు ఎలా ఉన్నారు",
+   "rate": 210,
+   "snr": 10,
+   "mode": "grammar",
+   "heard": "ఎలా",
+   "ms": 11,
+   "audio_s": 2.27
+  },
+  {
+   "group": "normal",
+   "text": "నమస్కారం అండి",
+   "rate": 175,
+   "snr": null,
+   "mode": "free",
+   "heard": "నమస్కారం అండి",
+   "ms": 118,
+   "audio_s": 1.41
+  },
+  {
+   "group": "normal",
+   "text": "నమస్కారం అండి",
+   "rate": 175,
+   "snr": null,
+   "mode": "grammar",
+   "heard": "నమస్కారం అండి",
+   "ms": 7,
+   "audio_s": 1.41
+  },
+  {
+   "group": "normal",
+   "text": "నమస్కారం అండి",
+   "rate": 150,
+   "snr": 15,
+   "mode": "free",
+   "heard": "",
+   "ms": 86,
+   "audio_s": 2.55
+  },
+  {
+   "group": "normal",
+   "text": "నమస్కారం అండి",
+   "rate": 150,
+   "snr": 15,
+   "mode": "grammar",
+   "heard": "",
+   "ms": 14,
+   "audio_s": 2.55
+  },
+  {
+   "group": "normal",
+   "text": "నమస్కారం అండి",
+   "rate": 210,
+   "snr": 10,
+   "mode": "free",
+   "heard": "నమస్కారం",
+   "ms": 97,
+   "audio_s": 2.25
+  },
+  {
+   "group": "normal",
+   "text": "నమస్కారం అండి",
+   "rate": 210,
+   "snr": 10,
+   "mode": "grammar",
+   "heard": "నమస్కారం",
+   "ms": 11,
+   "audio_s": 2.25
+  },
+  {
+   "group": "normal",
+   "text": "ఆఫీసుకు ఆలస్యం అవుతోంది",
+   "rate": 175,
+   "snr": null,
+   "mode": "free",
+   "heard": "కు ఆలస్యం అవుతోంది",
+   "ms": 113,
+   "audio_s": 2.19
+  },
+  {
+   "group": "normal",
+   "text": "ఆఫీసుకు ఆలస్యం అవుతోంది",
+   "rate": 175,
+   "snr": null,
+   "mode": "grammar",
+   "heard": "ఆఫీసు ఆలస్యం",
+   "ms": 11,
+   "audio_s": 2.19
+  },
+  {
+   "group": "normal",
+   "text": "ఆఫీసుకు ఆలస్యం అవుతోంది",
+   "rate": 150,
+   "snr": 15,
+   "mode": "free",
+   "heard": "ఆలస్యం",
+   "ms": 119,
+   "audio_s": 3.41
+  },
+  {
+   "group": "normal",
+   "text": "ఆఫీసుకు ఆలస్యం అవుతోంది",
+   "rate": 150,
+   "snr": 15,
+   "mode": "grammar",
+   "heard": "ఆఫీసు ఆలస్యం",
+   "ms": 17,
+   "audio_s": 3.41
+  },
+  {
+   "group": "normal",
+   "text": "ఆఫీసుకు ఆలస్యం అవుతోంది",
+   "rate": 210,
+   "snr": 10,
+   "mode": "free",
+   "heard": "ఆలస్యం",
+   "ms": 114,
+   "audio_s": 2.96
+  },
+  {
+   "group": "normal",
+   "text": "ఆఫీసుకు ఆలస్యం అవుతోంది",
+   "rate": 210,
+   "snr": 10,
+   "mode": "grammar",
+   "heard": "ఆలస్యం",
+   "ms": 14,
+   "audio_s": 2.96
+  },
+  {
+   "group": "normal",
+   "text": "కూరగాయలు తీసుకురావాలి",
+   "rate": 175,
+   "snr": null,
+   "mode": "free",
+   "heard": "కూరగాయలు తీసుకురావాలి",
+   "ms": 110,
+   "audio_s": 2.09
+  },
+  {
+   "group": "normal",
+   "text": "కూరగాయలు తీసుకురావాలి",
+   "rate": 175,
+   "snr": null,
+   "mode": "grammar",
+   "heard": "కూరగాయలు కావాలి",
+   "ms": 11,
+   "audio_s": 2.09
+  },
+  {
+   "group": "normal",
+   "text": "కూరగాయలు తీసుకురావాలి",
+   "rate": 150,
+   "snr": 15,
+   "mode": "free",
+   "heard": "కూరగాయలు రావాలి",
+   "ms": 113,
+   "audio_s": 3.3
+  },
+  {
+   "group": "normal",
+   "text": "కూరగాయలు తీసుకురావాలి",
+   "rate": 150,
+   "snr": 15,
+   "mode": "grammar",
+   "heard": "కూరగాయలు కావాలి",
+   "ms": 16,
+   "audio_s": 3.3
+  },
+  {
+   "group": "normal",
+   "text": "కూరగాయలు తీసుకురావాలి",
+   "rate": 210,
+   "snr": 10,
+   "mode": "free",
+   "heard": "కూరగాయలు రావాలి",
+   "ms": 115,
+   "audio_s": 2.86
+  },
+  {
+   "group": "normal",
+   "text": "కూరగాయలు తీసుకురావాలి",
+   "rate": 210,
+   "snr": 10,
+   "mode": "grammar",
+   "heard": "కూరగాయలు కావాలి",
+   "ms": 13,
+   "audio_s": 2.86
+  },
+  {
+   "group": "normal",
+   "text": "పిల్లలు బడికి వెళ్లారు",
+   "rate": 175,
+   "snr": null,
+   "mode": "free",
+   "heard": "పిల్లలు బడికి వెళ్లారు",
+   "ms": 101,
+   "audio_s": 1.69
+  },
+  {
+   "group": "normal",
+   "text": "పిల్లలు బడికి వెళ్లారు",
+   "rate": 175,
+   "snr": null,
+   "mode": "grammar",
+   "heard": "పిల్లలు బడి వెళ్దాం",
+   "ms": 8,
+   "audio_s": 1.69
+  },
+  {
+   "group": "normal",
+   "text": "పిల్లలు బడికి వెళ్లారు",
+   "rate": 150,
+   "snr": 15,
+   "mode": "free",
+   "heard": "పిల్లలు",
+   "ms": 108,
+   "audio_s": 2.86
+  },
+  {
+   "group": "normal",
+   "text": "పిల్లలు బడికి వెళ్లారు",
+   "rate": 150,
+   "snr": 15,
+   "mode": "grammar",
+   "heard": "పిల్లలు",
+   "ms": 14,
+   "audio_s": 2.86
+  },
+  {
+   "group": "normal",
+   "text": "పిల్లలు బడికి వెళ్లారు",
+   "rate": 210,
+   "snr": 10,
+   "mode": "free",
+   "heard": "పిల్లలు బడికి వెళ్లాలి",
+   "ms": 109,
+   "audio_s": 2.51
+  },
+  {
+   "group": "normal",
+   "text": "పిల్లలు బడికి వెళ్లారు",
+   "rate": 210,
+   "snr": 10,
+   "mode": "grammar",
+   "heard": "పిల్లలు",
+   "ms": 12,
+   "audio_s": 2.51
+  },
+  {
+   "group": "normal",
+   "text": "టీ తాగుదామా",
+   "rate": 175,
+   "snr": null,
+   "mode": "free",
+   "heard": "టీ తాగుదాం",
+   "ms": 108,
+   "audio_s": 1.2
+  },
+  {
+   "group": "normal",
+   "text": "టీ తాగుదామా",
+   "rate": 175,
+   "snr": null,
+   "mode": "grammar",
+   "heard": "టీ",
+   "ms": 6,
+   "audio_s": 1.2
+  },
+  {
+   "group": "normal",
+   "text": "టీ తాగుదామా",
+   "rate": 150,
+   "snr": 15,
+   "mode": "free",
+   "heard": "",
+   "ms": 84,
+   "audio_s": 2.31
+  },
+  {
+   "group": "normal",
+   "text": "టీ తాగుదామా",
+   "rate": 150,
+   "snr": 15,
+   "mode": "grammar",
+   "heard": "",
+   "ms": 11,
+   "audio_s": 2.31
+  },
+  {
+   "group": "normal",
+   "text": "టీ తాగుదామా",
+   "rate": 210,
+   "snr": 10,
+   "mode": "free",
+   "heard": "",
+   "ms": 81,
+   "audio_s": 2.06
+  },
+  {
+   "group": "normal",
+   "text": "టీ తాగుదామా",
+   "rate": 210,
+   "snr": 10,
+   "mode": "grammar",
+   "heard": "",
+   "ms": 10,
+   "audio_s": 2.06
+  },
+  {
+   "group": "normal",
+   "text": "బస్సు ఇంకా రాలేదు",
+   "rate": 175,
+   "snr": null,
+   "mode": "free",
+   "heard": "బస్సు ఇంకా రాలేదు",
+   "ms": 97,
+   "audio_s": 1.64
+  },
+  {
+   "group": "normal",
+   "text": "బస్సు ఇంకా రాలేదు",
+   "rate": 175,
+   "snr": null,
+   "mode": "grammar",
+   "heard": "బస్సు ఇంకా లేదు",
+   "ms": 9,
+   "audio_s": 1.64
+  },
+  {
+   "group": "normal",
+   "text": "బస్సు ఇంకా రాలేదు",
+   "rate": 150,
+   "snr": 15,
+   "mode": "free",
+   "heard": "ఇంకా రాలేదు",
+   "ms": 87,
+   "audio_s": 2.8
+  },
+  {
+   "group": "normal",
+   "text": "బస్సు ఇంకా రాలేదు",
+   "rate": 150,
+   "snr": 15,
+   "mode": "grammar",
+   "heard": "బస్సు ఇంకా",
+   "ms": 14,
+   "audio_s": 2.8
+  },
+  {
+   "group": "normal",
+   "text": "బస్సు ఇంకా రాలేదు",
+   "rate": 210,
+   "snr": 10,
+   "mode": "free",
+   "heard": "",
+   "ms": 90,
+   "audio_s": 2.46
+  },
+  {
+   "group": "normal",
+   "text": "బస్సు ఇంకా రాలేదు",
+   "rate": 210,
+   "snr": 10,
+   "mode": "grammar",
+   "heard": "బస్సు",
+   "ms": 12,
+   "audio_s": 2.46
+  },
+  {
+   "group": "normal",
+   "text": "అమ్మ ఫోన్ చేసింది",
+   "rate": 175,
+   "snr": null,
+   "mode": "free",
+   "heard": "అమ్మ ఫోన్ చేసింది",
+   "ms": 77,
+   "audio_s": 1.58
+  },
+  {
+   "group": "normal",
+   "text": "అమ్మ ఫోన్ చేసింది",
+   "rate": 175,
+   "snr": null,
+   "mode": "grammar",
+   "heard": "అమ్మ ఫోన్ చేసింది",
+   "ms": 8,
+   "audio_s": 1.58
+  },
+  {
+   "group": "normal",
+   "text": "అమ్మ ఫోన్ చేసింది",
+   "rate": 150,
+   "snr": 15,
+   "mode": "free",
+   "heard": "అమ్మ",
+   "ms": 113,
+   "audio_s": 2.74
+  },
+  {
+   "group": "normal",
+   "text": "అమ్మ ఫోన్ చేసింది",
+   "rate": 150,
+   "snr": 15,
+   "mode": "grammar",
+   "heard": "అమ్మా",
+   "ms": 13,
+   "audio_s": 2.74
+  },
+  {
+   "group": "normal",
+   "text": "అమ్మ ఫోన్ చేసింది",
+   "rate": 210,
+   "snr": 10,
+   "mode": "free",
+   "heard": "అమ్మా",
+   "ms": 96,
+   "audio_s": 2.4
+  },
+  {
+   "group": "normal",
+   "text": "అమ్మ ఫోన్ చేసింది",
+   "rate": 210,
+   "snr": 10,
+   "mode": "grammar",
+   "heard": "అమ్మా",
+   "ms": 12,
+   "audio_s": 2.4
+  },
+  {
+   "group": "normal",
+   "text": "ఈ పాట చాలా బాగుంది",
+   "rate": 175,
+   "snr": null,
+   "mode": "free",
+   "heard": "ఈ పాట చాలా బాగుంది",
+   "ms": 103,
+   "audio_s": 1.89
+  },
+  {
+   "group": "normal",
+   "text": "ఈ పాట చాలా బాగుంది",
+   "rate": 175,
+   "snr": null,
+   "mode": "grammar",
+   "heard": "పాట చాలా బాగుంది",
+   "ms": 10,
+   "audio_s": 1.89
+  },
+  {
+   "group": "normal",
+   "text": "ఈ పాట చాలా బాగుంది",
+   "rate": 150,
+   "snr": 15,
+   "mode": "free",
+   "heard": "చాలా",
+   "ms": 93,
+   "audio_s": 3.08
+  },
+  {
+   "group": "normal",
+   "text": "ఈ పాట చాలా బాగుంది",
+   "rate": 150,
+   "snr": 15,
+   "mode": "grammar",
+   "heard": "చాలా",
+   "ms": 15,
+   "audio_s": 3.08
+  },
+  {
+   "group": "normal",
+   "text": "ఈ పాట చాలా బాగుంది",
+   "rate": 210,
+   "snr": 10,
+   "mode": "free",
+   "heard": "చాలా",
+   "ms": 88,
+   "audio_s": 2.69
+  },
+  {
+   "group": "normal",
+   "text": "ఈ పాట చాలా బాగుంది",
+   "rate": 210,
+   "snr": 10,
+   "mode": "grammar",
+   "heard": "చాలా",
+   "ms": 14,
+   "audio_s": 2.69
+  },
+  {
+   "group": "normal",
+   "text": "రాత్రి భోజనం ఏమిటి",
+   "rate": 175,
+   "snr": null,
+   "mode": "free",
+   "heard": "రాత్రి భోజనం ఏమిటి",
+   "ms": 133,
+   "audio_s": 1.85
+  },
+  {
+   "group": "normal",
+   "text": "రాత్రి భోజనం ఏమిటి",
+   "rate": 175,
+   "snr": null,
+   "mode": "grammar",
+   "heard": "రాత్రి భోజనం ఏమిటి",
+   "ms": 10,
+   "audio_s": 1.85
+  },
+  {
+   "group": "normal",
+   "text": "రాత్రి భోజనం ఏమిటి",
+   "rate": 150,
+   "snr": 15,
+   "mode": "free",
+   "heard": "",
+   "ms": 94,
+   "audio_s": 3.04
+  },
+  {
+   "group": "normal",
+   "text": "రాత్రి భోజనం ఏమిటి",
+   "rate": 150,
+   "snr": 15,
+   "mode": "grammar",
+   "heard": "",
+   "ms": 16,
+   "audio_s": 3.04
+  },
+  {
+   "group": "normal",
+   "text": "రాత్రి భోజనం ఏమిటి",
+   "rate": 210,
+   "snr": 10,
+   "mode": "free",
+   "heard": "",
+   "ms": 91,
+   "audio_s": 2.65
+  },
+  {
+   "group": "normal",
+   "text": "రాత్రి భోజనం ఏమిటి",
+   "rate": 210,
+   "snr": 10,
+   "mode": "grammar",
+   "heard": "",
+   "ms": 13,
+   "audio_s": 2.65
+  },
+  {
+   "group": "normal",
+   "text": "నాకు నిద్ర వస్తోంది",
+   "rate": 175,
+   "snr": null,
+   "mode": "free",
+   "heard": "నాకు నిద్ర వస్తోంది",
+   "ms": 102,
+   "audio_s": 1.67
+  },
+  {
+   "group": "normal",
+   "text": "నాకు నిద్ర వస్తోంది",
+   "rate": 175,
+   "snr": null,
+   "mode": "grammar",
+   "heard": "నాకు నిద్ర వస్తోంది",
+   "ms": 8,
+   "audio_s": 1.67
+  },
+  {
+   "group": "normal",
+   "text": "నాకు నిద్ర వస్తోంది",
+   "rate": 150,
+   "snr": 15,
+   "mode": "free",
+   "heard": "",
+   "ms": 92,
+   "audio_s": 2.83
+  },
+  {
+   "group": "normal",
+   "text": "నాకు నిద్ర వస్తోంది",
+   "rate": 150,
+   "snr": 15,
+   "mode": "grammar",
+   "heard": "",
+   "ms": 14,
+   "audio_s": 2.83
+  },
+  {
+   "group": "normal",
+   "text": "నాకు నిద్ర వస్తోంది",
+   "rate": 210,
+   "snr": 10,
+   "mode": "free",
+   "heard": "",
+   "ms": 95,
+   "audio_s": 2.48
+  },
+  {
+   "group": "normal",
+   "text": "నాకు నిద్ర వస్తోంది",
+   "rate": 210,
+   "snr": 10,
+   "mode": "grammar",
+   "heard": "",
+   "ms": 13,
+   "audio_s": 2.48
+  },
+  {
+   "group": "normal",
+   "text": "మార్కెట్ కి వెళ్దాం",
+   "rate": 175,
+   "snr": null,
+   "mode": "free",
+   "heard": "మార్కెట్ కి వెళ్దాం",
+   "ms": 87,
+   "audio_s": 1.39
+  },
+  {
+   "group": "normal",
+   "text": "మార్కెట్ కి వెళ్దాం",
+   "rate": 175,
+   "snr": null,
+   "mode": "grammar",
+   "heard": "మార్కెట్ వెళ్దాం",
+   "ms": 8,
+   "audio_s": 1.39
+  },
+  {
+   "group": "normal",
+   "text": "మార్కెట్ కి వెళ్దాం",
+   "rate": 150,
+   "snr": 15,
+   "mode": "free",
+   "heard": "",
+   "ms": 96,
+   "audio_s": 2.52
+  },
+  {
+   "group": "normal",
+   "text": "మార్కెట్ కి వెళ్దాం",
+   "rate": 150,
+   "snr": 15,
+   "mode": "grammar",
+   "heard": "",
+   "ms": 12,
+   "audio_s": 2.52
+  },
+  {
+   "group": "normal",
+   "text": "మార్కెట్ కి వెళ్దాం",
+   "rate": 210,
+   "snr": 10,
+   "mode": "free",
+   "heard": "",
+   "ms": 86,
+   "audio_s": 2.24
+  },
+  {
+   "group": "normal",
+   "text": "మార్కెట్ కి వెళ్దాం",
+   "rate": 210,
+   "snr": 10,
+   "mode": "grammar",
+   "heard": "",
+   "ms": 11,
+   "audio_s": 2.24
+  },
+  {
+   "group": "normal",
+   "text": "ఫోన్ ఛార్జింగ్ అయిపోయింది",
+   "rate": 175,
+   "snr": null,
+   "mode": "free",
+   "heard": "ఫోన్ చార్జింగ్ అయిపోయింది",
+   "ms": 98,
+   "audio_s": 2.17
+  },
+  {
+   "group": "normal",
+   "text": "ఫోన్ ఛార్జింగ్ అయిపోయింది",
+   "rate": 175,
+   "snr": null,
+   "mode": "grammar",
+   "heard": "ఫోన్ ఛార్జింగ్ అయిపోయింది",
+   "ms": 11,
+   "audio_s": 2.17
+  },
+  {
+   "group": "normal",
+   "text": "ఫోన్ ఛార్జింగ్ అయిపోయింది",
+   "rate": 150,
+   "snr": 15,
+   "mode": "free",
+   "heard": "",
+   "ms": 101,
+   "audio_s": 3.38
+  },
+  {
+   "group": "normal",
+   "text": "ఫోన్ ఛార్జింగ్ అయిపోయింది",
+   "rate": 150,
+   "snr": 15,
+   "mode": "grammar",
+   "heard": "ఛార్జింగ్",
+   "ms": 18,
+   "audio_s": 3.38
+  },
+  {
+   "group": "normal",
+   "text": "ఫోన్ ఛార్జింగ్ అయిపోయింది",
+   "rate": 210,
+   "snr": 10,
+   "mode": "free",
+   "heard": "",
+   "ms": 89,
+   "audio_s": 2.93
+  },
+  {
+   "group": "normal",
+   "text": "ఫోన్ ఛార్జింగ్ అయిపోయింది",
+   "rate": 210,
+   "snr": 10,
+   "mode": "grammar",
+   "heard": "",
+   "ms": 14,
+   "audio_s": 2.93
+  },
+  {
+   "group": "normal",
+   "text": "ఆటో ఎంత అడిగాడు",
+   "rate": 175,
+   "snr": null,
+   "mode": "free",
+   "heard": "ఆటో ఎంతో అడిగాడు",
+   "ms": 91,
+   "audio_s": 1.55
+  },
+  {
+   "group": "normal",
+   "text": "ఆటో ఎంత అడిగాడు",
+   "rate": 175,
+   "snr": null,
+   "mode": "grammar",
+   "heard": "ఆటో ఎంత అడిగాడు",
+   "ms": 8,
+   "audio_s": 1.55
+  },
+  {
+   "group": "normal",
+   "text": "ఆటో ఎంత అడిగాడు",
+   "rate": 150,
+   "snr": 15,
+   "mode": "free",
+   "heard": "అడిగాడు",
+   "ms": 104,
+   "audio_s": 2.7
+  },
+  {
+   "group": "normal",
+   "text": "ఆటో ఎంత అడిగాడు",
+   "rate": 150,
+   "snr": 15,
+   "mode": "grammar",
+   "heard": "అడిగాడు",
+   "ms": 13,
+   "audio_s": 2.7
+  },
+  {
+   "group": "normal",
+   "text": "ఆటో ఎంత అడిగాడు",
+   "rate": 210,
+   "snr": 10,
+   "mode": "free",
+   "heard": "అడిగాడు",
+   "ms": 105,
+   "audio_s": 2.38
+  },
+  {
+   "group": "normal",
+   "text": "ఆటో ఎంత అడిగాడు",
+   "rate": 210,
+   "snr": 10,
+   "mode": "grammar",
+   "heard": "అడిగాడు",
+   "ms": 11,
+   "audio_s": 2.38
+  },
+  {
+   "group": "normal",
+   "text": "రేపు పరీక్ష ఉంది",
+   "rate": 175,
+   "snr": null,
+   "mode": "free",
+   "heard": "లీపు పరీక్ష ఉంది",
+   "ms": 131,
+   "audio_s": 1.59
+  },
+  {
+   "group": "normal",
+   "text": "రేపు పరీక్ష ఉంది",
+   "rate": 175,
+   "snr": null,
+   "mode": "grammar",
+   "heard": "రేపు పరీక్ష ఉంది",
+   "ms": 8,
+   "audio_s": 1.59
+  },
+  {
+   "group": "normal",
+   "text": "రేపు పరీక్ష ఉంది",
+   "rate": 150,
+   "snr": 15,
+   "mode": "free",
+   "heard": "",
+   "ms": 78,
+   "audio_s": 2.75
+  },
+  {
+   "group": "normal",
+   "text": "రేపు పరీక్ష ఉంది",
+   "rate": 150,
+   "snr": 15,
+   "mode": "grammar",
+   "heard": "పరీక్ష",
+   "ms": 13,
+   "audio_s": 2.75
+  },
+  {
+   "group": "normal",
+   "text": "రేపు పరీక్ష ఉంది",
+   "rate": 210,
+   "snr": 10,
+   "mode": "free",
+   "heard": "రావు",
+   "ms": 85,
+   "audio_s": 2.41
+  },
+  {
+   "group": "normal",
+   "text": "రేపు పరీక్ష ఉంది",
+   "rate": 210,
+   "snr": 10,
+   "mode": "grammar",
+   "heard": "పరీక్ష",
+   "ms": 12,
+   "audio_s": 2.41
+  },
+  {
+   "group": "normal",
+   "text": "వంట పూర్తయింది",
+   "rate": 175,
+   "snr": null,
+   "mode": "free",
+   "heard": "వంట పూర్తి అయ్యింది",
+   "ms": 92,
+   "audio_s": 1.47
+  },
+  {
+   "group": "normal",
+   "text": "వంట పూర్తయింది",
+   "rate": 175,
+   "snr": null,
+   "mode": "grammar",
+   "heard": "వంట",
+   "ms": 8,
+   "audio_s": 1.47
+  },
+  {
+   "group": "normal",
+   "text": "వంట పూర్తయింది",
+   "rate": 150,
+   "snr": 15,
+   "mode": "free",
+   "heard": "",
+   "ms": 86,
+   "audio_s": 2.62
+  },
+  {
+   "group": "normal",
+   "text": "వంట పూర్తయింది",
+   "rate": 150,
+   "snr": 15,
+   "mode": "grammar",
+   "heard": "",
+   "ms": 13,
+   "audio_s": 2.62
+  },
+  {
+   "group": "normal",
+   "text": "వంట పూర్తయింది",
+   "rate": 210,
+   "snr": 10,
+   "mode": "free",
+   "heard": "",
+   "ms": 86,
+   "audio_s": 2.31
+  },
+  {
+   "group": "normal",
+   "text": "వంట పూర్తయింది",
+   "rate": 210,
+   "snr": 10,
+   "mode": "grammar",
+   "heard": "",
+   "ms": 11,
+   "audio_s": 2.31
+  },
+  {
+   "group": "normal",
+   "text": "సినిమాలో హీరో కాపాడండి అన్నాడు",
+   "rate": 175,
+   "snr": null,
+   "mode": "free",
+   "heard": "సినిమాలో హీరో కాపాడండి అన్నాడు",
+   "ms": 133,
+   "audio_s": 2.73
+  },
+  {
+   "group": "normal",
+   "text": "సినిమాలో హీరో కాపాడండి అన్నాడు",
+   "rate": 175,
+   "snr": null,
+   "mode": "grammar",
+   "heard": "సినిమా హీరో కాపాడండి అన్నాడు",
+   "ms": 14,
+   "audio_s": 2.73
+  },
+  {
+   "group": "normal",
+   "text": "సినిమాలో హీరో కాపాడండి అన్నాడు",
+   "rate": 150,
+   "snr": 15,
+   "mode": "free",
+   "heard": "సినిమాలో హీరో",
+   "ms": 133,
+   "audio_s": 3.99
+  },
+  {
+   "group": "normal",
+   "text": "సినిమాలో హీరో కాపాడండి అన్నాడు",
+   "rate": 150,
+   "snr": 15,
+   "mode": "grammar",
+   "heard": "సినిమా హీరో",
+   "ms": 19,
+   "audio_s": 3.99
+  },
+  {
+   "group": "normal",
+   "text": "సినిమాలో హీరో కాపాడండి అన్నాడు",
+   "rate": 210,
+   "snr": 10,
+   "mode": "free",
+   "heard": "సినిమాలో హీరో",
+   "ms": 118,
+   "audio_s": 3.43
+  },
+  {
+   "group": "normal",
+   "text": "సినిమాలో హీరో కాపాడండి అన్నాడు",
+   "rate": 210,
+   "snr": 10,
+   "mode": "grammar",
+   "heard": "సినిమా",
+   "ms": 17,
+   "audio_s": 3.43
+  },
+  {
+   "group": "normal",
+   "text": "ఇంటి పనిలో సహాయం కావాలా",
+   "rate": 175,
+   "snr": null,
+   "mode": "free",
+   "heard": "ఇంటి పనిలో సహాయం కావాలా",
+   "ms": 110,
+   "audio_s": 2.16
+  },
+  {
+   "group": "normal",
+   "text": "ఇంటి పనిలో సహాయం కావాలా",
+   "rate": 175,
+   "snr": null,
+   "mode": "grammar",
+   "heard": "ఇంటికి పనిలో సహాయం కావాలి",
+   "ms": 11,
+   "audio_s": 2.16
+  },
+  {
+   "group": "normal",
+   "text": "ఇంటి పనిలో సహాయం కావాలా",
+   "rate": 150,
+   "snr": 15,
+   "mode": "free",
+   "heard": "ఫన్నీ లో సహాయం కావాలా",
+   "ms": 107,
+   "audio_s": 3.36
+  },
+  {
+   "group": "normal",
+   "text": "ఇంటి పనిలో సహాయం కావాలా",
+   "rate": 150,
+   "snr": 15,
+   "mode": "grammar",
+   "heard": "పనిలో సహాయం కావాలి",
+   "ms": 16,
+   "audio_s": 3.36
+  },
+  {
+   "group": "normal",
+   "text": "ఇంటి పనిలో సహాయం కావాలా",
+   "rate": 210,
+   "snr": 10,
+   "mode": "free",
+   "heard": "పనిలో సహాయం కావాలా",
+   "ms": 93,
+   "audio_s": 2.93
+  },
+  {
+   "group": "normal",
+   "text": "ఇంటి పనిలో సహాయం కావాలా",
+   "rate": 210,
+   "snr": 10,
+   "mode": "grammar",
+   "heard": "పనిలో సహాయం కావాలి",
+   "ms": 14,
+   "audio_s": 2.93
+  },
+  {
+   "group": "normal",
+   "text": "పోలీస్ స్టేషన్ ఎక్కడ ఉంది",
+   "rate": 175,
+   "snr": null,
+   "mode": "free",
+   "heard": "పోలీస్ స్టేషన్ ఎక్కడ ఉంది",
+   "ms": 99,
+   "audio_s": 2.11
+  },
+  {
+   "group": "normal",
+   "text": "పోలీస్ స్టేషన్ ఎక్కడ ఉంది",
+   "rate": 175,
+   "snr": null,
+   "mode": "grammar",
+   "heard": "పోలీస్ స్టేషన్ ఎక్కడ ఉంది",
+   "ms": 10,
+   "audio_s": 2.11
+  },
+  {
+   "group": "normal",
+   "text": "పోలీస్ స్టేషన్ ఎక్కడ ఉంది",
+   "rate": 150,
+   "snr": 15,
+   "mode": "free",
+   "heard": "హోలీ",
+   "ms": 103,
+   "audio_s": 3.31
+  },
+  {
+   "group": "normal",
+   "text": "పోలీస్ స్టేషన్ ఎక్కడ ఉంది",
+   "rate": 150,
+   "snr": 15,
+   "mode": "grammar",
+   "heard": "పోలీస్",
+   "ms": 16,
+   "audio_s": 3.31
+  },
+  {
+   "group": "normal",
+   "text": "పోలీస్ స్టేషన్ ఎక్కడ ఉంది",
+   "rate": 210,
+   "snr": 10,
+   "mode": "free",
+   "heard": "",
+   "ms": 77,
+   "audio_s": 2.88
+  },
+  {
+   "group": "normal",
+   "text": "పోలీస్ స్టేషన్ ఎక్కడ ఉంది",
+   "rate": 210,
+   "snr": 10,
+   "mode": "grammar",
+   "heard": "",
+   "ms": 14,
+   "audio_s": 2.88
+  },
+  {
+   "group": "normal",
+   "text": "సఖి ఈరోజు వాతావరణం ఎలా ఉంది",
+   "rate": 175,
+   "snr": null,
+   "mode": "free",
+   "heard": "సఖి వాతావరణం ఎలా ఉంది",
+   "ms": 120,
+   "audio_s": 2.77
+  },
+  {
+   "group": "normal",
+   "text": "సఖి ఈరోజు వాతావరణం ఎలా ఉంది",
+   "rate": 175,
+   "snr": null,
+   "mode": "grammar",
+   "heard": "సఖీ ఈరోజు వాతావరణం ఎలా ఉంది",
+   "ms": 14,
+   "audio_s": 2.77
+  },
+  {
+   "group": "normal",
+   "text": "సఖి ఈరోజు వాతావరణం ఎలా ఉంది",
+   "rate": 150,
+   "snr": 15,
+   "mode": "free",
+   "heard": "",
+   "ms": 92,
+   "audio_s": 4.05
+  },
+  {
+   "group": "normal",
+   "text": "సఖి ఈరోజు వాతావరణం ఎలా ఉంది",
+   "rate": 150,
+   "snr": 15,
+   "mode": "grammar",
+   "heard": "",
+   "ms": 22,
+   "audio_s": 4.05
+  },
+  {
+   "group": "normal",
+   "text": "సఖి ఈరోజు వాతావరణం ఎలా ఉంది",
+   "rate": 210,
+   "snr": 10,
+   "mode": "free",
+   "heard": "వాతావరణం ఎలా",
+   "ms": 92,
+   "audio_s": 3.46
+  },
+  {
+   "group": "normal",
+   "text": "సఖి ఈరోజు వాతావరణం ఎలా ఉంది",
+   "rate": 210,
+   "snr": 10,
+   "mode": "grammar",
+   "heard": "వాతావరణం ఎలా",
+   "ms": 19,
+   "audio_s": 3.46
+  },
+  {
+   "group": "normal",
+   "text": "నాకు ఒక సహాయం చేస్తావా",
+   "rate": 175,
+   "snr": null,
+   "mode": "free",
+   "heard": "నాకు సహాయం చేస్తావా",
+   "ms": 119,
+   "audio_s": 2.23
+  },
+  {
+   "group": "normal",
+   "text": "నాకు ఒక సహాయం చేస్తావా",
+   "rate": 175,
+   "snr": null,
+   "mode": "grammar",
+   "heard": "నాకు సహాయం చేస్తావా",
+   "ms": 11,
+   "audio_s": 2.23
+  },
+  {
+   "group": "normal",
+   "text": "నాకు ఒక సహాయం చేస్తావా",
+   "rate": 150,
+   "snr": 15,
+   "mode": "free",
+   "heard": "",
+   "ms": 95,
+   "audio_s": 3.45
+  },
+  {
+   "group": "normal",
+   "text": "నాకు ఒక సహాయం చేస్తావా",
+   "rate": 150,
+   "snr": 15,
+   "mode": "grammar",
+   "heard": "",
+   "ms": 18,
+   "audio_s": 3.45
+  },
+  {
+   "group": "normal",
+   "text": "నాకు ఒక సహాయం చేస్తావా",
+   "rate": 210,
+   "snr": 10,
+   "mode": "free",
+   "heard": "",
+   "ms": 97,
+   "audio_s": 2.99
+  },
+  {
+   "group": "normal",
+   "text": "నాకు ఒక సహాయం చేస్తావా",
+   "rate": 210,
+   "snr": 10,
+   "mode": "grammar",
+   "heard": "సహాయం",
+   "ms": 14,
+   "audio_s": 2.99
+  },
+  {
+   "group": "normal",
+   "text": "ఆ సీరియల్ చూశావా",
+   "rate": 175,
+   "snr": null,
+   "mode": "free",
+   "heard": "ఆ సీరియల్ చూశావా",
+   "ms": 89,
+   "audio_s": 1.58
+  },
+  {
+   "group": "normal",
+   "text": "ఆ సీరియల్ చూశావా",
+   "rate": 175,
+   "snr": null,
+   "mode": "grammar",
+   "heard": "సీరియల్ చూశావా",
+   "ms": 8,
+   "audio_s": 1.58
+  },
+  {
+   "group": "normal",
+   "text": "ఆ సీరియల్ చూశావా",
+   "rate": 150,
+   "snr": 15,
+   "mode": "free",
+   "heard": "ఆ సీరియల్",
+   "ms": 108,
+   "audio_s": 2.74
+  },
+  {
+   "group": "normal",
+   "text": "ఆ సీరియల్ చూశావా",
+   "rate": 150,
+   "snr": 15,
+   "mode": "grammar",
+   "heard": "సీరియల్ చూశావా",
+   "ms": 13,
+   "audio_s": 2.74
+  },
+  {
+   "group": "normal",
+   "text": "ఆ సీరియల్ చూశావా",
+   "rate": 210,
+   "snr": 10,
+   "mode": "free",
+   "heard": "ఆ సీరియల్",
+   "ms": 106,
+   "audio_s": 2.4
+  },
+  {
+   "group": "normal",
+   "text": "ఆ సీరియల్ చూశావా",
+   "rate": 210,
+   "snr": 10,
+   "mode": "grammar",
+   "heard": "సీరియల్ చూశావా",
+   "ms": 12,
+   "audio_s": 2.4
+  },
+  {
+   "group": "normal",
+   "text": "కాసేపు ఆగండి",
+   "rate": 175,
+   "snr": null,
+   "mode": "free",
+   "heard": "కాసేపు ఆగండి",
+   "ms": 93,
+   "audio_s": 1.48
+  },
+  {
+   "group": "normal",
+   "text": "కాసేపు ఆగండి",
+   "rate": 175,
+   "snr": null,
+   "mode": "grammar",
+   "heard": "కాఫీ రేపు ఆగండి",
+   "ms": 9,
+   "audio_s": 1.48
+  },
+  {
+   "group": "normal",
+   "text": "కాసేపు ఆగండి",
+   "rate": 150,
+   "snr": 15,
+   "mode": "free",
+   "heard": "",
+   "ms": 90,
+   "audio_s": 2.62
+  },
+  {
+   "group": "normal",
+   "text": "కాసేపు ఆగండి",
+   "rate": 150,
+   "snr": 15,
+   "mode": "grammar",
+   "heard": "",
+   "ms": 13,
+   "audio_s": 2.62
+  },
+  {
+   "group": "normal",
+   "text": "కాసేపు ఆగండి",
+   "rate": 210,
+   "snr": 10,
+   "mode": "free",
+   "heard": "",
+   "ms": 85,
+   "audio_s": 2.32
+  },
+  {
+   "group": "normal",
+   "text": "కాసేపు ఆగండి",
+   "rate": 210,
+   "snr": 10,
+   "mode": "grammar",
+   "heard": "",
+   "ms": 12,
+   "audio_s": 2.32
+  },
+  {
+   "group": "normal",
+   "text": "నీళ్ళు తాగండి",
+   "rate": 175,
+   "snr": null,
+   "mode": "free",
+   "heard": "నీళ్లు తాగండి",
+   "ms": 76,
+   "audio_s": 1.25
+  },
+  {
+   "group": "normal",
+   "text": "నీళ్ళు తాగండి",
+   "rate": 175,
+   "snr": null,
+   "mode": "grammar",
+   "heard": "నీళ్ళు ఆగండి",
+   "ms": 7,
+   "audio_s": 1.25
+  },
+  {
+   "group": "normal",
+   "text": "నీళ్ళు తాగండి",
+   "rate": 150,
+   "snr": 15,
+   "mode": "free",
+   "heard": "",
+   "ms": 87,
+   "audio_s": 2.37
+  },
+  {
+   "group": "normal",
+   "text": "నీళ్ళు తాగండి",
+   "rate": 150,
+   "snr": 15,
+   "mode": "grammar",
+   "heard": "",
+   "ms": 11,
+   "audio_s": 2.37
+  },
+  {
+   "group": "normal",
+   "text": "నీళ్ళు తాగండి",
+   "rate": 210,
+   "snr": 10,
+   "mode": "free",
+   "heard": "",
+   "ms": 82,
+   "audio_s": 2.11
+  },
+  {
+   "group": "normal",
+   "text": "నీళ్ళు తాగండి",
+   "rate": 210,
+   "snr": 10,
+   "mode": "grammar",
+   "heard": "",
+   "ms": 11,
+   "audio_s": 2.11
+  },
+  {
+   "group": "normal",
+   "text": "బజారులో రద్దీగా ఉంది",
+   "rate": 175,
+   "snr": null,
+   "mode": "free",
+   "heard": "బజారులో రద్దీగా ఉంది",
+   "ms": 103,
+   "audio_s": 1.92
+  },
+  {
+   "group": "normal",
+   "text": "బజారులో రద్దీగా ఉంది",
+   "rate": 175,
+   "snr": null,
+   "mode": "grammar",
+   "heard": "బజారు రద్దీ ఉంది",
+   "ms": 9,
+   "audio_s": 1.92
+  },
+  {
+   "group": "normal",
+   "text": "బజారులో రద్దీగా ఉంది",
+   "rate": 150,
+   "snr": 15,
+   "mode": "free",
+   "heard": "",
+   "ms": 94,
+   "audio_s": 3.12
+  },
+  {
+   "group": "normal",
+   "text": "బజారులో రద్దీగా ఉంది",
+   "rate": 150,
+   "snr": 15,
+   "mode": "grammar",
+   "heard": "",
+   "ms": 16,
+   "audio_s": 3.12
+  },
+  {
+   "group": "normal",
+   "text": "బజారులో రద్దీగా ఉంది",
+   "rate": 210,
+   "snr": 10,
+   "mode": "free",
+   "heard": "",
+   "ms": 89,
+   "audio_s": 2.72
+  },
+  {
+   "group": "normal",
+   "text": "బజారులో రద్దీగా ఉంది",
+   "rate": 210,
+   "snr": 10,
+   "mode": "grammar",
+   "heard": "",
+   "ms": 13,
+   "audio_s": 2.72
+  },
+  {
+   "group": "normal",
+   "text": "మా అక్క పెళ్లి వచ్చే నెల",
+   "rate": 175,
+   "snr": null,
+   "mode": "free",
+   "heard": "మా అక్క పెళ్లి వచ్చే నెల",
+   "ms": 94,
+   "audio_s": 1.98
+  },
+  {
+   "group": "normal",
+   "text": "మా అక్క పెళ్లి వచ్చే నెల",
+   "rate": 175,
+   "snr": null,
+   "mode": "grammar",
+   "heard": "అమ్మా అక్క పెళ్లి నెల",
+   "ms": 11,
+   "audio_s": 1.98
+  },
+  {
+   "group": "normal",
+   "text": "మా అక్క పెళ్లి వచ్చే నెల",
+   "rate": 150,
+   "snr": 15,
+   "mode": "free",
+   "heard": "",
+   "ms": 93,
+   "audio_s": 3.17
+  },
+  {
+   "group": "normal",
+   "text": "మా అక్క పెళ్లి వచ్చే నెల",
+   "rate": 150,
+   "snr": 15,
+   "mode": "grammar",
+   "heard": "",
+   "ms": 16,
+   "audio_s": 3.17
+  },
+  {
+   "group": "normal",
+   "text": "మా అక్క పెళ్లి వచ్చే నెల",
+   "rate": 210,
+   "snr": 10,
+   "mode": "free",
+   "heard": "",
+   "ms": 88,
+   "audio_s": 2.76
+  },
+  {
+   "group": "normal",
+   "text": "మా అక్క పెళ్లి వచ్చే నెల",
+   "rate": 210,
+   "snr": 10,
+   "mode": "grammar",
+   "heard": "",
+   "ms": 14,
+   "audio_s": 2.76
+  },
+  {
+   "group": "normal_heldout",
+   "text": "మా ఊరిలో జాతర జరుగుతోంది",
+   "rate": 175,
+   "snr": null,
+   "mode": "free",
+   "heard": "మా ఊరిలో జాతర జరుగుతోంది",
+   "ms": 105,
+   "audio_s": 2.21
+  },
+  {
+   "group": "normal_heldout",
+   "text": "మా ఊరిలో జాతర జరుగుతోంది",
+   "rate": 175,
+   "snr": null,
+   "mode": "grammar",
+   "heard": "అమ్మా",
+   "ms": 11,
+   "audio_s": 2.21
+  },
+  {
+   "group": "normal_heldout",
+   "text": "మా ఊరిలో జాతర జరుగుతోంది",
+   "rate": 150,
+   "snr": 15,
+   "mode": "free",
+   "heard": "వీరిలో",
+   "ms": 101,
+   "audio_s": 3.44
+  },
+  {
+   "group": "normal_heldout",
+   "text": "మా ఊరిలో జాతర జరుగుతోంది",
+   "rate": 150,
+   "snr": 15,
+   "mode": "grammar",
+   "heard": "",
+   "ms": 18,
+   "audio_s": 3.44
+  },
+  {
+   "group": "normal_heldout",
+   "text": "మా ఊరిలో జాతర జరుగుతోంది",
+   "rate": 210,
+   "snr": 10,
+   "mode": "free",
+   "heard": "వీరిలో",
+   "ms": 107,
+   "audio_s": 2.98
+  },
+  {
+   "group": "normal_heldout",
+   "text": "మా ఊరిలో జాతర జరుగుతోంది",
+   "rate": 210,
+   "snr": 10,
+   "mode": "grammar",
+   "heard": "",
+   "ms": 15,
+   "audio_s": 2.98
+  },
+  {
+   "group": "normal_heldout",
+   "text": "కొత్త చీర కొన్నాను",
+   "rate": 175,
+   "snr": null,
+   "mode": "free",
+   "heard": "కొత్త చీర కొన్నాను",
+   "ms": 99,
+   "audio_s": 1.57
+  },
+  {
+   "group": "normal_heldout",
+   "text": "కొత్త చీర కొన్నాను",
+   "rate": 175,
+   "snr": null,
+   "mode": "grammar",
+   "heard": "ఉన్నాను",
+   "ms": 9,
+   "audio_s": 1.57
+  },
+  {
+   "group": "normal_heldout",
+   "text": "కొత్త చీర కొన్నాను",
+   "rate": 150,
+   "snr": 15,
+   "mode": "free",
+   "heard": "",
+   "ms": 91,
+   "audio_s": 2.73
+  },
+  {
+   "group": "normal_heldout",
+   "text": "కొత్త చీర కొన్నాను",
+   "rate": 150,
+   "snr": 15,
+   "mode": "grammar",
+   "heard": "",
+   "ms": 14,
+   "audio_s": 2.73
+  },
+  {
+   "group": "normal_heldout",
+   "text": "కొత్త చీర కొన్నాను",
+   "rate": 210,
+   "snr": 10,
+   "mode": "free",
+   "heard": "",
+   "ms": 82,
+   "audio_s": 2.4
+  },
+  {
+   "group": "normal_heldout",
+   "text": "కొత్త చీర కొన్నాను",
+   "rate": 210,
+   "snr": 10,
+   "mode": "grammar",
+   "heard": "",
+   "ms": 12,
+   "audio_s": 2.4
+  },
+  {
+   "group": "normal_heldout",
+   "text": "ఆకలిగా ఉంది ఏదైనా తిందాం",
+   "rate": 175,
+   "snr": null,
+   "mode": "free",
+   "heard": "ఆకలిగా ఉంది ఏదైనా తిందాం",
+   "ms": 114,
+   "audio_s": 2.26
+  },
+  {
+   "group": "normal_heldout",
+   "text": "ఆకలిగా ఉంది ఏదైనా తిందాం",
+   "rate": 175,
+   "snr": null,
+   "mode": "grammar",
+   "heard": "ఉంది ఎవరైనా చూద్దాం",
+   "ms": 12,
+   "audio_s": 2.26
+  },
+  {
+   "group": "normal_heldout",
+   "text": "ఆకలిగా ఉంది ఏదైనా తిందాం",
+   "rate": 150,
+   "snr": 15,
+   "mode": "free",
+   "heard": "ఆస్ట్రేలియా",
+   "ms": 124,
+   "audio_s": 3.49
+  },
+  {
+   "group": "normal_heldout",
+   "text": "ఆకలిగా ఉంది ఏదైనా తిందాం",
+   "rate": 150,
+   "snr": 15,
+   "mode": "grammar",
+   "heard": "",
+   "ms": 18,
+   "audio_s": 3.49
+  },
+  {
+   "group": "normal_heldout",
+   "text": "ఆకలిగా ఉంది ఏదైనా తిందాం",
+   "rate": 210,
+   "snr": 10,
+   "mode": "free",
+   "heard": "ఆకలిగా",
+   "ms": 111,
+   "audio_s": 3.02
+  },
+  {
+   "group": "normal_heldout",
+   "text": "ఆకలిగా ఉంది ఏదైనా తిందాం",
+   "rate": 210,
+   "snr": 10,
+   "mode": "grammar",
+   "heard": "",
+   "ms": 15,
+   "audio_s": 3.02
+  },
+  {
+   "group": "normal_heldout",
+   "text": "గుడికి వెళ్ళి వచ్చాను",
+   "rate": 175,
+   "snr": null,
+   "mode": "free",
+   "heard": "గుడికి వెళ్లి వచ్చాను",
+   "ms": 97,
+   "audio_s": 1.67
+  },
+  {
+   "group": "normal_heldout",
+   "text": "గుడికి వెళ్ళి వచ్చాను",
+   "rate": 175,
+   "snr": null,
+   "mode": "grammar",
+   "heard": "బడి",
+   "ms": 9,
+   "audio_s": 1.67
+  },
+  {
+   "group": "normal_heldout",
+   "text": "గుడికి వెళ్ళి వచ్చాను",
+   "rate": 150,
+   "snr": 15,
+   "mode": "free",
+   "heard": "",
+   "ms": 90,
+   "audio_s": 2.84
+  },
+  {
+   "group": "normal_heldout",
+   "text": "గుడికి వెళ్ళి వచ్చాను",
+   "rate": 150,
+   "snr": 15,
+   "mode": "grammar",
+   "heard": "",
+   "ms": 14,
+   "audio_s": 2.84
+  },
+  {
+   "group": "normal_heldout",
+   "text": "గుడికి వెళ్ళి వచ్చాను",
+   "rate": 210,
+   "snr": 10,
+   "mode": "free",
+   "heard": "",
+   "ms": 93,
+   "audio_s": 2.48
+  },
+  {
+   "group": "normal_heldout",
+   "text": "గుడికి వెళ్ళి వచ్చాను",
+   "rate": 210,
+   "snr": 10,
+   "mode": "grammar",
+   "heard": "",
+   "ms": 12,
+   "audio_s": 2.48
+  },
+  {
+   "group": "normal_heldout",
+   "text": "తాతయ్య ఆరోగ్యం బాగోలేదు",
+   "rate": 175,
+   "snr": null,
+   "mode": "free",
+   "heard": "తాతయ్య ఆరోగ్యం బాగోలేదు",
+   "ms": 149,
+   "audio_s": 2.23
+  },
+  {
+   "group": "normal_heldout",
+   "text": "తాతయ్య ఆరోగ్యం బాగోలేదు",
+   "rate": 175,
+   "snr": null,
+   "mode": "grammar",
+   "heard": "బాగా లేదు",
+   "ms": 12,
+   "audio_s": 2.23
+  },
+  {
+   "group": "normal_heldout",
+   "text": "తాతయ్య ఆరోగ్యం బాగోలేదు",
+   "rate": 150,
+   "snr": 15,
+   "mode": "free",
+   "heard": "",
+   "ms": 98,
+   "audio_s": 3.45
+  },
+  {
+   "group": "normal_heldout",
+   "text": "తాతయ్య ఆరోగ్యం బాగోలేదు",
+   "rate": 150,
+   "snr": 15,
+   "mode": "grammar",
+   "heard": "",
+   "ms": 19,
+   "audio_s": 3.45
+  },
+  {
+   "group": "normal_heldout",
+   "text": "తాతయ్య ఆరోగ్యం బాగోలేదు",
+   "rate": 210,
+   "snr": 10,
+   "mode": "free",
+   "heard": "",
+   "ms": 100,
+   "audio_s": 2.99
+  },
+  {
+   "group": "normal_heldout",
+   "text": "తాతయ్య ఆరోగ్యం బాగోలేదు",
+   "rate": 210,
+   "snr": 10,
+   "mode": "grammar",
+   "heard": "",
+   "ms": 15,
+   "audio_s": 2.99
+  },
+  {
+   "group": "normal_heldout",
+   "text": "కరెంటు పోయింది",
+   "rate": 175,
+   "snr": null,
+   "mode": "free",
+   "heard": "కరెంటు పోయింది",
+   "ms": 88,
+   "audio_s": 1.38
+  },
+  {
+   "group": "normal_heldout",
+   "text": "కరెంటు పోయింది",
+   "rate": 175,
+   "snr": null,
+   "mode": "grammar",
+   "heard": "",
+   "ms": 7,
+   "audio_s": 1.38
+  },
+  {
+   "group": "normal_heldout",
+   "text": "కరెంటు పోయింది",
+   "rate": 150,
+   "snr": 15,
+   "mode": "free",
+   "heard": "",
+   "ms": 89,
+   "audio_s": 2.52
+  },
+  {
+   "group": "normal_heldout",
+   "text": "కరెంటు పోయింది",
+   "rate": 150,
+   "snr": 15,
+   "mode": "grammar",
+   "heard": "",
+   "ms": 13,
+   "audio_s": 2.52
+  },
+  {
+   "group": "normal_heldout",
+   "text": "కరెంటు పోయింది",
+   "rate": 210,
+   "snr": 10,
+   "mode": "free",
+   "heard": "",
+   "ms": 83,
+   "audio_s": 2.24
+  },
+  {
+   "group": "normal_heldout",
+   "text": "కరెంటు పోయింది",
+   "rate": 210,
+   "snr": 10,
+   "mode": "grammar",
+   "heard": "",
+   "ms": 11,
+   "audio_s": 2.24
+  },
+  {
+   "group": "normal_heldout",
+   "text": "వాట్సాప్ లో మెసేజ్ పంపు",
+   "rate": 175,
+   "snr": null,
+   "mode": "free",
+   "heard": "వాట్సాప్ లో మెసేజ్ పంపు",
+   "ms": 118,
+   "audio_s": 2.01
+  },
+  {
+   "group": "normal_heldout",
+   "text": "వాట్సాప్ లో మెసేజ్ పంపు",
+   "rate": 175,
+   "snr": null,
+   "mode": "grammar",
+   "heard": "",
+   "ms": 11,
+   "audio_s": 2.01
+  },
+  {
+   "group": "normal_heldout",
+   "text": "వాట్సాప్ లో మెసేజ్ పంపు",
+   "rate": 150,
+   "snr": 15,
+   "mode": "free",
+   "heard": "లో మెసేజ్",
+   "ms": 100,
+   "audio_s": 3.21
+  },
+  {
+   "group": "normal_heldout",
+   "text": "వాట్సాప్ లో మెసేజ్ పంపు",
+   "rate": 150,
+   "snr": 15,
+   "mode": "grammar",
+   "heard": "",
+   "ms": 17,
+   "audio_s": 3.21
+  },
+  {
+   "group": "normal_heldout",
+   "text": "వాట్సాప్ లో మెసేజ్ పంపు",
+   "rate": 210,
+   "snr": 10,
+   "mode": "free",
+   "heard": "లో మెసేజ్",
+   "ms": 93,
+   "audio_s": 2.8
+  },
+  {
+   "group": "normal_heldout",
+   "text": "వాట్సాప్ లో మెసేజ్ పంపు",
+   "rate": 210,
+   "snr": 10,
+   "mode": "grammar",
+   "heard": "",
+   "ms": 13,
+   "audio_s": 2.8
+  },
+  {
+   "group": "normal_heldout",
+   "text": "జీతం ఇంకా రాలేదు",
+   "rate": 175,
+   "snr": null,
+   "mode": "free",
+   "heard": "జీతం ఇంకా రాలేదు",
+   "ms": 95,
+   "audio_s": 1.67
+  },
+  {
+   "group": "normal_heldout",
+   "text": "జీతం ఇంకా రాలేదు",
+   "rate": 175,
+   "snr": null,
+   "mode": "grammar",
+   "heard": "ఇంకా లేదు",
+   "ms": 9,
+   "audio_s": 1.67
+  },
+  {
+   "group": "normal_heldout",
+   "text": "జీతం ఇంకా రాలేదు",
+   "rate": 150,
+   "snr": 15,
+   "mode": "free",
+   "heard": "ఇంకా రాలేదు",
+   "ms": 93,
+   "audio_s": 2.85
+  },
+  {
+   "group": "normal_heldout",
+   "text": "జీతం ఇంకా రాలేదు",
+   "rate": 150,
+   "snr": 15,
+   "mode": "grammar",
+   "heard": "",
+   "ms": 14,
+   "audio_s": 2.85
+  },
+  {
+   "group": "normal_heldout",
+   "text": "జీతం ఇంకా రాలేదు",
+   "rate": 210,
+   "snr": 10,
+   "mode": "free",
+   "heard": "",
+   "ms": 86,
+   "audio_s": 2.49
+  },
+  {
+   "group": "normal_heldout",
+   "text": "జీతం ఇంకా రాలేదు",
+   "rate": 210,
+   "snr": 10,
+   "mode": "grammar",
+   "heard": "",
+   "ms": 12,
+   "audio_s": 2.49
+  },
+  {
+   "group": "normal_heldout",
+   "text": "క్రికెట్ మ్యాచ్ చూస్తున్నాం",
+   "rate": 175,
+   "snr": null,
+   "mode": "free",
+   "heard": "క్రికెట్ మ్యాచ్ చూస్తున్నాం",
+   "ms": 88,
+   "audio_s": 1.78
+  },
+  {
+   "group": "normal_heldout",
+   "text": "క్రికెట్ మ్యాచ్ చూస్తున్నాం",
+   "rate": 175,
+   "snr": null,
+   "mode": "grammar",
+   "heard": "",
+   "ms": 9,
+   "audio_s": 1.78
+  },
+  {
+   "group": "normal_heldout",
+   "text": "క్రికెట్ మ్యాచ్ చూస్తున్నాం",
+   "rate": 150,
+   "snr": 15,
+   "mode": "free",
+   "heard": "",
+   "ms": 84,
+   "audio_s": 2.96
+  },
+  {
+   "group": "normal_heldout",
+   "text": "క్రికెట్ మ్యాచ్ చూస్తున్నాం",
+   "rate": 150,
+   "snr": 15,
+   "mode": "grammar",
+   "heard": "",
+   "ms": 15,
+   "audio_s": 2.96
+  },
+  {
+   "group": "normal_heldout",
+   "text": "క్రికెట్ మ్యాచ్ చూస్తున్నాం",
+   "rate": 210,
+   "snr": 10,
+   "mode": "free",
+   "heard": "",
+   "ms": 79,
+   "audio_s": 2.6
+  },
+  {
+   "group": "normal_heldout",
+   "text": "క్రికెట్ మ్యాచ్ చూస్తున్నాం",
+   "rate": 210,
+   "snr": 10,
+   "mode": "grammar",
+   "heard": "",
+   "ms": 13,
+   "audio_s": 2.6
+  },
+  {
+   "group": "normal_heldout",
+   "text": "పండగకి ఊరు వెళ్తున్నాం",
+   "rate": 175,
+   "snr": null,
+   "mode": "free",
+   "heard": "పండుగకి మూడూ వెళ్తున్నాం",
+   "ms": 133,
+   "audio_s": 1.97
+  },
+  {
+   "group": "normal_heldout",
+   "text": "పండగకి ఊరు వెళ్తున్నాం",
+   "rate": 175,
+   "snr": null,
+   "mode": "grammar",
+   "heard": "వెళ్తున్నాను",
+   "ms": 12,
+   "audio_s": 1.97
+  },
+  {
+   "group": "normal_heldout",
+   "text": "పండగకి ఊరు వెళ్తున్నాం",
+   "rate": 150,
+   "snr": 15,
+   "mode": "free",
+   "heard": "",
+   "ms": 100,
+   "audio_s": 3.16
+  },
+  {
+   "group": "normal_heldout",
+   "text": "పండగకి ఊరు వెళ్తున్నాం",
+   "rate": 150,
+   "snr": 15,
+   "mode": "grammar",
+   "heard": "",
+   "ms": 17,
+   "audio_s": 3.16
+  },
+  {
+   "group": "normal_heldout",
+   "text": "పండగకి ఊరు వెళ్తున్నాం",
+   "rate": 210,
+   "snr": 10,
+   "mode": "free",
+   "heard": "",
+   "ms": 97,
+   "audio_s": 2.75
+  },
+  {
+   "group": "normal_heldout",
+   "text": "పండగకి ఊరు వెళ్తున్నాం",
+   "rate": 210,
+   "snr": 10,
+   "mode": "grammar",
+   "heard": "",
+   "ms": 13,
+   "audio_s": 2.75
+  },
+  {
+   "group": "normal_heldout",
+   "text": "ఈ దోసె చాలా రుచిగా ఉంది",
+   "rate": 175,
+   "snr": null,
+   "mode": "free",
+   "heard": "ఈ దోశ చాలా రుచిగా ఉంది",
+   "ms": 114,
+   "audio_s": 2.19
+  },
+  {
+   "group": "normal_heldout",
+   "text": "ఈ దోసె చాలా రుచిగా ఉంది",
+   "rate": 175,
+   "snr": null,
+   "mode": "grammar",
+   "heard": "సేవ్ చాలా ఉంది",
+   "ms": 11,
+   "audio_s": 2.19
+  },
+  {
+   "group": "normal_heldout",
+   "text": "ఈ దోసె చాలా రుచిగా ఉంది",
+   "rate": 150,
+   "snr": 15,
+   "mode": "free",
+   "heard": "చాలా",
+   "ms": 109,
+   "audio_s": 3.41
+  },
+  {
+   "group": "normal_heldout",
+   "text": "ఈ దోసె చాలా రుచిగా ఉంది",
+   "rate": 150,
+   "snr": 15,
+   "mode": "grammar",
+   "heard": "చాలా",
+   "ms": 17,
+   "audio_s": 3.41
+  },
+  {
+   "group": "normal_heldout",
+   "text": "ఈ దోసె చాలా రుచిగా ఉంది",
+   "rate": 210,
+   "snr": 10,
+   "mode": "free",
+   "heard": "చాలా",
+   "ms": 93,
+   "audio_s": 2.95
+  },
+  {
+   "group": "normal_heldout",
+   "text": "ఈ దోసె చాలా రుచిగా ఉంది",
+   "rate": 210,
+   "snr": 10,
+   "mode": "grammar",
+   "heard": "చాలా",
+   "ms": 16,
+   "audio_s": 2.95
+  },
+  {
+   "group": "normal_heldout",
+   "text": "బండి పంక్చర్ అయింది",
+   "rate": 175,
+   "snr": null,
+   "mode": "free",
+   "heard": "బండి పంక్చర్ అయ్యింది",
+   "ms": 99,
+   "audio_s": 1.79
+  },
+  {
+   "group": "normal_heldout",
+   "text": "బండి పంక్చర్ అయింది",
+   "rate": 175,
+   "snr": null,
+   "mode": "grammar",
+   "heard": "బడి",
+   "ms": 9,
+   "audio_s": 1.79
+  },
+  {
+   "group": "normal_heldout",
+   "text": "బండి పంక్చర్ అయింది",
+   "rate": 150,
+   "snr": 15,
+   "mode": "free",
+   "heard": "",
+   "ms": 89,
+   "audio_s": 2.97
+  },
+  {
+   "group": "normal_heldout",
+   "text": "బండి పంక్చర్ అయింది",
+   "rate": 150,
+   "snr": 15,
+   "mode": "grammar",
+   "heard": "",
+   "ms": 15,
+   "audio_s": 2.97
+  },
+  {
+   "group": "normal_heldout",
+   "text": "బండి పంక్చర్ అయింది",
+   "rate": 210,
+   "snr": 10,
+   "mode": "free",
+   "heard": "",
+   "ms": 87,
+   "audio_s": 2.6
+  },
+  {
+   "group": "normal_heldout",
+   "text": "బండి పంక్చర్ అయింది",
+   "rate": 210,
+   "snr": 10,
+   "mode": "grammar",
+   "heard": "",
+   "ms": 13,
+   "audio_s": 2.6
+  },
+  {
+   "group": "normal_heldout",
+   "text": "ఎండలు మండిపోతున్నాయి",
+   "rate": 175,
+   "snr": null,
+   "mode": "free",
+   "heard": "ఎండలు మండిపోతున్నాయి",
+   "ms": 105,
+   "audio_s": 1.85
+  },
+  {
+   "group": "normal_heldout",
+   "text": "ఎండలు మండిపోతున్నాయి",
+   "rate": 175,
+   "snr": null,
+   "mode": "grammar",
+   "heard": "ఎండ",
+   "ms": 11,
+   "audio_s": 1.85
+  },
+  {
+   "group": "normal_heldout",
+   "text": "ఎండలు మండిపోతున్నాయి",
+   "rate": 150,
+   "snr": 15,
+   "mode": "free",
+   "heard": "మళ్ళీ",
+   "ms": 101,
+   "audio_s": 3.04
+  },
+  {
+   "group": "normal_heldout",
+   "text": "ఎండలు మండిపోతున్నాయి",
+   "rate": 150,
+   "snr": 15,
+   "mode": "grammar",
+   "heard": "",
+   "ms": 17,
+   "audio_s": 3.04
+  },
+  {
+   "group": "normal_heldout",
+   "text": "ఎండలు మండిపోతున్నాయి",
+   "rate": 210,
+   "snr": 10,
+   "mode": "free",
+   "heard": "మళ్ళీ",
+   "ms": 112,
+   "audio_s": 2.65
+  },
+  {
+   "group": "normal_heldout",
+   "text": "ఎండలు మండిపోతున్నాయి",
+   "rate": 210,
+   "snr": 10,
+   "mode": "grammar",
+   "heard": "",
+   "ms": 13,
+   "audio_s": 2.65
+  },
+  {
+   "group": "normal_heldout",
+   "text": "పుస్తకం చదువుతున్నాను",
+   "rate": 175,
+   "snr": null,
+   "mode": "free",
+   "heard": "పుస్తకం చదువుతున్నాను",
+   "ms": 98,
+   "audio_s": 1.9
+  },
+  {
+   "group": "normal_heldout",
+   "text": "పుస్తకం చదువుతున్నాను",
+   "rate": 175,
+   "snr": null,
+   "mode": "grammar",
+   "heard": "వెళ్తున్నాను",
+   "ms": 10,
+   "audio_s": 1.9
+  },
+  {
+   "group": "normal_heldout",
+   "text": "పుస్తకం చదువుతున్నాను",
+   "rate": 150,
+   "snr": 15,
+   "mode": "free",
+   "heard": "",
+   "ms": 93,
+   "audio_s": 3.09
+  },
+  {
+   "group": "normal_heldout",
+   "text": "పుస్తకం చదువుతున్నాను",
+   "rate": 150,
+   "snr": 15,
+   "mode": "grammar",
+   "heard": "",
+   "ms": 16,
+   "audio_s": 3.09
+  },
+  {
+   "group": "normal_heldout",
+   "text": "పుస్తకం చదువుతున్నాను",
+   "rate": 210,
+   "snr": 10,
+   "mode": "free",
+   "heard": "",
+   "ms": 93,
+   "audio_s": 2.69
+  },
+  {
+   "group": "normal_heldout",
+   "text": "పుస్తకం చదువుతున్నాను",
+   "rate": 210,
+   "snr": 10,
+   "mode": "grammar",
+   "heard": "",
+   "ms": 13,
+   "audio_s": 2.69
+  },
+  {
+   "group": "normal_heldout",
+   "text": "హోంవర్క్ లో సహాయం చేయి",
+   "rate": 175,
+   "snr": null,
+   "mode": "free",
+   "heard": "హోంవర్క్ సహాయం చేయి",
+   "ms": 124,
+   "audio_s": 1.88
+  },
+  {
+   "group": "normal_heldout",
+   "text": "హోంవర్క్ లో సహాయం చేయి",
+   "rate": 175,
+   "snr": null,
+   "mode": "grammar",
+   "heard": "సహాయం చేయండి",
+   "ms": 10,
+   "audio_s": 1.88
+  },
+  {
+   "group": "normal_heldout",
+   "text": "హోంవర్క్ లో సహాయం చేయి",
+   "rate": 150,
+   "snr": 15,
+   "mode": "free",
+   "heard": "",
+   "ms": 92,
+   "audio_s": 3.06
+  },
+  {
+   "group": "normal_heldout",
+   "text": "హోంవర్క్ లో సహాయం చేయి",
+   "rate": 150,
+   "snr": 15,
+   "mode": "grammar",
+   "heard": "",
+   "ms": 16,
+   "audio_s": 3.06
+  },
+  {
+   "group": "normal_heldout",
+   "text": "హోంవర్క్ లో సహాయం చేయి",
+   "rate": 210,
+   "snr": 10,
+   "mode": "free",
+   "heard": "లో సహాయం",
+   "ms": 91,
+   "audio_s": 2.67
+  },
+  {
+   "group": "normal_heldout",
+   "text": "హోంవర్క్ లో సహాయం చేయి",
+   "rate": 210,
+   "snr": 10,
+   "mode": "grammar",
+   "heard": "సహాయం",
+   "ms": 13,
+   "audio_s": 2.67
+  },
+  {
+   "group": "normal_heldout",
+   "text": "కుక్క మొరుగుతోంది",
+   "rate": 175,
+   "snr": null,
+   "mode": "free",
+   "heard": "కుక్క మొరుగుతూ తోంది",
+   "ms": 87,
+   "audio_s": 1.5
+  },
+  {
+   "group": "normal_heldout",
+   "text": "కుక్క మొరుగుతోంది",
+   "rate": 175,
+   "snr": null,
+   "mode": "grammar",
+   "heard": "",
+   "ms": 8,
+   "audio_s": 1.5
+  },
+  {
+   "group": "normal_heldout",
+   "text": "కుక్క మొరుగుతోంది",
+   "rate": 150,
+   "snr": 15,
+   "mode": "free",
+   "heard": "",
+   "ms": 84,
+   "audio_s": 2.66
+  },
+  {
+   "group": "normal_heldout",
+   "text": "కుక్క మొరుగుతోంది",
+   "rate": 150,
+   "snr": 15,
+   "mode": "grammar",
+   "heard": "",
+   "ms": 13,
+   "audio_s": 2.66
+  },
+  {
+   "group": "normal_heldout",
+   "text": "కుక్క మొరుగుతోంది",
+   "rate": 210,
+   "snr": 10,
+   "mode": "free",
+   "heard": "",
+   "ms": 81,
+   "audio_s": 2.34
+  },
+  {
+   "group": "normal_heldout",
+   "text": "కుక్క మొరుగుతోంది",
+   "rate": 210,
+   "snr": 10,
+   "mode": "grammar",
+   "heard": "",
+   "ms": 11,
+   "audio_s": 2.34
+  },
+  {
+   "group": "normal_heldout",
+   "text": "లిఫ్ట్ పనిచేయడం లేదు",
+   "rate": 175,
+   "snr": null,
+   "mode": "free",
+   "heard": "లేక్ పనిచేయడం లేదు",
+   "ms": 99,
+   "audio_s": 1.68
+  },
+  {
+   "group": "normal_heldout",
+   "text": "లిఫ్ట్ పనిచేయడం లేదు",
+   "rate": 175,
+   "snr": null,
+   "mode": "grammar",
+   "heard": "లేదు పని లేదు",
+   "ms": 9,
+   "audio_s": 1.68
+  },
+  {
+   "group": "normal_heldout",
+   "text": "లిఫ్ట్ పనిచేయడం లేదు",
+   "rate": 150,
+   "snr": 15,
+   "mode": "free",
+   "heard": "లేదు",
+   "ms": 102,
+   "audio_s": 2.85
+  },
+  {
+   "group": "normal_heldout",
+   "text": "లిఫ్ట్ పనిచేయడం లేదు",
+   "rate": 150,
+   "snr": 15,
+   "mode": "grammar",
+   "heard": "",
+   "ms": 15,
+   "audio_s": 2.85
+  },
+  {
+   "group": "normal_heldout",
+   "text": "లిఫ్ట్ పనిచేయడం లేదు",
+   "rate": 210,
+   "snr": 10,
+   "mode": "free",
+   "heard": "",
+   "ms": 95,
+   "audio_s": 2.49
+  },
+  {
+   "group": "normal_heldout",
+   "text": "లిఫ్ట్ పనిచేయడం లేదు",
+   "rate": 210,
+   "snr": 10,
+   "mode": "grammar",
+   "heard": "",
+   "ms": 13,
+   "audio_s": 2.49
+  },
+  {
+   "group": "normal_heldout",
+   "text": "డాక్టర్ అపాయింట్మెంట్ రేపు",
+   "rate": 175,
+   "snr": null,
+   "mode": "free",
+   "heard": "డాక్టర్ అపాయింట్మెంట్ రేపు",
+   "ms": 129,
+   "audio_s": 2.21
+  },
+  {
+   "group": "normal_heldout",
+   "text": "డాక్టర్ అపాయింట్మెంట్ రేపు",
+   "rate": 175,
+   "snr": null,
+   "mode": "grammar",
+   "heard": "డాక్టర్ రేపు",
+   "ms": 12,
+   "audio_s": 2.21
+  },
+  {
+   "group": "normal_heldout",
+   "text": "డాక్టర్ అపాయింట్మెంట్ రేపు",
+   "rate": 150,
+   "snr": 15,
+   "mode": "free",
+   "heard": "",
+   "ms": 96,
+   "audio_s": 3.43
+  },
+  {
+   "group": "normal_heldout",
+   "text": "డాక్టర్ అపాయింట్మెంట్ రేపు",
+   "rate": 150,
+   "snr": 15,
+   "mode": "grammar",
+   "heard": "",
+   "ms": 17,
+   "audio_s": 3.43
+  },
+  {
+   "group": "normal_heldout",
+   "text": "డాక్టర్ అపాయింట్మెంట్ రేపు",
+   "rate": 210,
+   "snr": 10,
+   "mode": "free",
+   "heard": "",
+   "ms": 95,
+   "audio_s": 2.97
+  },
+  {
+   "group": "normal_heldout",
+   "text": "డాక్టర్ అపాయింట్మెంట్ రేపు",
+   "rate": 210,
+   "snr": 10,
+   "mode": "grammar",
+   "heard": "",
+   "ms": 15,
+   "audio_s": 2.97
+  },
+  {
+   "group": "normal_heldout",
+   "text": "పాలు అయిపోయాయి",
+   "rate": 175,
+   "snr": null,
+   "mode": "free",
+   "heard": "పాలు అయిపోయాయి",
+   "ms": 96,
+   "audio_s": 1.38
+  },
+  {
+   "group": "normal_heldout",
+   "text": "పాలు అయిపోయాయి",
+   "rate": 175,
+   "snr": null,
+   "mode": "grammar",
+   "heard": "అయిపోయింది",
+   "ms": 8,
+   "audio_s": 1.38
+  },
+  {
+   "group": "normal_heldout",
+   "text": "పాలు అయిపోయాయి",
+   "rate": 150,
+   "snr": 15,
+   "mode": "free",
+   "heard": "సాలూరు",
+   "ms": 97,
+   "audio_s": 2.51
+  },
+  {
+   "group": "normal_heldout",
+   "text": "పాలు అయిపోయాయి",
+   "rate": 150,
+   "snr": 15,
+   "mode": "grammar",
+   "heard": "",
+   "ms": 13,
+   "audio_s": 2.51
+  },
+  {
+   "group": "normal_heldout",
+   "text": "పాలు అయిపోయాయి",
+   "rate": 210,
+   "snr": 10,
+   "mode": "free",
+   "heard": "",
+   "ms": 87,
+   "audio_s": 2.23
+  },
+  {
+   "group": "normal_heldout",
+   "text": "పాలు అయిపోయాయి",
+   "rate": 210,
+   "snr": 10,
+   "mode": "grammar",
+   "heard": "",
+   "ms": 11,
+   "audio_s": 2.23
+  },
+  {
+   "group": "normal_heldout",
+   "text": "ఆన్లైన్ లో ఆర్డర్ చేశాను",
+   "rate": 175,
+   "snr": null,
+   "mode": "free",
+   "heard": "లైన్ లో చేశాను",
+   "ms": 159,
+   "audio_s": 2.02
+  },
+  {
+   "group": "normal_heldout",
+   "text": "ఆన్లైన్ లో ఆర్డర్ చేశాను",
+   "rate": 175,
+   "snr": null,
+   "mode": "grammar",
+   "heard": "అవును",
+   "ms": 12,
+   "audio_s": 2.02
+  },
+  {
+   "group": "normal_heldout",
+   "text": "ఆన్లైన్ లో ఆర్డర్ చేశాను",
+   "rate": 150,
+   "snr": 15,
+   "mode": "free",
+   "heard": "",
+   "ms": 95,
+   "audio_s": 3.23
+  },
+  {
+   "group": "normal_heldout",
+   "text": "ఆన్లైన్ లో ఆర్డర్ చేశాను",
+   "rate": 150,
+   "snr": 15,
+   "mode": "grammar",
+   "heard": "",
+   "ms": 16,
+   "audio_s": 3.23
+  },
+  {
+   "group": "normal_heldout",
+   "text": "ఆన్లైన్ లో ఆర్డర్ చేశాను",
+   "rate": 210,
+   "snr": 10,
+   "mode": "free",
+   "heard": "",
+   "ms": 92,
+   "audio_s": 2.8
+  },
+  {
+   "group": "normal_heldout",
+   "text": "ఆన్లైన్ లో ఆర్డర్ చేశాను",
+   "rate": 210,
+   "snr": 10,
+   "mode": "grammar",
+   "heard": "",
+   "ms": 14,
+   "audio_s": 2.8
+  }
+ ]
+}

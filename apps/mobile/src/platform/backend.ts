@@ -5,7 +5,7 @@
 import Constants from 'expo-constants';
 import { getState } from '../state/store';
 
-type Extra = { supabaseUrl?: string; supabaseKey?: string; webBase?: string; sakhiEngine?: string; contentPackUrl?: string; sakhiLineNumber?: string; demoTestNumber?: string; demoDefault?: boolean };
+type Extra = { supabaseUrl?: string; supabaseKey?: string; webBase?: string; sakhiEngine?: string; contentPackUrl?: string; sakhiLineNumber?: string; demoTestNumber?: string; testBuild?: boolean; evidencePublicKey?: string; relayInboxPublicKey?: string; quickLogin?: { password?: string; stagingRef?: string; personas?: import('@mother/core').DemoPersona[] } | null };
 export const extra: Extra = (Constants.expoConfig?.extra ?? {}) as Extra;
 
 /** Supabase project URL in use, or '' when none is configured. */

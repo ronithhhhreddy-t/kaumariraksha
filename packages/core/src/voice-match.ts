@@ -1,6 +1,7 @@
 // Transliteration-tolerant fuzzy keyword matching for voice SOS and the code word.
 // "kapadandi", "kaapaadandi" and "కాపాడండి" all match. Runs on any transcript (on-device ASR on iOS,
 // Web Speech on the web) and on the keyword-spotting model's label.
+import { heardCodeWord } from './sound-key.ts';
 
 export function normalize(s: string): string {
   return String(s || '')
@@ -70,7 +71,7 @@ export interface VoiceHit { kind: 'keyword' | 'codeword'; match: string; score: 
 
 /** One call for a transcript: SOS keyword in any language, or the user's code word. */
 export function detectVoiceSos(transcript: string, codeWord: string = DEFAULT_CODE_WORD): VoiceHit | null {
-  const cw = codeWord ? tokenMatch(transcript, codeWord) : 0;
+  const cw = codeWord ? Math.max(codeWord.trim().length >= 9 ? tokenMatch(transcript, codeWord) : 0, heardCodeWord(transcript, codeWord)) : 0;
   if (cw >= CODE_WORD_THRESHOLD) return { kind: 'codeword', match: codeWord, score: cw };
   const kw = matchKeyword(transcript, ALL_SOS_KEYWORDS);
   return kw ? { kind: 'keyword', match: kw, score: 1 } : null;

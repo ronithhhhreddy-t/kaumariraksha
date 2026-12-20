@@ -62,7 +62,7 @@ describe('menu search (drawer)', () => {
     expect(ids('కాంటాక్టులు')).toContain('contacts');
     expect(ids('पुलिस')).toContain('help-points');
     expect(ids('evidence')).toContain('vault'); // hint / guide keyword, not in the label
-    expect(ids('vaccine')).toEqual([]);
+    expect(ids('vaccine')).toContain('maternal-care');
     expect(ids('')).toEqual([]);
   });
   it('every search result is a registered item with a real screen (no dead routes)', async () => {

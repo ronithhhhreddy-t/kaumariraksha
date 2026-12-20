@@ -11,16 +11,18 @@ export type IncidentKind = 'safety' | 'medical';
 export type Origin = 'user' | 'sensor' | 'system' | 'contact' | 'watch' | 'backend' | 'llm';
 
 export type TriggerSource =
+  /** taps: the SOS button tapped 5 times quickly. power-button: the phone's side button pressed 5 times */
+  | 'taps' | 'power-button'
   | 'hold' | 'button' | 'silent-button' | 'voice' | 'codeword' | 'sound' | 'shake' | 'fall'
   | 'arrival-timer' | 'checkin-missed' | 'wearable' | 'watch' | 'watch-silent' | 'tile' | 'widget'
   | 'shortcut' | 'siri' | 'duress-pin' | 'typed' | 'drill' | 'danger-sign'
   /** Sakhi proposed it and the urgency rules agreed (countdown) / she confirmed it (starts now) */
   | 'assistant' | 'assistant-confirmed';
 
-/** Triggers that come from a detector, not a deliberate press: they always get the 10 s countdown. */
-export const AUTOMATIC_SOURCES: ReadonlySet<TriggerSource> = new Set(['voice', 'codeword', 'sound', 'shake', 'fall', 'arrival-timer', 'checkin-missed', 'assistant']);
+/** Triggers that come from a detector, not a deliberate press: they always get a countdown (countdownMs). */
+export const AUTOMATIC_SOURCES: ReadonlySet<TriggerSource> = new Set(['voice', 'codeword', 'sound', 'shake', 'fall', 'arrival-timer', 'checkin-missed', 'assistant', 'power-button']);
 /** Deliberate presses that start immediately. */
-export const MANUAL_SOURCES: ReadonlySet<TriggerSource> = new Set(['hold', 'button', 'silent-button', 'wearable', 'watch', 'watch-silent', 'tile', 'widget', 'shortcut', 'siri', 'duress-pin', 'typed', 'drill', 'danger-sign', 'assistant-confirmed']);
+export const MANUAL_SOURCES: ReadonlySet<TriggerSource> = new Set(['hold', 'taps', 'button', 'silent-button', 'wearable', 'watch', 'watch-silent', 'tile', 'widget', 'shortcut', 'siri', 'duress-pin', 'typed', 'drill', 'danger-sign', 'assistant-confirmed']);
 
 export interface Env {
   platform: Platform;
@@ -42,6 +44,11 @@ export interface Env {
   canAutoSms: boolean;
   /** Android with CALL_PHONE granted */
   canAutoCall: boolean;
+  /** what the phone reported at the moment of the SOS (Android); airplane mode is never read as "no way to reach anyone" */
+  airplane?: boolean;
+  cellular?: 'in_service' | 'emergency_only' | 'no_service' | 'no_sim' | 'off' | 'unknown';
+  /** a validated internet connection over Wi-Fi (works in airplane mode when Wi-Fi is on) */
+  wifiInternet?: boolean;
   /** nearby MOTHER:001 phones can relay over Bluetooth (Android) */
   bleRelay: boolean;
   watchReachable: boolean;
@@ -115,6 +122,8 @@ export interface Incident {
   /** person-level data the planner needs (name, medical line) */
   profile: { name: string; medical?: string };
   demo: boolean;
+  /** last position that really went out by SMS (fix null = the text said "location unavailable") and how many follow-ups */
+  smsLoc?: { at: number; fix: Fix | null; updates: number } | null;
 }
 
 export type AgentEvent =
@@ -123,7 +132,7 @@ export type AgentEvent =
   | { type: 'CHECKIN_REPLY'; answer: 'ok' | 'help' }
   | { type: 'CANCEL'; pin: 'real' | 'duress' }
   | { type: 'TICK' }
-  | { type: 'TOOL_RESULT'; stepId: string; ok: boolean; state?: StepState; note?: string; channel?: Channel }
+  | { type: 'TOOL_RESULT'; stepId: string; ok: boolean; state?: StepState; note?: string; channel?: Channel; /** send_sms only: the position that was in the text (null = none) */ smsFix?: Fix | null }
   | { type: 'ENV'; env: Partial<Env> }
   | { type: 'LOCATION'; fix: Fix }
   /** A contact answered. No response (v3) = "I'm on it". Only on_my_way / contacting_services stop the ladder;

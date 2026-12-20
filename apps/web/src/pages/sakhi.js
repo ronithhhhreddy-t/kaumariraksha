@@ -1,16 +1,15 @@
 // Sakhi & Vault (1/2): assistant with sourced answers, safety journal (encrypted), complaint drafter,
-// scam checker, missing-child pack, online-harassment help, tracker scan, DV safety plan.
-import { html, icon, raw, mount, on, toast, haptic, openSheet, ago, seg, safeUrl, esc, shareOrCopy, downloadBlob, askPin, fmtTime, avatarBg, initials } from '../core/ui.js';
+// scam checker, online-harassment help, DV safety plan.
+import { html, icon, raw, mount, on, toast, haptic, ago, seg, safeUrl, esc, shareOrCopy, askPin, fmtTime, avatarBg } from '../core/ui.js';
 import { t, L, lang, speechLang } from '../core/i18n.js';
 import * as store from '../core/store.js';
-import { settings, isDemo, waHref } from '../core/settings.js';
-import * as alerts from '../core/alerts.js';
-import { pageHead, empty, sparkline, avatar, ticks } from '../components/widgets.js';
+import { settings } from '../core/settings.js';
+import { pageHead, empty, sparkline, ticks } from '../components/widgets.js';
 import { checkScam } from '../ai/scam-rules.js';
 import { sentiment } from '../ai/text.js';
 import { listen, canListen, speak, stopSpeaking } from '../core/voice.js';
 import { sakhi as S } from '@mother/core';
-import { NAV } from '../nav.js';
+import { featureHref as navFeatureHref, appGuideView } from '../nav.js';
 import { post, extractReply, n8nEnabled } from '../core/n8n.js';
 import { deviceKey, encryptJSON, decryptJSON, sha256 } from '../core/crypto.js';
 import * as vk from '../core/vault-key.js';
@@ -25,20 +24,15 @@ import { dial } from './shield-b.js';
 // the library with the act and section, with ONE proposed action she confirms, helplines, and an SOS card
 // when the urgency rules see danger (the SOS page still needs her hold, so nothing is sent by the brain).
 const PROMPTS = {
-  en: ['My husband beats me. What can I do?', 'Police refused to file my FIR', 'Someone keeps following me and messaging', 'He threatens to post my photos', 'Schemes for me', 'How does SOS work?'],
-  te: ['నా భర్త కొడుతున్నాడు, ఏం చేయాలి?', 'పోలీసులు FIR తీసుకోలేదు', 'ఎవరో వెంటపడుతూ మెసేజ్‌లు పంపుతున్నారు', 'నా ఫోటోలు పెడతానని బెదిరిస్తున్నాడు', 'నాకు ఏ పథకాలు?', 'SOS ఎలా పనిచేస్తుంది?'],
-  hi: ['मेरे पति मारते हैं, क्या करूँ?', 'पुलिस ने FIR नहीं लिखी', 'कोई पीछा करता है और मैसेज करता है', 'वह मेरी तस्वीरें डालने की धमकी देता है', 'मेरे लिए योजनाएँ', 'SOS कैसे काम करता है?'],
+  en: ['My husband beats me. What can I do?', 'Police refused to file my FIR', 'Someone keeps following me and messaging', 'He threatens to post my photos', 'Is someone tracking my phone?', 'How does SOS work?'],
+  te: ['నా భర్త కొడుతున్నాడు, ఏం చేయాలి?', 'పోలీసులు FIR తీసుకోలేదు', 'ఎవరో వెంటపడుతూ మెసేజ్‌లు పంపుతున్నారు', 'నా ఫోటోలు పెడతానని బెదిరిస్తున్నాడు', 'నా ఫోన్‌ను ఎవరైనా ట్రాక్ చేస్తున్నారా?', 'SOS ఎలా పనిచేస్తుంది?'],
+  hi: ['मेरे पति मारते हैं, क्या करूँ?', 'पुलिस ने FIR नहीं लिखी', 'कोई पीछा करता है और मैसेज करता है', 'वह मेरी तस्वीरें डालने की धमकी देता है', 'क्या कोई मेरा फ़ोन ट्रैक कर रहा है?', 'SOS कैसे काम करता है?'],
 };
-const TOOL_ROUTES = { draft_complaint: '#/sakhi/complaint', build_safety_plan: '#/sakhi/safety-plan', save_note_to_vault: '#/sakhi/journal', find_help_point: '#/map', check_scam: '#/sakhi/scam', check_scheme_eligibility: '#/yojana', check_danger_signs: '#/mother', start_fake_call: '#/shield', start_walk_with_me: '#/shield', start_check_in: '#/shield', share_live_location: '#/shield' };
-// Sakhi's open_screen carries a feature id from the app guide (core sakhi/app-guide.ts). On the web it opens the sidebar
-// item with the same English name; an unknown id (or a feature the web app does not have) stays on Sakhi.
-const WEB_ACCOUNT = { 'my-account': '#/login' };
-const featureHref = (id) => {
-  const f = S.featureById(String(id ?? ''));
-  if (!f) return '#/sakhi';
-  const item = NAV.flatMap((g) => g.items).find((i) => i.label.en === f.name.en);
-  return item?.href ?? WEB_ACCOUNT[f.id] ?? '#/sakhi';
-};
+const TOOL_ROUTES = { draft_complaint: '#/sakhi/complaint', build_safety_plan: '#/sakhi/safety-plan', save_note_to_vault: '#/sakhi/journal', find_help_point: '#/map', check_scam: '#/sakhi/scam', check_scheme_eligibility: '#/shield/helplines', check_danger_signs: '#/shield/helplines', start_fake_call: '#/shield', start_walk_with_me: '#/shield', start_check_in: '#/shield', share_live_location: '#/shield' };
+// Sakhi's open_screen carries a feature id from the app guide (core sakhi/app-guide.ts). The guide is told which
+// screens this web app has and where they are in its menu (nav.js), so she never offers a removed page.
+S.configureAppGuide(appGuideView());
+const featureHref = (id) => navFeatureHref(String(id ?? '')) ?? (id === 'my-account' ? '#/login' : '#/sakhi');
 let brain = null;
 const getBrain = () => (brain ||= S.createSakhi({ lang: lang(), codeWord: settings().codeWord || '' }, store.get?.('sakhi-session') || S.newSession()));
 
@@ -56,7 +50,7 @@ export const assistant = {
         ${r.sos ? html`<div class="card soft" style="border:2px solid var(--accent);margin-bottom:8px"><b>${icon('siren')} ${r.sos.auto ? 'Danger words detected — open SOS now' : 'If you are in danger, SOS is one tap away'}</b>
           <span class="srcs"><a class="btn btn-sm btn-accent" href="#/shield/sos">${icon('siren')} Open SOS</a> <button class="btn btn-sm" data-dial="112">${icon('phone')} 112</button></span></div>` : ''}
         <span style="white-space:pre-wrap">${r.text}</span>
-        ${r.citations?.length ? html`<span class="srcs">${r.citations.map((c) => html`<a class="chip src" ${c.link ? raw(`href="${safeUrl(c.link)}" target="_blank" rel="noopener"`) : ''} title="${c.title}">${icon('book-open')} ${c.cite}</a>`)}</span>` : ''}
+        ${r.citations?.length ? html`<span class="srcs">${r.citations.map((c) => html`<a class="chip src" ${c.link ? raw(`href="${safeUrl(c.link)}" target="_blank" rel="noopener"`) : ''} title="${c.title}${c.verifiedOn ? ` — checked ${c.verifiedOn}` : ' — not checked against an official page'}">${icon('book-open')} ${c.cite}${c.verifiedOn ? html` <small>· ${S.freshness(c.verifiedOn, Date.now()) === 'review_due' ? 'review due' : `checked ${c.verifiedOn}`}</small>` : ''}</a>`)}</span>` : ''}
         ${r.review ? html`<span class="note">${r.review}</span>` : ''}
         <span class="srcs">${act && actHref(act) ? html`<a class="btn btn-sm btn-dark" href="${actHref(act)}">${act.label}</a>` : ''}${(r.helplines || []).map((h) => html`<button class="btn btn-sm" data-dial="${h}">${icon('phone')} ${h}</button>`)}</span>
         ${r.chips?.length ? html`<span class="srcs">${r.chips.map((q) => html`<button class="chip" data-ask="${q}">${q}</button>`)}</span>` : ''}
@@ -356,109 +350,6 @@ export const scam = {
   },
 };
 
-/* ═════════════════════════ Missing-child pack ═════════════════════════ */
-async function renderCard({ child, photo, clothes, lastSeen, when }) {
-  const W = 1080; const H = 1350;
-  const c = document.createElement('canvas');
-  c.width = W; c.height = H;
-  const g = c.getContext('2d');
-  await document.fonts?.ready;
-  const font = (w, s) => `${w} ${s}px "Plus Jakarta Sans Variable", system-ui, sans-serif`;
-  g.fillStyle = '#ffffff'; g.fillRect(0, 0, W, H);
-  const grad = g.createLinearGradient(0, 0, W, 300); grad.addColorStop(0, '#7d1033'); grad.addColorStop(1, '#e5254f');
-  g.fillStyle = grad; g.fillRect(0, 0, W, 260);
-  g.fillStyle = '#fff'; g.font = font(800, 88); g.fillText('MISSING CHILD', 64, 150);
-  g.font = font(600, 36); g.fillText('Please call 1098 (Childline) or 112 if seen', 64, 214);
-  // photo
-  const px = 64; const py = 310; const ps = 420;
-  g.save(); g.beginPath(); g.roundRect(px, py, ps, ps, 40); g.clip();
-  if (photo) {
-    const img = await new Promise((res) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = photo; });
-    if (img) { const s = Math.max(ps / img.width, ps / img.height); g.drawImage(img, px + (ps - img.width * s) / 2, py + (ps - img.height * s) / 2, img.width * s, img.height * s); }
-  } else {
-    const gg = g.createLinearGradient(px, py, px + ps, py + ps); gg.addColorStop(0, '#8a7bff'); gg.addColorStop(1, '#e5254f');
-    g.fillStyle = gg; g.fillRect(px, py, ps, ps);
-    g.fillStyle = '#fff'; g.font = font(800, 160); g.textAlign = 'center'; g.fillText(initials(child.name), px + ps / 2, py + ps / 2 + 56); g.textAlign = 'left';
-  }
-  g.restore();
-  const age = child.dob ? `${Math.floor((Date.now() - new Date(child.dob)) / (365.25 * 86400000))} years` : '';
-  g.fillStyle = '#111114'; g.font = font(800, 64); g.fillText(child.name, 530, 380);
-  g.font = font(500, 38); g.fillStyle = '#4a4a52';
-  const facts = [age && `Age: ${age}`, child.gender && `Gender: ${child.gender}`, child.height && `Height: ${child.height} cm`, child.marks && `Marks: ${child.marks}`].filter(Boolean);
-  facts.forEach((f, i) => g.fillText(f, 530, 450 + i * 56));
-  const wrap = (txt, x, y, maxW, lh) => { const words = String(txt).split(' '); let line = ''; for (const w of words) { const test = line ? line + ' ' + w : w; if (g.measureText(test).width > maxW && line) { g.fillText(line, x, y); y += lh; line = w; } else line = test; } g.fillText(line, x, y); return y + lh; };
-  let y = 800;
-  g.fillStyle = '#111114'; g.font = font(700, 40); g.fillText('Wearing', 64, y); g.font = font(500, 40); g.fillStyle = '#4a4a52'; y = wrap(clothes || '—', 64, y + 56, W - 128, 52) + 20;
-  g.fillStyle = '#111114'; g.font = font(700, 40); g.fillText('Last seen', 64, y); g.font = font(500, 40); g.fillStyle = '#4a4a52'; y = wrap(`${lastSeen} · ${when}`, 64, y + 56, W - 128, 52);
-  g.fillStyle = '#111114'; g.fillRect(0, H - 150, W, 150);
-  g.fillStyle = '#fff'; g.font = font(800, 54); g.fillText('Call 1098  ·  112', 64, H - 60);
-  g.font = font(500, 26); g.fillStyle = 'rgba(255,255,255,.6)'; g.fillText('Shared by the family via MOTHER:001', W - 520, H - 66);
-  return new Promise((res) => c.toBlob(res, 'image/png'));
-}
-
-export const missingChild = {
-  async render(el, { route }) {
-    const kids = store.list('children');
-    let kidId = kids[0]?.id;
-    let cardUrl = null;
-    let cardBlob = null;
-    const draw = async () => {
-      const k = kids.find((c) => c.id === kidId);
-      const photoBlob = k ? await store.getBlob(`childPhoto_${k.id}`) : null;
-      const photo = photoBlob ? URL.createObjectURL(photoBlob) : null;
-      const here = loc.current();
-      mount(el, html`<div class="page">
-        ${pageHead(route)}
-        ${!kids.length ? html`<section class="card">${empty('baby', 'Add a child profile first', 'Do it now, calmly — not during an emergency.', html`<a class="btn mt-2" href="#/mother">Open Mother</a>`)}</section>` : html`
-        <div class="row wrap rise"><div class="pills">${kids.map((c) => html`<button class="pill ${c.id === kidId ? 'on' : ''}" data-kid="${c.id}">${avatar(c.name, { size: 'xs' })} ${c.name}</button>`)}</div><span class="grow"></span>
-          <button class="btn btn-accent" data-call="1098">${icon('phone-call')} Call 1098</button><button class="btn" data-call="112">${icon('siren')} Call 112</button></div>
-        <div class="grid g-main">
-          <section class="card roomy">
-            <form class="stack" data-f>
-              <div class="row" style="gap:16px">${photo ? html`<img src="${photo}" alt="${k.name}" style="width:84px;height:84px;object-fit:cover;border-radius:22px">` : avatar(k.name, { size: 'xl' })}
-                <div class="grow"><b class="h3">${k.name}</b><p class="small muted">${k.height ? `${k.height} cm · ` : ''}${k.marks || 'No marks saved'}</p><label class="btn btn-ghost btn-sm mt-2" style="cursor:pointer">${icon('camera')} ${photo ? 'Change photo' : 'Add a recent photo'}<input type="file" accept="image/*" data-photo hidden></label></div></div>
-              <label class="field"><span>What is the child wearing today?</span><input class="input" name="clothes" maxlength="160" placeholder="Blue school uniform, red bag, black sandals"></label>
-              <div class="form-row"><label class="field"><span>Last seen where</span><input class="input" name="where" maxlength="160" value="${here.demo ? 'Near Dwaraka Nagar bus stop' : loc.fmtCoord(here)}"></label><label class="field"><span>When</span><input class="input" name="when" maxlength="60" value="${new Date().toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}"></label></div>
-              <button class="btn btn-lg">${icon('image')} Make the pack</button>
-            </form>
-          </section>
-          <section class="card">
-            ${cardUrl ? html`<img src="${cardUrl}" alt="Missing child card" style="border-radius:18px;width:100%">
-              <div class="row wrap mt-3"><button class="btn" data-sharecard>${icon('share-2')} Share</button><button class="btn btn-ghost" data-dl>${icon('download')} Save</button><button class="btn btn-ghost" data-wa>${icon('message-circle')} WhatsApp text</button></div>` : html`<div class="empty"><span class="tile lg accent">${icon('user-search')}</span><b>The first hour matters most</b><span class="small">One tap makes a shareable poster and a message for the police and 1098 with the photo, description and last known location.</span></div>`}
-          </section>
-        </div>`}
-      </div>`);
-    };
-    await draw();
-    let packText = '';
-    const offs = [
-      on(el, 'click', '[data-kid]', async (e, b) => { kidId = b.dataset.kid; cardUrl = null; await draw(); }),
-      on(el, 'click', '[data-call]', (e, b) => dial(b.dataset.call)),
-      on(el, 'change', '[data-photo]', async (e, i) => { const f = i.files?.[0]; if (f) { await store.putBlob(`childPhoto_${kidId}`, f); await draw(); } }),
-      on(el, 'submit', '[data-f]', async (e, f) => {
-        e.preventDefault();
-        const k = kids.find((c) => c.id === kidId);
-        const pb = await store.getBlob(`childPhoto_${k.id}`);
-        cardBlob = await renderCard({ child: k, photo: pb ? URL.createObjectURL(pb) : null, clothes: f.clothes.value.trim(), lastSeen: f.where.value.trim(), when: f.when.value.trim() });
-        cardUrl = URL.createObjectURL(cardBlob);
-        packText = `MISSING CHILD: ${k.name}${k.dob ? `, ${Math.floor((Date.now() - new Date(k.dob)) / (365.25 * 86400000))} years` : ''}${k.height ? `, ${k.height} cm` : ''}. Wearing: ${f.clothes.value.trim() || '—'}. Last seen: ${f.where.value.trim()} at ${f.when.value.trim()}. ${k.marks ? `Marks: ${k.marks}. ` : ''}If seen call 1098 / 112 or ${settings().name}.`;
-        store.add('missingPacks', { childId: k.id });
-        await draw();
-      }),
-      on(el, 'click', '[data-dl]', () => cardBlob && downloadBlob(cardBlob, 'missing-child.png')),
-      on(el, 'click', '[data-sharecard]', async () => {
-        try {
-          const file = new File([cardBlob], 'missing-child.png', { type: 'image/png' });
-          if (navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file], text: packText }); return; }
-        } catch { /* fall through */ }
-        shareOrCopy({ title: 'Missing child', text: packText });
-      }),
-      on(el, 'click', '[data-wa]', () => { const c = alerts.contactsInOrder()[0]; const href = c && waHref(c.phone, packText); if (href) window.open(href, '_blank', 'noopener'); else shareOrCopy({ title: 'Missing child', text: packText }); }),
-    ];
-    return () => offs.forEach((f) => f());
-  },
-};
-
 /* ═════════════════════════ Online harassment help ═════════════════════════ */
 const HARM_STEPS = [
   { id: 'save', icon: 'camera', title: "Don't delete — save the evidence", text: 'Take screenshots showing the profile name, the post, the date and the link. Add them below: each is hashed (SHA-256) and kept in your Vault.' },
@@ -503,49 +394,6 @@ export const onlineHarm = {
       }),
     ];
     return () => offs.forEach((f) => f());
-  },
-};
-
-/* ═════════════════════════ Tracker scan (Android) ═════════════════════════ */
-export const trackerScan = {
-  render(el, { route }) {
-    let scanning = false;
-    let found = [];
-    const draw = () => mount(el, html`<div class="page">
-      ${pageHead(route)}
-      <div class="grid g-hero">
-        <section class="card grad g-dusk roomy" style="display:grid;gap:18px;justify-items:center;text-align:center">
-          <div class="compass" style="display:grid;place-items:center">
-            <div style="position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg, rgba(255,255,255,.28), transparent 25%);${scanning ? 'animation:spin 2.4s linear infinite' : 'opacity:.25'}"></div>
-            <span class="tile lg">${icon('bluetooth')}</span>
-          </div>
-          <div class="hero-title">${scanning ? 'Scanning nearby Bluetooth…' : found.length ? `${found.length} devices nearby` : 'Hidden tracker scan'}</div>
-          <button class="btn btn-white btn-lg" data-scan ${scanning ? 'disabled' : ''}>${icon('scan')} ${scanning ? 'Scanning…' : 'Simulate scan (demo)'}</button>
-          <span class="tag tag-info">${t('androidOnly')} for real scans</span>
-        </section>
-        <section class="card">
-          <div class="card-head"><h2 class="card-title">${icon('list-checks')} Results</h2></div>
-          ${found.length ? html`<div class="list">${found.map((d) => html`<div class="lrow"><span class="tile ${d.flag ? 'accent' : ''}">${icon(d.flag ? 'triangle-alert' : 'bluetooth')}</span><span class="grow"><b>${d.name}</b><span>${d.note}</span></span></div>`)}</div>
-            ${found.some((d) => d.flag) ? html`<div class="card soft tight mt-3"><b>How to find it</b><ul class="small ink2 mt-2" style="list-style:disc;padding-left:18px"><li>Check your bag lining, jacket pockets, car boot, under seats and wheel arches.</li><li>Some trackers can be made to play a sound from the Android app.</li><li>If you find one, keep it as evidence, go to a safe place and call 181 or 112.</li></ul></div>` : ''}`
-            : html`<p class="small ink2">The Android app scans for known tracker signals. A device seen at 3 or more different places over 30 minutes while you move is flagged. Browsers cannot run this background scan, so this page shows a simulation.</p>`}
-        </section>
-      </div>
-    </div>`);
-    draw();
-    const off = on(el, 'click', '[data-scan]', () => {
-      scanning = true; found = []; draw();
-      setTimeout(() => {
-        scanning = false;
-        found = [
-          { name: 'Earbuds (yours)', note: 'Known device' },
-          { name: 'Fitness band', note: 'Seen at 1 place' },
-          { name: 'Unknown tracker · simulated', note: 'Seen at 3 places over 34 min while you moved', flag: true },
-        ];
-        haptic([80, 60, 80]);
-        draw();
-      }, 2600);
-    });
-    return off;
   },
 };
 

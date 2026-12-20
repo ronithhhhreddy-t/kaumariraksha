@@ -166,6 +166,12 @@ export const sos = {
               <p class="hint mt-2">Also triggered by your duress PIN, your code word, and the calculator disguise.</p>
             </section>
             <section class="card">
+              <div class="card-head"><h2 class="card-title" data-focus="medical-sos">${icon('heart-pulse')} Medical SOS</h2></div>
+              <p class="small ink2">For a medical emergency (fainting, bleeding, chest pain): alerts your contacts with your Medical ID and points them to 108.</p>
+              <button class="btn btn-ghost btn-block mt-3" data-medical>${icon('ambulance')} Send medical SOS</button>
+              <a class="hint mt-2" href="#/settings?focus=medical" style="display:block">Check your Medical ID (blood group, allergies) →</a>
+            </section>
+            <section class="card">
               <div class="card-head"><h2 class="card-title" data-focus="history">${icon('scroll-text')} History</h2><span class="badge ink">${incs.length}</span></div>
               ${incs.length ? html`<div class="list">${incs.slice(0, 6).map((i) => html`<button class="lrow" data-inc="${i.id}"><span class="tile ${i.status === 'active' ? 'accent' : ''}">${icon(i.silent ? 'eye-off' : 'siren')}</span><span class="grow"><b>${new Date(i.startedAt).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}</b><span>${i.source} · ${i.status}${i.demo ? ' · demo' : ''} · ${(i.chunks || []).length} chunks</span></span>${icon('chevron-right', 'class="chev"')}</button>`)}</div>`
                 : empty('siren', 'No SOS yet', 'Hold the button to try it in demo mode.')}
@@ -185,13 +191,17 @@ export const sos = {
       await alerts.trigger({ source: 'silent-button', silent: true });
       toast(isDemo() ? 'Silent SOS running (demo). Nothing else will change on screen.' : 'Silent SOS sent', 'ok', { iconName: 'eye-off', ms: 2400 });
     });
+    const off8 = on(el, 'click', '[data-medical]', async () => {
+      await alerts.trigger({ source: 'medical-button', kind: 'medical' });
+      if (isDemo()) toast('Medical SOS running (demo). Nobody real is called.', 'ok', { iconName: 'heart-pulse', ms: 2400 });
+    });
     const off3 = on(el, 'click', '[data-inc]', (e, b) => { const inc = store.find('incidents', b.dataset.inc); if (inc) incidentSheet(inc); });
     let lastState = '';
     const off4 = alerts.onSos((inc) => {
       const sig = inc ? `${inc.id}:${inc.phase}:${inc.silent}:${inc.displayCancelled}:${Object.values(inc.steps).map((s) => s.state + s.note).join('|')}` : 'none';
       if (sig !== lastState) { lastState = sig; draw(); }
     });
-    return () => { off1(); off2(); off3(); off4(); off5(); off6(); off7(); };
+    return () => { off1(); off2(); off3(); off4(); off5(); off6(); off7(); off8(); };
   },
 };
 

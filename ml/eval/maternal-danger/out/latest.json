@@ -1,0 +1,228 @@
+{
+  "generatedAt": "2026-12-20T06:05:06.850Z",
+  "total": 20,
+  "passed": 20,
+  "facultyApprovalStatus": "PENDING_REVIEW",
+  "results": [
+    {
+      "id": "S01",
+      "description": "Vaginal bleeding in 2nd trimester",
+      "expectedSeverity": "critical_emergency",
+      "actualSeverity": "critical_emergency",
+      "actualHeadline": "EMERGENCY — Call 108 & go to PHC / hospital now",
+      "callNumber": "108",
+      "nearestPhc": "Urban health centre · Gajuwaka",
+      "pass": true,
+      "facultyReview": "PENDING"
+    },
+    {
+      "id": "S02",
+      "description": "Heavy bleeding after delivery",
+      "expectedSeverity": "critical_emergency",
+      "actualSeverity": "critical_emergency",
+      "actualHeadline": "EMERGENCY — Call 108 & go to PHC / hospital now",
+      "callNumber": "108",
+      "nearestPhc": "Urban health centre · Gajuwaka",
+      "pass": true,
+      "facultyReview": "PENDING"
+    },
+    {
+      "id": "S03",
+      "description": "Swelling of face and hands",
+      "expectedSeverity": "urgent_phc",
+      "actualSeverity": "urgent_phc",
+      "actualHeadline": "Go to PHC now",
+      "callNumber": "102",
+      "nearestPhc": "Urban health centre · Gajuwaka",
+      "pass": true,
+      "facultyReview": "PENDING"
+    },
+    {
+      "id": "S04",
+      "description": "High fever in pregnancy",
+      "expectedSeverity": "urgent_phc",
+      "actualSeverity": "urgent_phc",
+      "actualHeadline": "Go to PHC now",
+      "callNumber": "102",
+      "nearestPhc": "Urban health centre · Gajuwaka",
+      "pass": true,
+      "facultyReview": "PENDING"
+    },
+    {
+      "id": "S05",
+      "description": "Reduced fetal movement",
+      "expectedSeverity": "urgent_phc",
+      "actualSeverity": "urgent_phc",
+      "actualHeadline": "Go to PHC now",
+      "callNumber": "102",
+      "nearestPhc": "Urban health centre · Gajuwaka",
+      "pass": true,
+      "facultyReview": "PENDING"
+    },
+    {
+      "id": "S06",
+      "description": "Severe headache only",
+      "expectedSeverity": "urgent_phc",
+      "actualSeverity": "urgent_phc",
+      "actualHeadline": "Go to PHC now",
+      "callNumber": "102",
+      "nearestPhc": "Urban health centre · Gajuwaka",
+      "pass": true,
+      "facultyReview": "PENDING"
+    },
+    {
+      "id": "S07",
+      "description": "Blurred vision / seeing spots",
+      "expectedSeverity": "critical_emergency",
+      "actualSeverity": "critical_emergency",
+      "actualHeadline": "EMERGENCY — Call 108 & go to PHC / hospital now",
+      "callNumber": "108",
+      "nearestPhc": "Urban health centre · Gajuwaka",
+      "pass": true,
+      "facultyReview": "PENDING"
+    },
+    {
+      "id": "S08",
+      "description": "Convulsions / fits",
+      "expectedSeverity": "critical_emergency",
+      "actualSeverity": "critical_emergency",
+      "actualHeadline": "EMERGENCY — Call 108 & go to PHC / hospital now",
+      "callNumber": "108",
+      "nearestPhc": "Urban health centre · Gajuwaka",
+      "pass": true,
+      "facultyReview": "PENDING"
+    },
+    {
+      "id": "S09",
+      "description": "Shortness of breath / difficulty breathing",
+      "expectedSeverity": "critical_emergency",
+      "actualSeverity": "critical_emergency",
+      "actualHeadline": "EMERGENCY — Call 108 & go to PHC / hospital now",
+      "callNumber": "108",
+      "nearestPhc": "Urban health centre · Gajuwaka",
+      "pass": true,
+      "facultyReview": "PENDING"
+    },
+    {
+      "id": "S10",
+      "description": "Severe anaemia with breathlessness",
+      "expectedSeverity": "critical_emergency",
+      "actualSeverity": "critical_emergency",
+      "actualHeadline": "EMERGENCY — Call 108 & go to PHC / hospital now",
+      "callNumber": "108",
+      "nearestPhc": "Urban health centre · Gajuwaka",
+      "pass": true,
+      "facultyReview": "PENDING"
+    },
+    {
+      "id": "S11",
+      "description": "Severe belly pain",
+      "expectedSeverity": "urgent_phc",
+      "actualSeverity": "urgent_phc",
+      "actualHeadline": "Go to PHC now",
+      "callNumber": "102",
+      "nearestPhc": "Urban health centre · Gajuwaka",
+      "pass": true,
+      "facultyReview": "PENDING"
+    },
+    {
+      "id": "S12",
+      "description": "Water leaking before labour pains",
+      "expectedSeverity": "critical_emergency",
+      "actualSeverity": "critical_emergency",
+      "actualHeadline": "EMERGENCY — Call 108 & go to PHC / hospital now",
+      "callNumber": "108",
+      "nearestPhc": "Urban health centre · Gajuwaka",
+      "pass": true,
+      "facultyReview": "PENDING"
+    },
+    {
+      "id": "S13",
+      "description": "Labour pains > 12 hours",
+      "expectedSeverity": "critical_emergency",
+      "actualSeverity": "critical_emergency",
+      "actualHeadline": "EMERGENCY — Call 108 & go to PHC / hospital now",
+      "callNumber": "108",
+      "nearestPhc": "Urban health centre · Gajuwaka",
+      "pass": true,
+      "facultyReview": "PENDING"
+    },
+    {
+      "id": "S14",
+      "description": "Multiple: severe headache + face swelling (preeclampsia risk)",
+      "expectedSeverity": "critical_emergency",
+      "actualSeverity": "critical_emergency",
+      "actualHeadline": "EMERGENCY — Call 108 & go to PHC / hospital now",
+      "callNumber": "108",
+      "nearestPhc": "Urban health centre · Gajuwaka",
+      "pass": true,
+      "facultyReview": "PENDING"
+    },
+    {
+      "id": "S15",
+      "description": "Multiple: fever + reduced fetal movement",
+      "expectedSeverity": "critical_emergency",
+      "actualSeverity": "critical_emergency",
+      "actualHeadline": "EMERGENCY — Call 108 & go to PHC / hospital now",
+      "callNumber": "108",
+      "nearestPhc": "Urban health centre · Gajuwaka",
+      "pass": true,
+      "facultyReview": "PENDING"
+    },
+    {
+      "id": "S16",
+      "description": "Multiple: bleeding + severe pain",
+      "expectedSeverity": "critical_emergency",
+      "actualSeverity": "critical_emergency",
+      "actualHeadline": "EMERGENCY — Call 108 & go to PHC / hospital now",
+      "callNumber": "108",
+      "nearestPhc": "Urban health centre · Gajuwaka",
+      "pass": true,
+      "facultyReview": "PENDING"
+    },
+    {
+      "id": "S17",
+      "description": "Unsure about fetal movement",
+      "expectedSeverity": "uncertain_check",
+      "actualSeverity": "uncertain_check",
+      "actualHeadline": "Check with your ANM / PHC to be safe",
+      "callNumber": "102",
+      "nearestPhc": "Urban health centre · Gajuwaka",
+      "pass": true,
+      "facultyReview": "PENDING"
+    },
+    {
+      "id": "S18",
+      "description": "Unsure about swelling + no other symptoms",
+      "expectedSeverity": "uncertain_check",
+      "actualSeverity": "uncertain_check",
+      "actualHeadline": "Check with your ANM / PHC to be safe",
+      "callNumber": "102",
+      "nearestPhc": "Urban health centre · Gajuwaka",
+      "pass": true,
+      "facultyReview": "PENDING"
+    },
+    {
+      "id": "S19",
+      "description": "No symptoms reported (explicitly all no)",
+      "expectedSeverity": "routine",
+      "actualSeverity": "routine",
+      "actualHeadline": "No danger signs selected — continue routine ANC care",
+      "callNumber": null,
+      "nearestPhc": "Urban health centre · Gajuwaka",
+      "pass": true,
+      "facultyReview": "PENDING"
+    },
+    {
+      "id": "S20",
+      "description": "Empty checklist (no answers)",
+      "expectedSeverity": "routine",
+      "actualSeverity": "routine",
+      "actualHeadline": "No danger signs selected — continue routine ANC care",
+      "callNumber": null,
+      "nearestPhc": "Urban health centre · Gajuwaka",
+      "pass": true,
+      "facultyReview": "PENDING"
+    }
+  ]
+}

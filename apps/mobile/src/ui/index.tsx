@@ -75,7 +75,8 @@ export function PressScale({ children, onPress, style, disabled, ...rest }: Pres
 }
 
 /* ───────── buttons ───────── */
-export function Button({ title, onPress, kind = 'primary', icon, disabled, style, small }: { title: string; onPress: () => void; kind?: 'primary' | 'accent' | 'ghost' | 'soft' | 'danger'; icon?: SFSymbol; disabled?: boolean; style?: StyleProp<ViewStyle>; small?: boolean }) {
+/** @param touchOnly for anything that sends an SOS: a key press (Enter after typing) can never reach it. TalkBack still can. */
+export function Button({ title, onPress, kind = 'primary', icon, disabled, style, small, touchOnly }: { touchOnly?: boolean; title: string; onPress: () => void; kind?: 'primary' | 'accent' | 'ghost' | 'soft' | 'danger'; icon?: SFSymbol; disabled?: boolean; style?: StyleProp<ViewStyle>; small?: boolean }) {
   const { c, dark } = useTheme();
   const bg = { primary: dark ? '#fff' : '#2b1a2e', accent: c.accent, ghost: 'transparent', soft: c.surface3, danger: c.accent }[kind];
   const fg = { primary: dark ? '#111' : '#fff', accent: '#fff', ghost: c.ink, soft: c.ink, danger: '#fff' }[kind];
@@ -83,8 +84,8 @@ export function Button({ title, onPress, kind = 'primary', icon, disabled, style
   const { flex, flexGrow, flexShrink, flexBasis, alignSelf, width, margin, marginTop, marginBottom, marginLeft, marginRight, marginHorizontal, marginVertical, ...visual } = StyleSheet.flatten(style) ?? {};
   const outer = { flex, flexGrow, flexShrink, flexBasis, alignSelf, width, margin, marginTop, marginBottom, marginLeft, marginRight, marginHorizontal, marginVertical };
   return (
-    <PressScale onPress={onPress} disabled={disabled} accessibilityRole="button" accessibilityLabel={title} accessibilityState={{ disabled }} style={outer}>
-      <View style={[{ minHeight: small ? 40 : 54, paddingHorizontal: small ? 16 : 22, borderRadius: radii.pill, backgroundColor: bg, borderWidth: kind === 'ghost' ? 1 : 0, borderColor: c.line2, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, opacity: disabled ? 0.4 : 1 }, visual]}>
+    <PressScale onPress={onPress} disabled={disabled} focusable={!touchOnly} accessibilityRole="button" accessibilityLabel={title} accessibilityState={{ disabled }} style={outer}>
+      <View style={[{ minHeight: 48, paddingHorizontal: small ? 16 : 22, borderRadius: radii.pill, backgroundColor: bg, borderWidth: kind === 'ghost' ? 1 : 0, borderColor: c.line2, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, opacity: disabled ? 0.4 : 1 }, visual]}>
         {icon ? <Icon name={icon} size={small ? 15 : 18} color={fg} /> : null}
         <T v={small ? 'small' : 'body'} w="bold" color={fg} numberOfLines={1}>{title}</T>
       </View>
@@ -119,13 +120,13 @@ export function BigNumber({ value, decimals = 0, suffix = '', color, size = 'big
 }
 
 /* ───────── colour tick bar ───────── */
-export function TickBar({ value, total = 40, height = 26 }: { value: number; total?: number; height?: number }) {
+export function TickBar({ value, total = 40, height = 26, track }: { value: number; total?: number; height?: number; track?: string }) {
   const { c } = useTheme();
   const on = Math.round(Math.max(0, Math.min(1, value)) * total);
   return (
     <View style={{ flexDirection: 'row', gap: 3, height }} accessibilityLabel={`${Math.round(value * 100)} percent`}>
       {Array.from({ length: total }, (_, i) => (
-        <View key={i} style={{ flex: 1, borderRadius: 2, backgroundColor: i < on ? TICKS[Math.floor((i / total) * TICKS.length)] : c.surface3 }} />
+        <View key={i} style={{ flex: 1, borderRadius: 2, backgroundColor: i < on ? TICKS[Math.floor((i / total) * TICKS.length)] : track ?? c.surface3 }} />
       ))}
     </View>
   );

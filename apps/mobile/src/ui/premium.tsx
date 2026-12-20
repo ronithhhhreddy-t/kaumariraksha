@@ -125,7 +125,7 @@ export function DashedChip({ label, onPress, selected, onDark, icon }: { label: 
       <Text style={{ fontFamily: latin ? fonts.serifItalic : fontFor(label, 'regular'), fontSize: latin ? 18 : 14, color: ink }} numberOfLines={1}>{label}</Text>
     </View>
   );
-  return onPress ? <PressScale onPress={onPress} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected }}>{body}</PressScale> : body;
+  return onPress ? <PressScale focusable={false} onPress={onPress} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected }}>{body}</PressScale> : body;
 }
 
 /* ───────── glass: translucent floating surface (iOS real blur; Android translucent, since a map can't be blurred) ───────── */

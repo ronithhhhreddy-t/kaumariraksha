@@ -24,7 +24,7 @@ export const STRINGS = {
   tabMore: { en: 'More', te: 'మరిన్ని', hi: 'और' },
   askSakhi: { en: 'Ask Sakhi or search', te: 'సఖిని అడగండి లేదా వెతకండి', hi: 'सखी से पूछें या खोजें' },
   // SOS
-  holdSos: { en: 'Hold 3 s for SOS', te: 'SOS కోసం 3 సె. నొక్కి ఉంచండి', hi: 'SOS के लिए 3 सेकंड दबाए रखें', critical: true },
+  holdSos: { en: 'SOS: hold 3 s or tap 5×', te: 'SOS: 3 సె. నొక్కండి లేదా 5 ట్యాప్‌లు', hi: 'SOS: 3 सेकंड दबाएँ या 5 टैप', critical: true },
   keepHolding: { en: 'Keep holding…', te: 'నొక్కి ఉంచండి…', hi: 'दबाए रखें…', critical: true },
   sosActive: { en: 'SOS active', te: 'SOS యాక్టివ్', hi: 'SOS सक्रिय', critical: true },
   helpOnWay: { en: 'Your circle is being alerted', te: 'మీ వాళ్లకు సమాచారం వెళ్తోంది', hi: 'आपके अपनों को सूचना जा रही है', critical: true },

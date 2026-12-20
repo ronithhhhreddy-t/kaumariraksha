@@ -1,7 +1,7 @@
 // Shield (2/2): trusted contacts + escalation ladder, helplines, zero-signal mode, night drop & shelter,
 // triggers, accessibility SOS.
 import QRCode from 'qrcode';
-import { html, icon, raw, mount, on, toast, haptic, openSheet, openTakeover, clock, ago, seg, fmtDist, confirmSheet, downloadBlob, dataUrlToBlob } from '../core/ui.js';
+import { html, icon, raw, mount, on, toast, haptic, openSheet, openTakeover, clock, seg, fmtDist, confirmSheet, downloadBlob, dataUrlToBlob } from '../core/ui.js';
 import { t, L, speechLang } from '../core/i18n.js';
 import * as store from '../core/store.js';
 import { settings, setSetting, patchSettings, isDemo, telHref, smsHref, waHref } from '../core/settings.js';
@@ -9,13 +9,13 @@ import * as alerts from '../core/alerts.js';
 import { tapReplies } from '../core/emergency-ui.js';
 import { pageHead, bloom, avatar, empty, dialSvg, setDial } from '../components/widgets.js';
 import { HELPLINES } from '../data/helplines.js';
-import { HELP_POINTS, HP_TYPES, PLACES } from '../data/help-points.js';
+import { HELP_POINTS, PLACES } from '../data/help-points.js';
 import * as loc from '../core/location.js';
 import * as arrival from '../core/arrival.js';
 import { enableMotion, simulateMotion, lastGasp, batteryLevel } from '../core/triggers.js';
 import { startCountdown } from '../core/emergency-ui.js';
 import { speak } from '../core/voice.js';
-import { post, n8nEnabled } from '../core/n8n.js';
+import { post } from '../core/n8n.js';
 
 /** Open a phone action, respecting demo mode. */
 export function dial(number, label = number) {
@@ -72,7 +72,7 @@ export const contacts = {
               ${cs.map((c, i) => html`<div class="tl-item ${i === 0 ? 'now' : ''}"><span class="tl-dot">${i === 0 ? icon('bell-ring') : ''}</span><div class="tl-body"><b>${c.name} <span class="muted small">· ${c.relation}</span></b><span>${i === 0 ? 'Alerted first, with an “I’m on it” link' : `If nobody answers, after ${step}`}</span></div></div>`)}
               <div class="tl-item bad"><span class="tl-dot">${icon('siren')}</span><div class="tl-body"><b>112</b><span>${isDemo() ? 'Last step — simulated in demo mode' : 'Last step — through an approved service'}</span></div></div>
             </div>
-            <p class="hint mt-3">The ladder stops as soon as anyone taps “I’m on it”. In production it runs on the server (n8n), so it continues even if your phone is switched off.</p>
+            <p class="hint mt-3">The ladder stops as soon as anyone taps “I’m on it”. It runs on your phone: keep the app open during an SOS. Messages already sent stay sent if the phone dies.</p>
           </section>
           <section class="card">
             <div class="card-head"><h2 class="card-title">${icon('arrow-up-right')} Order & test</h2></div>
@@ -199,7 +199,7 @@ export const offline = {
           </section>
           <section class="card">
             <div class="card-head"><h2 class="card-title"><span class="caps">Layer 4</span> Bluetooth relay</h2><span class="tag tag-info">${t('androidOnly')}</span></div>
-            <p class="small ink2">With no signal at all, the Android app passes your SOS phone-to-phone over Bluetooth until one phone has signal.</p>
+            <p class="small ink2"><b>Planned, not built yet.</b> With no signal at all, the Android app would pass your SOS phone-to-phone over Bluetooth until one phone has signal. The secure packet format is ready and tested; the Bluetooth part is not. The button below only shows the idea.</p>
             <div class="row mt-4" style="justify-content:space-between" aria-hidden="true">
               ${['You', 'Phone A', 'Phone B', 'Tower'].map((n, i) => html`<div style="display:grid;justify-items:center;gap:6px"><span class="tile ${relayStep >= i ? 'ok' : ''}" style="transition:all .4s var(--ease-out);transform:scale(${relayStep === i ? 1.15 : 1})">${icon(i === 3 ? 'radio-tower' : 'smartphone')}</span><span class="xs muted">${n}</span></div>${i < 3 ? html`<span style="flex:1;height:2px;margin:0 6px 18px;background:${relayStep > i ? 'var(--success)' : 'var(--line-2)'};transition:background .4s"></span>` : ''}`)}
             </div>
@@ -262,70 +262,6 @@ export const offline = {
       on(el, 'click', '[data-newqr]', () => { qrUrl = null; draw(); }),
     ];
     return () => { offA(); offQ(); offs.forEach((f) => f()); window.removeEventListener('deviceorientationabsolute', onOrient); window.removeEventListener('deviceorientation', onOrient); };
-  },
-};
-
-/* ═════════════════════════ Night drop & shelter ═════════════════════════ */
-export const nightDrop = {
-  render(el, { route }) {
-    let people = 1;
-    let bed = false;
-    let from = 'here';
-    let to = 'home';
-    const draw = () => {
-      const here = loc.current();
-      const shelters = HELP_POINTS.filter((p) => p.type === 'shelter' || p.type === 'osc').map((p) => ({ p, d: loc.haversine(here, p) })).sort((a, b) => a.d - b.d);
-      const reqs = store.list('nightRequests');
-      const time = new Date(Date.now() + 15 * 60000);
-      mount(el, html`<div class="page">
-        ${pageHead(route)}
-        <div class="grid g-main">
-          <section class="card roomy stack">
-            <div class="card-title">${icon('moon')} Request</div>
-            <div class="form-row">
-              <label class="field"><span>Where are you?</span><select class="select" data-from><option value="here">My current location</option>${PLACES.map((p) => html`<option value="${p.id}" ${from === p.id ? 'selected' : ''}>${p.name}</option>`)}</select></label>
-              <label class="field"><span>Where to?</span><select class="select" data-to>${PLACES.map((p) => html`<option value="${p.id}" ${to === p.id ? 'selected' : ''}>${p.name}</option>`)}<option value="shelter" ${to === 'shelter' ? 'selected' : ''}>Nearest shelter</option></select></label>
-            </div>
-            <div class="stepper card soft tight"><button class="ib" data-p="-1" aria-label="Fewer people">${icon('minus')}</button><div class="val"><div class="caps">People</div><div class="mid-num">${people}</div></div><button class="ib" data-p="1" aria-label="More people">${icon('plus')}</button></div>
-            <label class="lrow"><span class="tile info">${icon('tent')}</span><span class="grow"><b>I need a bed tonight</b><span>We will look for an open shelter</span></span><span class="switch"><input type="checkbox" data-bed ${bed ? 'checked' : ''}><span class="track"></span><span class="knob"></span></span></label>
-            <label class="field"><span>Anything we should know? (optional)</span><textarea class="textarea" data-note rows="3" maxlength="300" placeholder="With a baby, need wheelchair access…"></textarea></label>
-            <div class="actionbar"><div class="meta"><b>${time.toLocaleDateString('en-IN', { weekday: 'short' })}, ${time.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}</b><span>${people} ${people > 1 ? 'people' : 'person'}${bed ? ' · bed needed' : ''}</span></div><button class="btn btn-white" data-send>${icon('send')} Request now</button></div>
-          </section>
-          <div class="stack">
-            <section class="card">
-              <div class="card-head"><h2 class="card-title">${icon('tent')} Nearest shelters</h2><span class="tag tag-demo">Unverified pins</span></div>
-              <div class="list">${shelters.slice(0, 4).map(({ p, d }) => html`<div class="lrow"><span class="tile">${icon(HP_TYPES[p.type].icon)}</span><span class="grow"><b>${L(p.name)}</b><span>${p.hours} · ${fmtDist(d)}</span></span></div>`)}</div>
-            </section>
-            <section class="card">
-              <div class="card-head"><h2 class="card-title">${icon('scroll-text')} Your requests</h2></div>
-              ${reqs.length ? html`<div class="timeline">${reqs.slice(0, 1).map((r) => r.steps.map((s) => html`<div class="tl-item ${s.done ? 'done' : ''}"><span class="tl-dot">${s.done ? icon('check') : ''}</span><div class="tl-body"><b>${s.label}</b><span>${s.done ? new Date(s.done).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }) : 'Waiting'}</span></div></div>`))}</div>` : html`<p class="small muted">No requests yet. In production requests go to a partner service (police night drop / shelter desk) through n8n.</p>`}
-            </section>
-          </div>
-        </div>
-      </div>`);
-    };
-    draw();
-    const offs = [
-      on(el, 'click', '[data-p]', (e, b) => { people = Math.max(1, Math.min(8, people + Number(b.dataset.p))); draw(); }),
-      on(el, 'change', '[data-bed]', (e, i) => { bed = i.checked; draw(); }),
-      on(el, 'change', '[data-from]', (e, s) => { from = s.value; }),
-      on(el, 'change', '[data-to]', (e, s) => { to = s.value; }),
-      on(el, 'click', '[data-send]', async () => {
-        const steps = [{ label: 'Request sent', done: Date.now() }, { label: 'Trip logged with your contacts', done: 0 }, { label: isDemo() ? 'Partner notified (demo)' : 'Partner notified', done: 0 }, { label: bed ? 'Shelter bed confirmed' : 'Driver assigned', done: 0 }];
-        const fromP = from === 'here' ? { name: 'Current location', ...loc.current() } : PLACES.find((p) => p.id === from);
-        const toP = to === 'shelter' ? { name: 'Nearest shelter' } : PLACES.find((p) => p.id === to);
-        const r = store.add('nightRequests', { people, bed, from: fromP.name, to: toP.name, note: el.querySelector('[data-note]').value.slice(0, 300), steps });
-        store.add('trips', { status: 'planned', from: fromP, to: toP, kind: 'night-drop' });
-        if (n8nEnabled()) post('night_drop', { people, bed, from: fromP, to: toP.name, note: r.note });
-        toast('Night drop requested', 'ok', { iconName: 'moon' });
-        draw();
-        [1, 2, 3].forEach((i) => setTimeout(() => {
-          store.patch('nightRequests', r.id, (x) => ({ steps: x.steps.map((s, k) => (k === i ? { ...s, done: Date.now() } : s)) }));
-          if (location.hash.includes('night-drop')) draw();
-        }, i * 1600));
-      }),
-    ];
-    return () => offs.forEach((f) => f());
   },
 };
 

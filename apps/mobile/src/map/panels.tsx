@@ -5,7 +5,7 @@ import React from 'react';
 import { View, Pressable, ScrollView, TextInput, Text, ActivityIndicator, Platform, Linking } from 'react-native';
 import { Image } from 'expo-image';
 import { fonts } from '@mother/ui-tokens';
-import { formatDistance, formatDuration, arrivalClock, trafficLabel, mapsFailureText, type PlacePhoto, type PlaceReview, type Route, type RouteResult, type ProviderId, type TravelMode, type Avoid, type PlaceCategory, type NavProgress, type RouteSafety, type FailReason } from '@mother/core';
+import { compareRoutes, formatDistance, formatDuration, arrivalClock, trafficLabel, mapsFailureText, type PlacePhoto, type PlaceReview, type Route, type RouteResult, type ProviderId, type TravelMode, type Avoid, type PlaceCategory, type NavProgress, type RouteSafety, type FailReason } from '@mother/core';
 import { T, Icon, type SFSymbol } from '../ui';
 import { useT, useTheme } from '../theme';
 import { ActionButton, CircleButton, MenuPill, ModeBar, PlaceRow, RoundAction, SectionTitle, StatsRow, tap, Material } from './ui';
@@ -276,6 +276,18 @@ export function DirectionsPanel(p: {
       {!p.busy && p.result && !p.result.ok ? (
         <View style={{ flexDirection: 'row', gap: 8, backgroundColor: c.surface2, borderRadius: 16, padding: 12 }}><Icon name="exclamationmark.triangle" size={16} color={c.warning} /><T v="small" style={{ flex: 1 }}>{mapsFailureText(p.result.reason as FailReason, lang)}</T></View>
       ) : null}
+      {!p.busy && p.result?.ok && p.result.routes.length > 1 ? (() => {
+        // fastest vs better safety indicators, with the reasons (zones.ts compareRoutes); never "safe"
+        const cmp = compareRoutes(p.result.routes, p.safety);
+        if (!cmp) return null;
+        return (
+          <View style={{ gap: 4, backgroundColor: c.surface2, borderRadius: 16, padding: 12 }}>
+            <T v="small" w="semi">{tr(`Fastest: route ${cmp.fastest + 1}`, `వేగమైనది: మార్గం ${cmp.fastest + 1}`, `सबसे तेज़: रास्ता ${cmp.fastest + 1}`)}{cmp.safer !== null ? tr(` · Better safety indicators: route ${cmp.safer + 1}`, ` · మెరుగైన భద్రతా సూచికలు: మార్గం ${cmp.safer + 1}`, ` · बेहतर सुरक्षा संकेत: रास्ता ${cmp.safer + 1}`) : ''}</T>
+            {cmp.why.map((w) => <T key={w} v="caption" muted>{`• ${w}`}</T>)}
+            {cmp.safer !== null && p.chosen !== cmp.safer ? <Pressable onPress={() => { tap(); p.onChoose(cmp.safer!); }} accessibilityRole="button" hitSlop={8}><T v="small" w="semi" color={c.accent}>{tr(`Choose route ${cmp.safer + 1}`, `మార్గం ${cmp.safer + 1} ఎంచుకో`, `रास्ता ${cmp.safer + 1} चुनें`)}</T></Pressable> : null}
+          </View>
+        );
+      })() : null}
       {!p.busy && p.result?.ok ? p.result.routes.map((r, i) => <RouteCard key={i} r={r} i={i} chosen={p.chosen === i} result={p.result as RouteResult & { ok: true }} safety={p.safety[i]} onPress={() => p.onChoose(i)} onGo={() => p.onGo(i)} mode={p.mode} />) : null}
       {!p.busy && p.result?.ok ? (
         <>
@@ -394,8 +406,8 @@ export function DeviationPrompt({ mode, reason, secondsLeft, onSafe, onDetour, o
   const q = mode === 'walk' || mode === 'cycle'
     ? tr('You appear to have moved away from the planned route. Are you safe?', 'మీరు అనుకున్న మార్గం నుండి దూరమైనట్లుంది. మీరు సురక్షితంగా ఉన్నారా?', 'लगता है आप तय रास्ते से हट गई हैं। क्या आप सुरक्षित हैं?')
     : tr('Your vehicle appears to have moved away from the planned route. Are you safe?', 'మీ వాహనం అనుకున్న మార్గం నుండి దూరమైనట్లుంది. మీరు సురక్షితంగా ఉన్నారా?', 'लगता है आपकी गाड़ी तय रास्ते से हट गई है। क्या आप सुरक्षित हैं?');
-  const Btn = ({ title, onPress, tone }: { title: string; onPress: () => void; tone: string }) => (
-    <Pressable onPress={() => { tap(); onPress(); }} accessibilityRole="button" style={{ height: 52, borderRadius: 26, backgroundColor: tone, alignItems: 'center', justifyContent: 'center' }}><T w="bold" color="#fff">{title}</T></Pressable>
+  const Btn = ({ title, onPress, tone, focusable }: { title: string; onPress: () => void; tone: string; focusable?: boolean }) => (
+    <Pressable focusable={focusable} onPress={() => { tap(); onPress(); }} accessibilityRole="button" style={{ height: 52, borderRadius: 26, backgroundColor: tone, alignItems: 'center', justifyContent: 'center' }}><T w="bold" color="#fff">{title}</T></Pressable>
   );
   return (
     <View style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'center', padding: 18 }} accessibilityViewIsModal>
@@ -407,7 +419,7 @@ export function DeviationPrompt({ mode, reason, secondsLeft, onSafe, onDetour, o
         <Btn title={tr("I'm safe", 'నేను సురక్షితం', 'मैं सुरक्षित हूँ')} onPress={onSafe} tone={c.success} />
         <Btn title={tr('This is an expected detour', 'ఇది అనుకున్న మలుపు', 'यह तय मोड़ है')} onPress={onDetour} tone="#1a73e8" />
         {onContact ? <Btn title={tr(`Contact ${contactName ?? 'my trusted person'}`, `${contactName ?? 'నా నమ్మకమైన వ్యక్తి'}ని సంప్రదించు`, `${contactName ?? 'भरोसेमंद व्यक्ति'} से संपर्क`)} onPress={onContact} tone="#6e56cf" /> : null}
-        <Btn title={tr('I need help', 'నాకు సహాయం కావాలి', 'मुझे मदद चाहिए')} onPress={onHelp} tone="#e5254f" />
+        <Btn title={tr('I need help', 'నాకు సహాయం కావాలి', 'मुझे मदद चाहिए')} focusable={false} onPress={onHelp} tone="#e5254f" />
       </View>
     </View>
   );

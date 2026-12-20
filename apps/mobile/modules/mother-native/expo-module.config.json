@@ -1,5 +1,17 @@
 {
-  "platforms": ["apple", "android"],
-  "apple": { "modules": ["MotherNativeModule"] },
-  "android": { "modules": ["org.mother001.mothernative.MotherNativeAndroidModule"] }
+  "platforms": [
+    "apple",
+    "android"
+  ],
+  "apple": {
+    "modules": [
+      "MotherNativeModule"
+    ]
+  },
+  "android": {
+    "modules": [
+      "org.mother001.mothernative.MotherNativeAndroidModule",
+      "org.mother001.mothernative.MotherGlintCameraModule"
+    ]
+  }
 }

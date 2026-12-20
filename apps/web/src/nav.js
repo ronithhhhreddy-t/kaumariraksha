@@ -1,78 +1,58 @@
-// The sidebar / drawer menu: HOME · PROTECT · LOCATE · NURTURE · EMPOWER · ACCOUNT. Every item points at a
-// real route in routes.js (tests/nav.test.js checks this). Items that are a section of an existing page
-// (e.g. Silent SOS on the SOS page) use ?focus=<section> instead of a duplicate page: the router scrolls to
+// The sidebar / drawer menu, the same 30 items as the iPhone and Android app (apps/mobile/src/nav/config.ts):
+// HOME · EMERGENCY · TRAVEL SAFE · STAY PRIVATE · HELP & RIGHTS · ACCOUNT. Every item points at a real route in
+// routes.js (tests/nav.test.js checks this). Items that are a section of an existing page (Silent SOS and SOS
+// History on the SOS page, Medical ID in the profile) use ?focus=<section>: the router scrolls to
 // [data-focus="<section>"] after the page renders.
 
 const T = (en, te, hi) => ({ en, te, hi });
-const I = (label, path, icon, focus) => ({ label, path, icon, focus: focus || null, href: `#${path}${focus ? `?focus=${focus}` : ''}` });
+const I = (id, label, path, icon, focus, hint) => ({ id, label, path, icon, focus: focus || null, hint: hint || null, href: `#${path}${focus ? `?focus=${focus}` : ''}` });
 
 export const NAV = [
-  { id: 'home', title: T('Home', 'హోమ్', 'होम'), icon: 'house', items: [I(T('Dashboard', 'డాష్‌బోర్డ్', 'डैशबोर्ड'), '/home', 'layout-dashboard')] },
-  { id: 'protect', title: T('Protect', 'రక్షణ', 'सुरक्षा'), icon: 'shield', items: [
-    I(T('Safety Shield', 'సేఫ్టీ షీల్డ్', 'सेफ़्टी शील्ड'), '/shield', 'shield'),
-    I(T('Emergency SOS', 'అత్యవసర SOS', 'आपात SOS'), '/shield/sos', 'siren'),
-    I(T('Silent SOS', 'నిశ్శబ్ద SOS', 'साइलेंट SOS'), '/shield/sos', 'eye-off', 'silent'),
-    I(T('Voice Safety', 'వాయిస్ భద్రత', 'वॉइस सुरक्षा'), '/shield/voice', 'mic'),
-    I(T('Safe Mode', 'సేఫ్ మోడ్', 'सेफ़ मोड'), '/shield/safe-mode', 'audio-lines'),
-    I(T('Walk With Me', 'నాతో నడువు', 'मेरे साथ चलो'), '/shield/walk', 'footprints'),
-    I(T('Arrival Timer', 'చేరిక టైమర్', 'पहुँच टाइमर'), '/shield/walk', 'timer', 'arrival'),
-    I(T('Fake Call', 'నకిలీ కాల్', 'नकली कॉल'), '/shield/fake-call', 'phone-incoming'),
-    I(T('Trusted Contacts', 'నమ్మకమైన కాంటాక్టులు', 'भरोसेमंद संपर्क'), '/shield/contacts', 'users'),
-    I(T('Helplines', 'హెల్ప్‌లైన్లు', 'हेल्पलाइन'), '/shield/helplines', 'phone-call'),
-    I(T('SOS History', 'SOS చరిత్ర', 'SOS इतिहास'), '/shield/sos', 'history', 'history'),
-    I(T('Offline Safety', 'ఆఫ్‌లైన్ భద్రత', 'ऑफ़लाइन सुरक्षा'), '/shield/offline', 'wifi-off'),
-    I(T('Night Drop', 'రాత్రి డ్రాప్', 'रात की ड्रॉप'), '/shield/night-drop', 'moon'),
-    I(T('Safety Triggers', 'ట్రిగ్గర్లు', 'ट्रिगर'), '/shield/triggers', 'zap'),
-    I(T('Accessibility', 'అందుబాటు', 'सुलभता'), '/shield/accessibility', 'accessibility'),
+  { id: 'dashboard', title: T('Home', 'హోమ్', 'होम'), icon: 'house', items: [I('dashboard', T('Home', 'హోమ్', 'होम'), '/home', 'house')] },
+  { id: 'emergency', title: T('Emergency', 'అత్యవసరం', 'आपातकाल'), icon: 'siren', items: [
+    I('sos', T('SOS', 'SOS', 'SOS'), '/shield/sos', 'siren', null, T('Loud · Silent · Medical', 'శబ్దంతో · నిశ్శబ్దంగా · వైద్య', 'आवाज़ · साइलेंट · मेडिकल')),
+    I('contacts', T('Trusted Contacts', 'నమ్మకమైన కాంటాక్టులు', 'भरोसेमंद संपर्क'), '/shield/contacts', 'users', null, T('Who is alerted first', 'ముందు ఎవరికి తెలియాలి', 'सबसे पहले किसे ख़बर हो')),
+    I('walk', T('Walk With Me', 'నాతో నడువు', 'मेरे साथ चलो'), '/shield/walk', 'footprints', null, T('Journey + arrival timer', 'ప్రయాణం + చేరిక టైమర్', 'सफ़र + पहुँच टाइमर')),
+    I('fake-call', T('Fake Call', 'నకిలీ కాల్', 'नकली कॉल'), '/shield/fake-call', 'phone-incoming', null, T('A way out of a bad moment', 'ఇబ్బంది నుండి బయటపడే దారి', 'मुश्किल पल से निकलने का रास्ता')),
+    I('safe-mode', T('Scream & Voice Alert', 'అరుపు & వాయిస్ హెచ్చరిక', 'चीख़ और आवाज़ अलर्ट'), '/shield/safe-mode', 'audio-lines', null, T('Listens for screams and help words', 'అరుపులు, సహాయ పదాలు వింటుంది', 'चीख़ और मदद के शब्द सुनता है')),
+    I('medical', T('Medical ID', 'మెడికల్ ID', 'मेडिकल ID'), '/settings', 'heart-pulse', 'medical', T('Blood group, allergies', 'రక్త గ్రూప్, అలర్జీలు', 'ब्लड ग्रुप, एलर्जी')),
+    I('helplines', T('Helplines', 'హెల్ప్‌లైన్లు', 'हेल्पलाइन'), '/shield/helplines', 'phone-call', null, T('112 · 181 · 1930', '112 · 181 · 1930', '112 · 181 · 1930')),
+    I('history', T('SOS History', 'SOS చరిత్ర', 'SOS इतिहास'), '/shield/sos', 'history', 'history'),
   ] },
-  { id: 'locate', title: T('Locate', 'స్థానం', 'स्थान'), icon: 'map', items: [
-    I(T('Safe Map', 'సేఫ్ మ్యాప్', 'सेफ़ मैप'), '/map', 'map'),
-    I(T('Report an Incident', 'సంఘటన నివేదించండి', 'घटना की रिपोर्ट'), '/map/report', 'flag'),
-    I(T('Safer Routes', 'సురక్షిత మార్గాలు', 'सुरक्षित रास्ते'), '/map/route', 'route'),
-    I(T('Live Trips', 'లైవ్ ప్రయాణాలు', 'लाइव यात्राएँ'), '/map/trip', 'car'),
-    I(T('Cab Tracking', 'క్యాబ్ ట్రాకింగ్', 'कैब ट्रैकिंग'), '/map/trip', 'car-taxi-front', 'cab'),
-    I(T('Safe Spaces', 'సురక్షిత ప్రదేశాలు', 'सुरक्षित स्थान'), '/map/safe-spaces', 'store'),
-    I(T('Nearby Help Points', 'దగ్గరి సహాయ కేంద్రాలు', 'पास के सहायता केंद्र'), '/map', 'hospital', 'help'),
-    I(T('Disaster Alerts', 'విపత్తు హెచ్చరికలు', 'आपदा चेतावनी'), '/map/disaster', 'cloud-rain-wind'),
-    I(T('Child Safety QR', 'పిల్లల భద్రత QR', 'बाल सुरक्षा QR'), '/map/child-qr', 'qr-code'),
+  { id: 'travel', title: T('Travel Safe', 'సురక్షిత ప్రయాణం', 'सुरक्षित सफ़र'), icon: 'map', items: [
+    I('map', T('Safe Map', 'సేఫ్ మ్యాప్', 'सेफ़ मैप'), '/map', 'map', null, T('Search, directions, safety', 'వెతకడం, దారులు, భద్రత', 'खोज, रास्ता, सुरक्षा')),
+    I('route', T('Safer Routes', 'సురక్షిత మార్గాలు', 'सुरक्षित रास्ते'), '/map/route', 'route', null, T('Safety check along the way', 'దారి పొడవునా భద్రత', 'रास्ते भर सुरक्षा जाँच')),
+    I('help-points', T('Nearby Help', 'దగ్గరి సహాయం', 'पास की मदद'), '/map/safe-spaces', 'hospital', null, T('Police, hospitals, safe spaces', 'పోలీస్, ఆసుపత్రి, సురక్షిత స్థలాలు', 'पुलिस, अस्पताल, सुरक्षित जगहें')),
+    I('trips', T('Trips & Cab Log', 'ప్రయాణాలు & క్యాబ్', 'यात्रा और कैब'), '/map/trip', 'car', null, T('Share the vehicle and trip', 'వాహనం, ప్రయాణం పంచుకోండి', 'वाहन और यात्रा साझा करें')),
+    I('report', T('Report Unsafe Spot', 'అసురక్షిత చోటు నివేదించండి', 'असुरक्षित जगह बताएँ'), '/map/report', 'flag'),
   ] },
-  { id: 'nurture', title: T('Nurture', 'సంరక్షణ', 'देखभाल'), icon: 'baby', items: [
-    I(T('Maternal Dashboard', 'తల్లి డాష్‌బోర్డ్', 'मातृ डैशबोर्ड'), '/mother', 'baby'),
-    I(T('Pregnancy Tracker', 'గర్భధారణ ట్రాకర్', 'गर्भावस्था ट्रैकर'), '/mother', 'calendar-heart', 'pregnancy'),
-    I(T('Medical ID', 'మెడికల్ ID', 'मेडिकल ID'), '/settings', 'heart-pulse', 'medical'),
-    I(T('Danger Signs', 'ప్రమాద సంకేతాలు', 'खतरे के संकेत'), '/mother/danger-signs', 'triangle-alert'),
-    I(T('Vaccination Calendar', 'టీకాల క్యాలెండర్', 'टीकाकरण कैलेंडर'), '/mother/vaccines', 'syringe'),
-    I(T('Nutrition / Poshan Thali', 'పోషణ్ థాలీ', 'पोषण थाली'), '/mother/nutrition', 'salad'),
-    I(T('Mental Wellness / Manasu', 'మనసు', 'मनसु'), '/mother/manasu', 'smile'),
-    I(T('ASHA Connect', 'ఆశా కనెక్ట్', 'आशा कनेक्ट'), '/mother/asha', 'hand-heart'),
-    I(T('Children Profiles', 'పిల్లల ప్రొఫైల్స్', 'बच्चों की प्रोफ़ाइल'), '/mother', 'users-round', 'children'),
-    I(T("Kids' Safety Mode", 'పిల్లల భద్రత మోడ్', 'बच्चों का सुरक्षा मोड'), '/mother/kids', 'toy-brick'),
+  { id: 'private', title: T('Stay Private', 'గోప్యంగా ఉండండి', 'निजी रहें'), icon: 'eye-off', items: [
+    I('tracker-scan', T('Tracker Scan', 'ట్రాకర్ స్కాన్', 'ट्रैकर स्कैन'), '/private/tracker-scan', 'bluetooth', null, T('Hidden AirTag or Tile following you?', 'దాచిన AirTag / Tile వెంటాడుతోందా?', 'छिपा AirTag / Tile पीछा कर रहा?')),
+    I('privacy-check', T('Phone Privacy Check', 'ఫోన్ గోప్యత తనిఖీ', 'फ़ोन प्राइवेसी जाँच'), '/private/privacy-check', 'smartphone', null, T('Spy apps, shared location', 'స్పై యాప్‌లు, లొకేషన్ షేరింగ్', 'जासूसी ऐप, लोकेशन शेयरिंग')),
+    I('camera-check', T('Hidden Camera Check', 'దాచిన కెమెరా తనిఖీ', 'छिपा कैमरा जाँच'), '/private/camera-check', 'video-off', null, T('Hotel rooms, trial rooms', 'హోటల్, ట్రయల్ రూమ్', 'होटल, ट्रायल रूम')),
+    I('scam', T('Scam Check', 'మోసం తనిఖీ', 'धोखाधड़ी जाँच'), '/sakhi/scam', 'scan-search', null, T('Paste a message or link', 'సందేశం లేదా లింక్ పెట్టండి', 'मैसेज या लिंक डालें')),
+    I('online-harm', T('Online Abuse Help', 'ఆన్‌లైన్ వేధింపు సహాయం', 'ऑनलाइन उत्पीड़न मदद'), '/sakhi/online-harm', 'image-off', null, T('Photos, threats, stalking', 'ఫోటోలు, బెదిరింపులు, వెంటాడటం', 'तस्वीरें, धमकी, पीछा')),
   ] },
-  { id: 'empower', title: T('Empower', 'సాధికారత', 'सशक्तिकरण'), icon: 'sparkles', items: [
-    I(T('Sakhi AI Assistant', 'సఖి AI', 'सखी AI'), '/sakhi', 'messages-square'),
-    I(T('Scam Detection', 'మోసం తనిఖీ', 'धोखाधड़ी जाँच'), '/sakhi/scam', 'scan-search'),
-    I(T('Missing Child Assistance', 'తప్పిపోయిన పిల్లల సహాయం', 'गुमशुदा बच्चे की मदद'), '/sakhi/missing-child', 'user-search'),
-    I(T('Online Abuse Protection', 'ఆన్‌లైన్ వేధింపుల రక్షణ', 'ऑनलाइन उत्पीड़न सुरक्षा'), '/sakhi/online-harm', 'image-off'),
-    I(T('Tracker Scan', 'ట్రాకర్ స్కాన్', 'ट्रैकर स्कैन'), '/sakhi/tracker-scan', 'bluetooth'),
-    I(T('Safety Planning', 'భద్రత ప్రణాళిక', 'सुरक्षा योजना'), '/sakhi/safety-plan', 'life-buoy'),
-    I(T('Legal Library', 'చట్టాల గ్రంథాలయం', 'कानूनी पुस्तकालय'), '/sakhi/legal', 'scale'),
-    I(T('Complaint Generator', 'ఫిర్యాదు ముసాయిదా', 'शिकायत मसौदा'), '/sakhi/complaint', 'file-pen'),
-    I(T('Government Schemes', 'ప్రభుత్వ పథకాలు', 'सरकारी योजनाएँ'), '/yojana', 'landmark'),
-    I(T('Scheme Applications', 'పథకం దరఖాస్తులు', 'योजना आवेदन'), '/yojana/applications', 'clipboard-check'),
-    I(T('Encrypted Safety Vault', 'ఎన్‌క్రిప్టెడ్ వాల్ట్', 'एन्क्रिप्टेड वॉल्ट'), '/vault', 'folder-lock'),
-    I(T('Safety Journal', 'భద్రత డైరీ', 'सुरक्षा डायरी'), '/sakhi/journal', 'notebook-pen'),
+  { id: 'support', title: T('Help & Rights', 'సహాయం & హక్కులు', 'मदद और अधिकार'), icon: 'sparkles', items: [
+    I('sakhi', T('Ask Sakhi', 'సఖిని అడగండి', 'सखी से पूछें'), '/sakhi', 'messages-square', null, T('Private AI helper, in this browser', 'బ్రౌజర్‌లోనే ప్రైవేట్ AI', 'ब्राउज़र में ही निजी AI')),
+    I('rights-qa', T('Offline Rights Q&A', 'ఆఫ్‌లైన్ హక్కుల Q&A', 'ऑफ़लाइन अधिकार Q&A'), '/rights', 'book-open', null, T('50 verified Q&A + 181/112/1098', '50 Q&A + 181/112/1098', '50 Q&A + 181/112/1098')),
+    I('maternal-care', T('Maternal & Child Care', 'తల్లి & శిశు సంరక్షణ', 'मातृ एवं शिशु देखभाल'), '/care', 'heart-pulse', null, T('ANC · Vaccines · Danger Check', 'ANC · టీకాలు · ప్రమాద తనిఖీ', 'ANC · टीके · खतरा जाँच')),
+    I('legal', T('Know Your Rights', 'మీ హక్కులు', 'अपने अधिकार जानें'), '/sakhi/legal', 'scale', null, T('Laws in simple words', 'సులభమైన మాటల్లో చట్టాలు', 'आसान शब्दों में क़ानून')),
+    I('complaint', T('Draft a Complaint', 'ఫిర్యాదు రాయండి', 'शिकायत लिखें'), '/sakhi/complaint', 'file-pen', null, T('Police, workplace, cyber', 'పోలీస్, ఆఫీస్, సైబర్', 'पुलिस, दफ़्तर, साइबर')),
+    I('vault', T('Safety Vault', 'సేఫ్టీ వాల్ట్', 'सेफ़्टी वॉल्ट'), '/vault', 'folder-lock', null, T('Evidence, journal, safety plan', 'సాక్ష్యం, డైరీ, ప్రణాళిక', 'सबूत, डायरी, सुरक्षा योजना')),
   ] },
   { id: 'account', title: T('Account', 'ఖాతా', 'खाता'), icon: 'user-round', items: [
-    I(T('Notifications', 'నోటిఫికేషన్లు', 'सूचनाएँ'), '/account/notifications', 'bell'),
-    I(T('Privacy & Security', 'గోప్యత & భద్రత', 'गोपनीयता और सुरक्षा'), '/settings/security', 'key-round'),
-    I(T('Permissions', 'అనుమతులు', 'अनुमतियाँ'), '/settings/permissions', 'shield-check'),
-    I(T('Offline Downloads', 'ఆఫ్‌లైన్ డౌన్‌లోడ్‌లు', 'ऑफ़लाइन डाउनलोड'), '/settings/offline', 'download'),
-    I(T('Settings', 'సెట్టింగ్‌లు', 'सेटिंग्स'), '/settings', 'settings'),
-    I(T('Demo Mode', 'డెమో మోడ్', 'डेमो मोड'), '/settings/demo', 'wand-sparkles'),
-    I(T('About', 'గురించి', 'जानकारी'), '/settings/about', 'info'),
-    I(T('Help Centre', 'సహాయ కేంద్రం', 'सहायता केंद्र'), '/help', 'life-buoy'),
+    I('my-account', T('My Account', 'నా ఖాతా', 'मेरा खाता'), '/settings', 'user-round'),
+    I('settings', T('Settings', 'సెట్టింగ్‌లు', 'सेटिंग्स'), '/settings/security', 'settings', null, T('PINs, disguise, theme', 'PINలు, మారువేషం, థీమ్', 'PIN, छद्मवेश, थीम')),
+    I('privacy', T('Privacy & Permissions', 'గోప్యత & అనుమతులు', 'गोपनीयता और अनुमतियाँ'), '/settings/permissions', 'shield-check'),
+    I('notifications', T('Notifications', 'నోటిఫికేషన్లు', 'सूचनाएँ'), '/account/notifications', 'bell'),
+    I('offline', T('Offline & Sync', 'ఆఫ్‌లైన్ & సింక్', 'ऑफ़लाइन और सिंक'), '/shield/offline', 'wifi-off', null, T('Works with no internet', 'ఇంటర్నెట్ లేకున్నా పనిచేస్తుంది', 'बिना इंटरनेट भी चलता है')),
+    I('demo', T('Demo Mode', 'డెమో మోడ్', 'डेमो मोड'), '/settings/demo', 'wand-sparkles'),
+    I('help', T('Help & About', 'సహాయం & గురించి', 'मदद और जानकारी'), '/help', 'life-buoy'),
   ] },
 ];
+
+export const ALL_ITEMS = NAV.flatMap((g) => g.items.map((i) => ({ ...i, group: g.id })));
 
 /** The menu section + item for a route (and optional focus), for breadcrumbs and the active indicator. */
 export function navFor(path, focus = null) {
@@ -85,10 +65,62 @@ export function navFor(path, focus = null) {
   return null;
 }
 
-/** Case- and script-insensitive filter over every language's label. */
+/** Case- and script-insensitive filter over every language's label, hint and section title. */
 export function searchNav(q) {
   const needle = String(q || '').trim().toLowerCase();
   if (!needle) return NAV;
-  return NAV.map((s) => ({ ...s, items: s.items.filter((i) => Object.values(i.label).some((v) => v.toLowerCase().includes(needle)) || Object.values(s.title).some((v) => v.toLowerCase().includes(needle))) }))
+  const hay = (s, i) => [...Object.values(i.label), ...Object.values(i.hint || {}), ...Object.values(s.title)];
+  return NAV.map((s) => ({ ...s, items: s.items.filter((i) => hay(s, i).some((v) => v.toLowerCase().includes(needle))) }))
     .filter((s) => s.items.length);
 }
+
+/* ───────── Sakhi's app guide, as this web app really is ─────────
+   Feature ids are the same as the phone app's menu ids (packages/core/src/sakhi/app-guide.ts). Screens reached from
+   inside another page keep their own link here, so Sakhi can still open them. */
+export const EXTRA_HREFS = {
+  'shield-status': '#/shield',
+  'silent-sos': '#/shield/sos?focus=silent',
+  arrival: '#/shield/walk?focus=arrival',
+  voice: '#/shield/voice',
+  triggers: '#/shield/triggers',
+  accessibility: '#/shield/accessibility',
+  cab: '#/map/trip?focus=cab',
+  'safe-spaces': '#/map/safe-spaces',
+  'safety-plan': '#/sakhi/safety-plan',
+  journal: '#/sakhi/journal',
+  permissions: '#/settings/permissions',
+  downloads: '#/settings/offline',
+  about: '#/settings/about',
+};
+/** Link for a feature id, only if this app has it (anything else returns null: no route injection). */
+export const featureHref = (id) => ALL_ITEMS.find((i) => i.id === id)?.href ?? EXTRA_HREFS[id] ?? null;
+
+const INSIDE = {
+  'silent-sos': ['sos', T('Silent SOS', 'నిశ్శబ్ద SOS', 'साइलेंट SOS')],
+  arrival: ['walk', T('Arrival timer', 'చేరిక టైమర్', 'पहुँच टाइमर')],
+  voice: ['safe-mode', T('Voice SOS & code word', 'వాయిస్ SOS & కోడ్ పదం', 'वॉइस SOS और कोड वर्ड')],
+  cab: ['trips', T('Number plate', 'నంబర్ ప్లేట్', 'नंबर प्लेट')],
+  'safe-spaces': ['help-points', T('Safe spaces', 'సురక్షిత ప్రదేశాలు', 'सुरक्षित स्थान')],
+  'safety-plan': ['vault', T('Safety plan', 'భద్రత ప్రణాళిక', 'सुरक्षा योजना')],
+  journal: ['vault', T('Journal', 'డైరీ', 'डायरी')],
+  permissions: ['privacy', T('Permissions', 'అనుమతులు', 'अनुमतियाँ')],
+  downloads: ['offline', T('Offline pack', 'ఆఫ్‌లైన్ ప్యాక్', 'ऑफ़लाइन पैक')],
+  about: ['help', T('About', 'గురించి', 'जानकारी')],
+};
+/** "Menu ☰ → Stay Private → Tracker Scan" in her language, or null when this app does not have it. */
+export function whereInApp(id, lang = 'en') {
+  const inside = INSIDE[id];
+  if (inside) { const parent = whereInApp(inside[0], lang); return parent ? `${parent} → ${inside[1][lang]}` : null; }
+  if (id === 'shield-status') return lang === 'te' ? 'రక్షణ ట్యాబ్' : lang === 'hi' ? 'सुरक्षा टैब' : 'the Protect tab';
+  const item = ALL_ITEMS.find((i) => i.id === id);
+  if (!item) return null;
+  const g = NAV.find((x) => x.id === item.group);
+  const menu = lang === 'te' ? 'మెనూ ☰' : lang === 'hi' ? 'मेनू ☰' : 'Menu ☰';
+  return g.id === 'dashboard' ? item.label[lang] : `${menu} → ${g.title[lang]} → ${item.label[lang]}`;
+}
+export const appGuideView = () => ({
+  available: [...ALL_ITEMS.map((i) => i.id), ...Object.keys(EXTRA_HREFS)],
+  name: (id, lang) => ALL_ITEMS.find((i) => i.id === id)?.label[lang] ?? null,
+  where: whereInApp,
+  aka: Object.fromEntries(ALL_ITEMS.map((i) => [i.id, [...Object.values(i.label), ...Object.values(i.hint || {})].filter((w) => w.length > 3)])),
+});

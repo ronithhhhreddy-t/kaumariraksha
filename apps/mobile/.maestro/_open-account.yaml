@@ -1,0 +1,21 @@
+# Opens More → Your account by deep link (works in any app language).
+# On Android a link sent in the first instant after a launcher start is dropped, and the start-up redirect to Home
+# can land after it. So: wait until the app has started (the SOS button is on every main screen), then send the link,
+# and send it again if the screen did not open.
+appId: in.mother001.app
+---
+- extendedWaitUntil:
+    visible: ".*SOS.*"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 3000
+- retry:
+    maxRetries: 2
+    commands:
+      - openLink: mother001://more/account
+      - tapOn:
+          text: "Open"
+          optional: true          # iOS asks "Open in MOTHER:001?" for links from outside the app
+      - extendedWaitUntil:
+          visible: "Your account|మీ ఖాతా|आपका खाता"
+          timeout: 8000

@@ -13,17 +13,19 @@ import { badgeCounts } from '../core/badges.js';
 import { NAV, navFor, searchNav } from '../nav.js';
 import * as acct from '../core/account.js';
 
-const TABS = ['shield', 'map', 'mother', 'yojana', 'sakhi'];
+// phone tab bar = the iPhone / Android tabs: Home · Protect · Map · Sakhi · More
+const TABS = ['home', 'shield', 'map', 'sakhi', 'more'];
+const RAIL = ['home', 'shield', 'map', 'private', 'sakhi'];
 let currentRoute = null;
 
 export function applyTheme(theme = settings().theme) {
   const dark = theme === 'dark' || (theme === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#09090c' : '#f2f0ed');
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#120a14' : '#f6eff3');
   document.documentElement.dataset.scale = settings().scale || 'normal';
 }
 
-/* ───────── menu (sidebar + drawer): HOME · PROTECT · LOCATE · NURTURE · EMPOWER · ACCOUNT ───────── */
+/* ───────── menu (sidebar + drawer): HOME · EMERGENCY · TRAVEL SAFE · STAY PRIVATE · HELP & RIGHTS · ACCOUNT ───────── */
 let navQuery = '';
 let currentFocus = null;
 function navHtml() {
@@ -34,15 +36,20 @@ function navHtml() {
   const a = acct.accountLabel();
   return html`
     <div class="side-head">
-      <a class="side-brand" href="#/home" aria-label="Kaumari Raksha home">${logoMark()}<span><b class="brand-name">MOTHER<span>:001</span></b><span class="xs muted">Kaumari Raksha</span></span></a>
-      <button class="ib sm side-collapse" data-side-collapse aria-label="${s.sidebarCollapsed ? 'Expand menu' : 'Collapse menu'}" title="Collapse menu ( [ )">${icon(s.sidebarCollapsed ? 'panel-left-open' : 'panel-left-close')}</button>
+      <a class="side-brand" href="#/home" aria-label="${L({ en: 'Kaumari Raksha home', te: 'కౌమారి రక్ష హోమ్', hi: 'कौमारी रक्षा होम' })}">${logoMark()}<span><b class="brand-name">MOTHER<span>:001</span></b><span class="xs muted">Kaumari Raksha</span></span></a>
+      <button class="ib sm side-collapse" data-side-collapse aria-label="${s.sidebarCollapsed ? L({ en: 'Expand menu', te: 'మెనూ విస్తరించు', hi: 'मेनू खोलें' }) : L({ en: 'Collapse menu', te: 'మెనూ మూసివేయి', hi: 'मेनू बंद करें' })}" title="Collapse menu ( [ )">${icon(s.sidebarCollapsed ? 'panel-left-open' : 'panel-left-close')}</button>
     </div>
-    <label class="side-search">${icon('search')}<input type="search" data-nav-search placeholder="${t('search') || 'Search'} ( / )" value="${navQuery}" aria-label="Search the menu" autocomplete="off"></label>
+    <label class="side-search">${icon('search')}<input type="search" data-nav-search placeholder="${t('search') || 'Search'} ( / )" value="${navQuery}" aria-label="${L({ en: 'Search the menu', te: 'మెనూలో వెతకండి', hi: 'मेनू खोजें' })}" autocomplete="off"></label>
+    ${navQuery ? '' : html`<div class="side-quick" aria-label="${L({ en: 'Quick actions', te: 'త్వరిత చర్యలు', hi: 'त्वरित कार्य' })}">
+      <a class="sq sos" href="#/shield/sos">${icon('siren')}<span>SOS</span></a>
+      <a class="sq" href="#/shield/walk">${icon('footprints')}<span>${L({ en: 'Walk with me', te: 'నాతో నడువు', hi: 'साथ चलो' })}</span></a>
+      <a class="sq" href="#/shield/fake-call">${icon('phone-incoming')}<span>${L({ en: 'Fake call', te: 'నకిలీ కాల్', hi: 'नकली कॉल' })}</span></a>
+    </div>`}
     <nav class="tree" aria-label="All pages" data-tree>
       ${sections.map((sec) => {
         const isOpen = navQuery ? true : open[sec.id] !== false;
         const groupCount = sec.items.reduce((n, r) => n + (r.focus ? 0 : counts[r.path] || 0), 0);
-        if (sec.items.length === 1 && sec.id === 'home') {
+        if (sec.items.length === 1 && sec.id === 'dashboard') {
           const r = sec.items[0];
           return html`<a class="tree-link top" href="${r.href}" data-path="${r.path}" data-focus-key="">${icon(r.icon)}<span>${L(r.label)}</span></a>`;
         }
@@ -53,7 +60,7 @@ function navHtml() {
             ${icon('chevron-down', 'class="chev"')}
           </button>
           <div class="tree-children ${isOpen ? '' : 'collapsed'}" data-children="${sec.id}"><div>
-            ${sec.items.map((r) => html`<a class="tree-link" href="${r.href}" data-path="${r.path}" data-focus-key="${r.focus || ''}">${icon(r.icon)}<span>${L(r.label)}</span>${!r.focus && counts[r.path] ? html`<span class="count" aria-label="${counts[r.path]} new">${counts[r.path]}</span>` : ''}</a>`)}
+            ${sec.items.map((r) => html`<a class="tree-link" data-tint="${sec.id}" href="${r.href}" data-path="${r.path}" data-focus-key="${r.focus || ''}">${icon(r.icon)}<span class="tl-text"><span>${L(r.label)}</span>${r.hint ? html`<small>${L(r.hint)}</small>` : ''}</span>${!r.focus && counts[r.path] ? html`<span class="count" aria-label="${counts[r.path]} new">${counts[r.path]}</span>` : ''}</a>`)}
           </div></div>`;
       })}
       ${sections.length ? '' : html`<p class="tree-empty">No page matches “${navQuery}”.</p>`}
@@ -62,13 +69,13 @@ function navHtml() {
       <div class="side-account">
         ${s.photo ? html`<img class="avatar sm" src="${s.photo}" alt="">` : avatar(a.title, { size: 'sm' })}
         <span class="grow"><b>${a.title}</b><span class="xs muted">${a.sub}</span></span>
-        <a class="ib sm" href="#/account/notifications" aria-label="Notifications">${icon('bell')}</a>
+        <a class="ib sm" href="#/account/notifications" aria-label="${L({ en: 'Notifications', te: 'నోటిఫికేషన్లు', hi: 'सूचनाएँ' })}">${icon('bell')}</a>
       </div>
       <div class="side-actions">
-        <select class="select sm" data-side-lang aria-label="Language">${LANGS.map((l) => html`<option value="${l.code}" ${l.code === lang() ? 'selected' : ''}>${l.name}</option>`)}</select>
-        <a class="ib sm" href="#/settings" aria-label="Settings">${icon('settings')}</a>
-        <a class="ib sm" href="#/help" aria-label="Help centre">${icon('circle-help')}</a>
-        ${a.mode === 'signed-in' ? html`<button class="ib sm" data-logout aria-label="Sign out">${icon('log-out')}</button>` : acct.authConfigured() ? html`<a class="ib sm" href="#/login" aria-label="Sign in">${icon('log-in')}</a>` : ''}
+        <select class="select sm" data-side-lang aria-label="${L({ en: 'Language', te: 'భాష', hi: 'भाषा' })}">${LANGS.map((l) => html`<option value="${l.code}" ${l.code === lang() ? 'selected' : ''}>${l.name}</option>`)}</select>
+        <a class="ib sm" href="#/settings" aria-label="${L({ en: 'Settings', te: 'సెట్టింగ్‌లు', hi: 'सेटिंग्स' })}">${icon('settings')}</a>
+        <a class="ib sm" href="#/help" aria-label="${L({ en: 'Help centre', te: 'సహాయ కేంద్రం', hi: 'सहायता केंद्र' })}">${icon('circle-help')}</a>
+        ${a.mode === 'signed-in' ? html`<button class="ib sm" data-logout aria-label="${L({ en: 'Sign out', te: 'సైన్ అవుట్', hi: 'साइन आउट' })}">${icon('log-out')}</button>` : acct.authConfigured() ? html`<a class="ib sm" href="#/login" aria-label="${L({ en: 'Sign in', te: 'సైన్ ఇన్', hi: 'साइन इन' })}">${icon('log-in')}</a>` : ''}
       </div>
     </div>`;
 }
@@ -149,7 +156,7 @@ export function buildShell() {
   });
 
   store.subscribe('*', (name) => {
-    if (['contacts', 'checkinMissed', 'smsQueue', 'applications', 'children', 'vaccineGiven', 'settings'].includes(name)) scheduleChrome();
+    if (['contacts', 'checkinMissed', 'smsQueue', 'settings'].includes(name)) scheduleChrome();
   });
   let resizeT;
   window.addEventListener('resize', () => { clearTimeout(resizeT); resizeT = setTimeout(() => { placePuck(true); refreshSegs(document.querySelector('[data-topbar]')); }, 80); });
@@ -171,12 +178,12 @@ export function renderChrome() {
   app.querySelector('[data-rail]').innerHTML = String(html`
     <a class="brand-mark rail-logo" href="#/home" aria-label="Kaumari Raksha home">${logoMark()}</a>
     ${settings().sidebarCollapsed ? html`<button class="rail-btn" data-side-expand aria-label="Expand menu">${icon('panel-left-open')}<span class="tip">Expand menu</span></button>` : ''}
-    ${GROUPS.slice(0, 6).map((g) => {
+    ${RAIL.map((id) => GROUPS.find((x) => x.id === id)).map((g) => {
       const has = routesInGroup(g.id).some((r) => counts[r.path]);
       return html`<a class="rail-btn" href="#${g.path}" data-group="${g.id}" aria-label="${L(g.title)}">${icon(g.icon)}<span class="tip">${L(g.title)}</span>${has ? html`<span class="dot"></span>` : ''}</a>`;
     })}
     <span class="grow"></span>
-    <a class="rail-btn" href="#/settings" data-group="settings" aria-label="${L(GROUPS[6].title)}">${icon('settings')}<span class="tip">${L(GROUPS[6].title)}</span></a>
+    <a class="rail-btn" href="#/settings" data-group="settings" aria-label="${L(GROUPS.find((x) => x.id === 'settings').title)}">${icon('settings')}<span class="tip">${L(GROUPS.find((x) => x.id === 'settings').title)}</span></a>
   `);
 
   app.querySelector('[data-sidebar]').innerHTML = String(html`${treeHtml()}`);
@@ -204,11 +211,11 @@ export function renderChrome() {
     <span class="spacer"></span>
     <a class="demo-banner" href="#/settings/demo" title="${t('demoBanner')}"><span class="dot"></span><span class="db-long">${t('demoBanner')}</span><span class="db-short">${t('demo')}</span></a>
     <span class="chip net-chip" data-net title="Network">${icon(navigator.onLine ? 'wifi' : 'wifi-off')}<span>${navigator.onLine ? t('online') : t('offline')}</span></span>
-    <div class="lang-switch seg" data-seg="lang" role="group" aria-label="Language">
+    <div class="lang-switch seg" data-seg="lang" role="group" aria-label="${L({ en: 'Language', te: 'భాష', hi: 'भाषा' })}">
       <span class="seg-thumb" aria-hidden="true"></span>
       ${LANGS.map((l) => html`<button type="button" data-v="${l.code}" aria-pressed="${l.code === lang()}" aria-label="${l.name}">${l.label}</button>`)}
     </div>
-    <button class="ib" data-theme-toggle aria-label="Switch theme">${icon(document.documentElement.dataset.theme === 'dark' ? 'sun' : 'moon-star')}</button>
+    <button class="ib" data-theme-toggle aria-label="${L({ en: 'Switch theme', te: 'థీమ్ మార్చండి', hi: 'थीम बदलें' })}">${icon(document.documentElement.dataset.theme === 'dark' ? 'sun' : 'moon-star')}</button>
   `);
   wireSegs(app.querySelector('[data-topbar]'));
   if (currentRoute) setActive(currentRoute, true);

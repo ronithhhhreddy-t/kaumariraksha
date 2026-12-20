@@ -13,6 +13,27 @@ import { useStore, update, uid, getState, exportData } from '../../../src/state/
 import { verifyPin, lockedSeconds } from '../../../src/state/pin-core';
 import { trigger } from '../../../src/sos/engine';
 import { useT, useTheme } from '../../../src/theme';
+import { useSession, accountsAvailable } from '../../../src/platform/auth';
+import { backupRecording, addTestRecording, testRecordingsAllowed } from '../../../src/platform/evidence-backup';
+import { EvidencePanel } from '../../../src/ui/evidence-panel';
+import type { VaultItem } from '../../../src/state/store';
+
+/** Encrypted copy in her account: she starts it; progress, success and failure are shown as they really are. */
+function CloudBackup({ v }: { v: VaultItem }) {
+  const { tr } = useT();
+  const signedIn = Boolean(useSession());
+  if (!accountsAvailable() || !signedIn) return null;
+  const st = v.cloud?.state;
+  if (st === 'done') return <EvidencePanel v={v} />;
+  if (st === 'uploading') return <T v="caption" muted>{tr(`Uploading encrypted copy… ${v.cloud!.done}/${v.cloud!.total}`, `ఎన్‌క్రిప్టెడ్ కాపీ అప్‌లోడ్… ${v.cloud!.done}/${v.cloud!.total}`, `एन्क्रिप्टेड कॉपी अपलोड… ${v.cloud!.done}/${v.cloud!.total}`)}</T>;
+  return (
+    <>
+      {st === 'failed' ? <T v="caption" color="#b42318">{tr('Backup did not finish. Try again — finished parts are kept.', 'బ్యాకప్ పూర్తి కాలేదు. మళ్ళీ ప్రయత్నించండి.', 'बैकअप पूरा नहीं हुआ। फिर से कोशिश करें।')}</T> : null}
+      <Button small kind="soft" icon="lock.fill" title={st === 'failed' ? tr('Resume backup', 'బ్యాకప్ కొనసాగించు', 'बैकअप जारी रखें') : tr('Back up encrypted copy', 'ఎన్‌క్రిప్టెడ్ కాపీ బ్యాకప్', 'एन्क्रिप्टेड कॉपी का बैकअप')}
+        onPress={() => { backupRecording(v).catch(() => {}); }} />
+    </>
+  );
+}
 
 let sessionKey: Uint8Array | null = null;
 let decoy = false;
@@ -32,7 +53,7 @@ export default function Vault() {
 
   const unlock = async (pin: string) => {
     const r = await verifyPin(pin);
-    if (r === 'real') { const s = getState(); sessionKey = await C.keyFromPinRecord(pin, s.pins.real!); decoy = false; setOpen(true); }
+    if (r === 'real') { const s = getState(); sessionKey = await C.keyFromPinRecord(pin, s.pins.real!); decoy = false; setMsg(null); setOpen(true); }
     else if (r === 'duress') { decoy = true; setOpen(true); trigger('duress-pin', { silent: true }); }
     else setMsg(r === 'locked' ? t('tooManyTries', { s: lockedSeconds() }) : t('wrongPin'));
   };
@@ -66,10 +87,13 @@ export default function Vault() {
             <Row><Tag text={v.kind} tone={v.kind === 'recording' ? 'bad' : 'info'} /><T v="caption" muted>{new Date(v.createdAt).toLocaleString('en-IN')}</T></Row>
             <T w="semi">{v.title}</T>
             <T v="caption" muted style={{ fontFamily: 'Menlo' }}>SHA-256 {v.sha256.slice(0, 24)}…</T>
+            {v.kind === 'recording' && v.file ? <CloudBackup v={v} /> : null}
             {v.kind === 'note' && v.enc && sessionKey ? (read[v.id] ? <T v="small">{read[v.id]}</T> : <Button small kind="soft" title={tr('Show', 'చూపు', 'दिखाएँ')} onPress={() => { try { setRead({ ...read, [v.id]: C.decryptJSON<{ text: string }>(sessionKey!, v.enc!).text }); } catch { setRead({ ...read, [v.id]: '(cannot decrypt)' }); } }} />) : null}
           </Card>
         )) : <Empty icon="lock.shield" title={tr('Vault is empty', 'వాల్ట్ ఖాళీగా ఉంది', 'वॉल्ट खाली है')} />}
         <Row><Button title={tr('Dossier PDF', 'డోసియర్ PDF', 'डोज़ियर PDF')} icon="doc.richtext" kind="soft" onPress={dossier} /><Button title={tr('Encrypted export', 'ఎన్‌క్రిప్టెడ్ ఎగుమతి', 'एन्क्रिप्टेड निर्यात')} kind="ghost" onPress={() => sessionKey && Share.share({ message: JSON.stringify(C.encryptJSON(sessionKey, exportData())) })} /></Row>
+        {msg && open ? <Banner tone="warn" text={msg} /> : null}
+        {testRecordingsAllowed() && !decoy ? <Button small kind="ghost" title="Add generated TEST recording (staging build only)" onPress={() => { setMsg(null); addTestRecording().catch((e) => setMsg(String((e as Error).message ?? e))); }} /> : null}
         <Banner tone="info" text={tr('Auto-locks after 60 s in the background. Flip the phone face-down to close it instantly (with a disguise on).', '60 సెకన్ల తర్వాత లాక్ అవుతుంది.', '60 सेकंड बाद लॉक हो जाता है।')} />
         <View />
       </Screen>

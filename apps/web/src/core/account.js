@@ -5,6 +5,9 @@
 // There is no fake login: every code is checked by Supabase Auth; without a configured project the login
 // page says so and offers guest mode.
 import { settings, setSetting } from './settings.js';
+import * as store from './store.js';
+import { quickLoginReady } from '@mother/core';
+import { APP_PERSONAS } from '@mother/core/demo-personas.ts';
 
 const env = import.meta.env || {};
 export const SUPABASE_URL = String(env.VITE_SUPABASE_URL || '').trim().replace(/\/$/, '');
@@ -83,6 +86,35 @@ export async function signInWithApple() {
   const { error } = await sb.auth.signInWithOAuth({ provider: 'apple', options: { redirectTo: `${location.origin}${location.pathname}` } });
   if (error) throw error;
 }
+/* Quick Login / Test Accounts — staging only (docs/QUICK_LOGIN_IMPLEMENTATION.md). The test password lives only in
+   apps/web/.env.development.local (vite dev) or .env.staging.local (vite build --mode staging); a production build
+   loads neither file, and quickLoginReady also requires this build to point at that staging project. Every pick is a
+   real Supabase sign-in as that synthetic persona; her own rows (RLS) replace this browser's profile and contacts,
+   and demo mode is forced on, so nothing can send a real SMS or call. */
+const QL = { password: String(env.VITE_QUICK_LOGIN_PASSWORD || ''), stagingRef: String(env.VITE_STAGING_PROJECT_REF || ''), supabaseUrl: SUPABASE_URL };
+// import.meta.env.MODE written out so Vite folds it: a production bundle then has no persona list at all
+export const quickLoginPersonas = () => (import.meta.env.MODE !== 'production' && quickLoginReady(QL) ? APP_PERSONAS : []);
+export async function quickLogin(id) {
+  const p = quickLoginPersonas().find((x) => x.id === id);
+  if (!p) throw new Error('Quick Login is not available in this build.');
+  const sb = await getClient();
+  await sb.auth.signOut({ scope: 'local' }); // a different persona is a different session, never a renamed one
+  const { data, error } = await sb.auth.signInWithPassword({ email: p.email, password: QL.password });
+  if (error) throw error;
+  const uid = data.user.id;
+  const [prof, pref, cs] = await Promise.all([
+    sb.from('profiles').select('name, preferred_lang').eq('id', uid).single(),
+    sb.from('user_preferences').select('lang').eq('user_id', uid).maybeSingle(),
+    sb.from('trusted_contacts').select('id, name, phone_e164, relation, priority, status').eq('owner_id', uid).order('priority'),
+  ]);
+  if (prof.error || cs.error) throw new Error('Signed in, but the account could not be loaded. Check the connection.');
+  setSetting('name', prof.data.name);
+  setSetting('lang', pref.data?.lang || prof.data.preferred_lang);
+  setSetting('demo', true);
+  store.set('contacts', cs.data.filter((c) => c.status !== 'removed').map((c, i) => ({ id: c.id, name: c.name, relation: c.relation || '', phone: c.phone_e164, whatsapp: false, order: i + 1, demo: true })));
+  return p;
+}
+
 export function continueAsGuest() { setSetting('account', { mode: 'guest', since: Date.now() }); }
 
 /** Sign out of the account. Her on-device data (contacts, PINs, vault) stays on this device. */

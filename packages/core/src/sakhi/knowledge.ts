@@ -11,7 +11,7 @@ import { KB } from '../data/legal-kb.js';
 import { SCHEMES } from '../data/schemes.js';
 import { EXTRA_SCHEMES } from '../data/schemes-extra.ts';
 import { HELPLINES } from '../data/helplines.js';
-import { DANGER_SIGNS } from '../data/health.js';
+import { DANGER_SIGNS, DANGER_SIGNS_SOURCE } from '../data/health.js';
 import type { Concept } from './lexicon.ts';
 import { APP_FEATURES } from './app-guide.ts';
 import type { Lang } from './lang.ts';
@@ -32,6 +32,8 @@ export interface KChunk {
   cite: string;
   link?: string;
   verified?: boolean | string;
+  /** date a person last checked this against its official source (YYYY-MM-DD); missing = never checked */
+  verifiedOn?: string;
   keywords: string[];
   concepts: Concept[];
   /** helplines this chunk points to (must exist in data/helplines or the allowed list) */
@@ -101,7 +103,7 @@ const LAW_I18N: Record<string, { title: [string, string]; say: [string, string];
     say: ['వన్ స్టాప్ సెంటర్‌లో వైద్యం, పోలీస్ సహాయం, న్యాయ సహాయం, కౌన్సెలింగ్, తాత్కాలిక ఆశ్రయం ఒకే చోట లభిస్తాయి. 181కి కాల్ చేయండి.', 'वन स्टॉप सेंटर में इलाज, पुलिस मदद, कानूनी सहायता, परामर्श और कुछ दिन का आश्रय एक ही जगह मिलता है। 181 पर कॉल करें।'] },
 };
 
-interface Extra { id: string; kind: Kind; topic: Topic; cite: string; link?: string; verified?: boolean | string; title: L3; say: L3; kw: string; cs: Concept[]; help: string[]; screen?: string; review?: 'legal' | 'clinical' }
+interface Extra { id: string; kind: Kind; topic: Topic; cite: string; link?: string; verified?: boolean | string; verifiedOn?: string; title: L3; say: L3; kw: string; cs: Concept[]; help: string[]; screen?: string; review?: 'legal' | 'clinical' }
 const INDIA_CODE = 'https://indiacode.nic.in/';
 const CYBER = 'https://cybercrime.gov.in/';
 
@@ -140,9 +142,12 @@ const EXTRA: Extra[] = [
   { id: 'guide:hacked', kind: 'guide', topic: 'cyber', cite: 'cybercrime.gov.in', link: CYBER, kw: 'account hacked password two step verification logged in someone else', cs: ['hack', 'online'], help: ['1930'],
     title: L('If your account is hacked', 'అకౌంట్ హ్యాక్ అయితే', 'अकाउंट हैक हो जाए तो'),
     say: L('From a safe phone, change the password, turn on two-step verification and log out other devices. Tell your contacts not to trust messages from that account. If money was taken, call 1930.', 'సురక్షితమైన ఫోన్ నుండి పాస్‌వర్డ్ మార్చండి, టూ-స్టెప్ వెరిఫికేషన్ ఆన్ చేయండి, ఇతర పరికరాల నుండి లాగ్ అవుట్ చేయండి. ఆ అకౌంట్ నుండి వచ్చే మెసేజ్‌లు నమ్మవద్దని మీ వాళ్ళకు చెప్పండి. డబ్బు పోతే 1930కి కాల్ చేయండి.', 'किसी सुरक्षित फ़ोन से पासवर्ड बदलें, टू-स्टेप वेरिफ़िकेशन चालू करें और बाक़ी डिवाइस से लॉग आउट करें। अपने लोगों को बताएँ कि उस अकाउंट के मैसेज पर भरोसा न करें। पैसे गए हों तो 1930 पर कॉल करें।') },
-  { id: 'helpline:telemanas', kind: 'helpline', topic: 'mental', cite: 'Tele-MANAS 14416', link: 'https://telemanas.mohfw.gov.in/home', verified: true, kw: 'counselling mental health stress depression talk to someone', cs: ['sad', 'panic', 'selfharm'], help: ['14416'],
+  { id: 'helpline:telemanas', kind: 'helpline', topic: 'mental', cite: 'Tele-MANAS 14416', link: 'https://telemanas.mohfw.gov.in/home', verified: true, verifiedOn: '2026-11-24', kw: 'counselling mental health stress depression talk to someone', cs: ['sad', 'panic', 'selfharm'], help: ['14416'],
     title: L('Tele-MANAS counselling', 'టెలి-మనస్ కౌన్సెలింగ్', 'टेली-मानस परामर्श'),
     say: L('Tele-MANAS on 14416 gives free, confidential counselling 24×7 in many Indian languages.', 'టెలి-మనస్ 14416 — 24×7 ఉచిత, రహస్య కౌన్సెలింగ్, తెలుగుతో సహా చాలా భాషల్లో.', 'टेली-मानस 14416 — 24×7 मुफ़्त और गोपनीय परामर्श, हिंदी समेत कई भाषाओं में।') },
+  { id: 'guide:eating', kind: 'guide', topic: 'health', cite: 'Poshan Thali meal list in this app (nutritionist review pending)', review: 'clinical', kw: 'pregnancy food eat diet meals iron protein calcium breastfeeding what to eat', cs: ['food', 'pregnant'], help: [],
+    title: L('What to eat in pregnancy and while breastfeeding', 'గర్భంలో, పాలిచ్చేటప్పుడు ఏం తినాలి', 'गर्भावस्था और स्तनपान में क्या खाएँ'),
+    say: L('Simple local food works well: ragi java with jaggery, spinach or gongura dal with rice, egg curry with curd, sprouts, peanut laddu, banana and milk. They give iron, protein and calcium. Take the iron and calcium tablets your ANM gives you, and ask her before changing your diet if you have sugar or BP.', 'మన ఇంటి భోజనమే మంచిది: బెల్లంతో రాగి జావ, పాలకూర లేదా గోంగూర పప్పు అన్నం, గుడ్డు కూర, పెరుగు, మొలకలు, పల్లి ఉండలు, అరటిపండు, పాలు. వీటిలో ఐరన్, ప్రోటీన్, కాల్షియం ఉంటాయి. ANM ఇచ్చే ఐరన్, కాల్షియం మాత్రలు వేసుకోండి. షుగర్ లేదా BP ఉంటే ఆహారం మార్చే ముందు ఆమెను అడగండి.', 'घर का सादा खाना अच्छा है: गुड़ के साथ रागी, पालक या गोंगुरा दाल-चावल, अंडा करी, दही, अंकुरित मूंग, मूंगफली लड्डू, केला और दूध। इनमें आयरन, प्रोटीन और कैल्शियम होता है। एएनएम की दी हुई आयरन और कैल्शियम की गोलियाँ लीजिए। शुगर या बीपी हो तो खान-पान बदलने से पहले उनसे पूछिए।') },
   { id: 'guide:panic', kind: 'guide', topic: 'mental', cite: 'Tele-MANAS self-help (MoHFW)', link: 'https://telemanas.mohfw.gov.in/home', review: 'clinical', kw: 'panic attack breathing anxiety calm down heart racing', cs: ['panic', 'fear'], help: ['14416'],
     title: L('When panic comes', 'ఆందోళన వచ్చినప్పుడు', 'घबराहट हो तो'),
     say: L('Breathe in slowly for 4, hold for 4, breathe out for 6. Name five things you can see. Panic passes; if it keeps coming back, Tele-MANAS 14416 can help.', 'నెమ్మదిగా 4 లెక్కపెడుతూ శ్వాస తీసుకోండి, 4 ఆపండి, 6 లెక్కపెడుతూ వదలండి. మీకు కనిపించే ఐదు వస్తువుల పేర్లు చెప్పండి. ఇది తగ్గుతుంది; మళ్ళీ మళ్ళీ వస్తే టెలి-మనస్ 14416 సహాయం చేస్తుంది.', 'धीरे-धीरे 4 गिनते हुए साँस लें, 4 तक रोकें, 6 गिनते हुए छोड़ें। आसपास की पाँच चीज़ों के नाम लें। घबराहट गुज़र जाती है; बार-बार हो तो टेली-मानस 14416 मदद करता है।') },
@@ -214,42 +219,42 @@ let CORPUS: KChunk[] | null = null;
 export function corpus(): KChunk[] {
   if (CORPUS) return CORPUS;
   const out: KChunk[] = [];
-  for (const e of KB as { id: string; act: string; sec: string; title: string; text: string; action: string; kw: string[]; source?: string; verified?: boolean | string }[]) {
+  for (const e of KB as { id: string; act: string; sec: string; title: string; text: string; action: string; kw: string[]; source?: string; verified?: boolean | string; verified_on?: string }[]) {
     const i = LAW_I18N[e.id];
     const say = `${e.text} ${e.action}`;
     out.push({
-      id: `law:${e.id}`, kind: 'law', topic: i?.topic ?? 'legal_process', cite: `${e.act} ${e.sec}`, link: e.source?.startsWith('http') ? e.source : INDIA_CODE, verified: e.verified,
+      id: `law:${e.id}`, kind: 'law', topic: i?.topic ?? 'legal_process', cite: `${e.act} ${e.sec}`, link: e.source?.startsWith('http') ? e.source : INDIA_CODE, verified: e.verified, verifiedOn: e.verified_on,
       title: L(e.title, i?.title[0] ?? e.title, i?.title[1] ?? e.title), say: L(say, i?.say[0] ?? say, i?.say[1] ?? say), detail: say,
       keywords: e.kw, concepts: i?.concepts ?? [], helplines: i?.help ?? [], review: 'legal',
     });
   }
   for (const x of [...EXTRA, ...APP]) {
-    out.push({ id: x.id, kind: x.kind, topic: x.topic, cite: x.cite, link: x.link, verified: x.verified, title: x.title, say: x.say, detail: x.say.en, keywords: x.kw.split(' '), concepts: x.cs, helplines: x.help, screen: x.screen, review: x.review ?? null });
+    out.push({ id: x.id, kind: x.kind, topic: x.topic, cite: x.cite, link: x.link, verified: x.verified, verifiedOn: x.verifiedOn, title: x.title, say: x.say, detail: x.say.en, keywords: x.kw.split(' '), concepts: x.cs, helplines: x.help, screen: x.screen, review: x.review ?? null });
   }
   // the app guide (app-guide.ts): one help chunk per feature, so guide answers cite real library entries
   for (const g of APP_FEATURES) {
     out.push({ id: `guide:${g.id}`, kind: 'app', topic: 'app', cite: 'App help', title: g.name, say: g.say, detail: `${g.say.en} ${g.steps.join(' ')}`,
       keywords: g.aka.flatMap((a) => a.toLowerCase().split(/\s+/)), concepts: ['app'], helplines: [], screen: g.id, review: null });
   }
-  type S = { id: string; name: L3; short: L3; benefits: string[]; documents?: string[]; link: string; verified?: boolean | string };
+  type S = { id: string; name: L3; short: L3; benefits: string[]; documents?: string[]; link: string; verified?: boolean | string; verified_on?: string };
   for (const s of [...(SCHEMES as S[]), ...(EXTRA_SCHEMES as unknown as S[])]) {
     const ben = s.benefits.slice(0, 2).join(' ');
     out.push({
-      id: `scheme:${s.id}`, kind: 'scheme', topic: 'scheme', cite: s.name.en, link: s.link, verified: s.verified ?? true,
+      id: `scheme:${s.id}`, kind: 'scheme', topic: 'scheme', cite: s.name.en, link: s.link, verified: s.verified ?? true, verifiedOn: s.verified_on,
       title: s.name, say: L(`${s.short.en}. ${ben}`, `${s.short.te}.`, `${s.short.hi}।`), detail: `${s.short.en}. ${s.benefits.join('. ')} ${(s.documents ?? []).join(' ')}`,
       keywords: [s.id, ...s.name.en.toLowerCase().split(/[^a-z]+/).filter((w) => w.length > 3), s.name.te, s.name.hi], concepts: ['scheme'], helplines: [], screen: 'schemes', review: null,
     });
   }
-  for (const h of HELPLINES as { number: string; name: L3; purpose: L3; verified?: boolean; source?: string }[]) {
+  for (const h of HELPLINES as { number: string; name: L3; purpose: L3; verified?: boolean; source?: string; verified_on?: string }[]) {
     out.push({
-      id: `helpline:${h.number}`, kind: 'helpline', topic: 'helpline', cite: `Helpline ${h.number}`, link: h.source?.startsWith('http') ? h.source : undefined, verified: h.verified,
+      id: `helpline:${h.number}`, kind: 'helpline', topic: 'helpline', cite: `Helpline ${h.number}`, link: h.source?.startsWith('http') ? h.source : undefined, verified: h.verified, verifiedOn: h.verified_on,
       title: L(`${h.name.en} — ${h.number}`, `${h.name.te} — ${h.number}`, `${h.name.hi} — ${h.number}`), say: L(`${h.name.en}, ${h.number}: ${h.purpose.en}`, `${h.name.te}, ${h.number}: ${h.purpose.te}`, `${h.name.hi}, ${h.number}: ${h.purpose.hi}`),
       detail: h.purpose.en, keywords: [h.number, ...h.name.en.toLowerCase().split(/[^a-z]+/)], concepts: [], helplines: [h.number], review: null,
     });
   }
   for (const d of DANGER_SIGNS as { id: string; text: L3; kw: string[]; group: string }[]) {
     out.push({
-      id: `health:${d.id}`, kind: 'health', topic: 'health', cite: 'MCP card (MoHFW / MWCD)', link: 'https://nhm.gov.in/', verified: true,
+      id: `health:${d.id}`, kind: 'health', topic: 'health', cite: 'MCP card (MoHFW / MWCD)', link: 'https://nhm.gov.in/', verified: DANGER_SIGNS_SOURCE.verified, verifiedOn: DANGER_SIGNS_SOURCE.verified_on,
       title: d.text, say: L(`${d.text.en}: this is a danger sign on the MCP card. Go to a 24×7 PHC now and call 108.`, `${d.text.te}: ఇది MCP కార్డులోని ప్రమాద సంకేతం. వెంటనే 24×7 PHCకి వెళ్ళండి, 108కి కాల్ చేయండి.`, `${d.text.hi}: यह MCP कार्ड का ख़तरे का संकेत है। तुरंत 24×7 PHC जाएँ और 108 पर कॉल करें।`),
       detail: d.text.en, keywords: d.kw, concepts: [d.group === 'newborn' ? 'baby' : 'pregnant'], helplines: ['108'], review: 'clinical',
     });
@@ -259,3 +264,11 @@ export function corpus(): KChunk[] {
 }
 
 export const chunkById = (id: string): KChunk | undefined => corpus().find((c) => c.id === id);
+
+/** Facts are re-checked at least twice a year: after 180 days an answer says its source is due for review. */
+export const REVIEW_AFTER_DAYS = 180;
+export function freshness(verifiedOn: string | undefined, now: number): 'checked' | 'review_due' | 'unchecked' {
+  const t = verifiedOn ? Date.parse(`${verifiedOn}T00:00:00Z`) : NaN;
+  if (!Number.isFinite(t)) return 'unchecked';
+  return now - t > REVIEW_AFTER_DAYS * 86400_000 ? 'review_due' : 'checked';
+}

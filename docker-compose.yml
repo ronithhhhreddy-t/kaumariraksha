@@ -1,0 +1,15 @@
+services:
+  phase2-api:
+    build: .
+    ports:
+      - "127.0.0.1:54321:54321"
+    environment:
+      MOTHER_API_HOST: "0.0.0.0"
+      MOTHER_API_PORT: "54321"
+      MOTHER_RATE_LIMIT_MAX: "20"
+      MOTHER_RATE_LIMIT_WINDOW_S: "60"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:54321/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 3

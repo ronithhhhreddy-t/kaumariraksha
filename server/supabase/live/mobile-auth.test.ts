@@ -18,6 +18,7 @@ const ready = Boolean(env.SUPABASE_URL && env.SUPABASE_PUBLISHABLE_KEY && env.SU
 
 const keychain = new Map<string, string>();
 vi.mock('expo-secure-store', () => ({
+  WHEN_UNLOCKED_THIS_DEVICE_ONLY: 2,
   getItemAsync: async (k: string) => keychain.get(k) ?? null,
   setItemAsync: async (k: string, v: string) => { keychain.set(k, v); },
   deleteItemAsync: async (k: string) => { keychain.delete(k); },

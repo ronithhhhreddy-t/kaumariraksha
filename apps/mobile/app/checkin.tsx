@@ -5,7 +5,8 @@ import { useRouter } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { T, Button } from '../src/ui';
 import { useStore } from '../src/state/store';
-import { dispatch, playPrompt } from '../src/sos/engine';
+import { dispatch } from '../src/sos/engine';
+import { playPrompt, stopPrompt } from '../src/audio/prompts';
 import { useT, useTheme } from '../src/theme';
 
 export default function CheckIn() {
@@ -15,7 +16,7 @@ export default function CheckIn() {
   const inc = useStore((s) => s.incident);
   const [now, setNow] = useState(Date.now());
   const taps = useRef<number[]>([]);
-  useEffect(() => { playPrompt('are-you-ok', lang); const iv = setInterval(() => { setNow(Date.now()); Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning).catch(() => {}); }, 2000); return () => clearInterval(iv); }, []);
+  useEffect(() => { playPrompt('are-you-ok', lang); const iv = setInterval(() => { setNow(Date.now()); Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning).catch(() => {}); }, 2000); return () => { clearInterval(iv); stopPrompt(); }; }, []);
   useEffect(() => { if (!inc || inc.phase !== 'checkin') router.back(); }, [inc?.phase]);
   const left = Math.max(0, Math.ceil(((inc?.checkin?.endsAt ?? now) - now) / 1000));
   const reply = (a: 'ok' | 'help') => dispatch({ type: 'CHECKIN_REPLY', answer: a });

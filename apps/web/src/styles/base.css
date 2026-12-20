@@ -338,6 +338,16 @@ body:not(.is-demo) .demo-banner { display: none; }
   #view { padding-left: 12px; padding-right: 12px; }
 }
 
+html[data-text-scale="large"] { font-size: 115%; }
+html[data-text-scale="xlarge"] { font-size: 130%; }
+
+@media (max-width: 360px) {
+  html, body { max-width: 100vw; overflow-x: hidden; }
+  .page, .grid, .card, .row { min-width: 0; max-width: 100%; }
+  .map-box { min-height: 260px; }
+  .btn, button { min-height: 44px; }
+}
+
 @media (prefers-reduced-transparency: reduce) {
   .topbar, .tabbar { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--bg); }
   .tabbar { background: var(--dark-card); }

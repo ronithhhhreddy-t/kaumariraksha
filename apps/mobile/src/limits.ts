@@ -3,12 +3,19 @@ import { models } from '@mother/core';
 import { listener } from '../modules/mother-native';
 
 export const LIMITS: { title: string; items: string[] }[] = [
+  { title: 'Android', items: [
+    'SMS goes out by itself. WhatsApp messages and a call to 112 need one tap: WhatsApp and Android do not let an app do these alone.',
+    '“Sent” means the mobile network took the SMS; only “Delivered” means it reached her phone.',
+    'After the phone restarts, open MOTHER:001 once so listening with the screen off can start again.',
+    'Pressing the power button 5 times may also start the phone’s own Emergency SOS, which can call 112. An app cannot see or stop that.',
+    'Without internet, listening works only in languages whose speech pack is on the phone. Holding or tapping the SOS button always works.',
+  ] },
   { title: 'iPhone', items: [
     'iOS cannot send SMS or place calls silently: a silent SOS on iPhone relies on the optional server; otherwise the SMS composer needs one tap.',
     'Safe Mode listening works only while the app is open or keeps an active audio session (orange microphone dot).',
     'The home-screen app NAME cannot change with a disguise; only the icon can, and iOS shows an alert when it changes.',
-    'No Bluetooth relay, quick-settings tile or boot receiver on iPhone (Android build).',
-    'Emergency numbers are never dialled in demo mode (on by default).',
+    'No quick-settings tile or boot receiver on iPhone (Android build).',
+    'Bluetooth SOS relay (off by default) only helps when another MOTHER:001 phone with the relay on is nearby; two iPhones that are both in the background rarely find each other. Not tested on real phones yet.',
   ] },
   { title: 'Apple Watch', items: [
     'The watch cannot send SMS by itself — it uses the iPhone, the server, or a call you tap.',
@@ -24,7 +31,7 @@ export const LIMITS: { title: string; items: string[] }[] = [
     'Danger-sign checks are not a diagnosis; Manasu is not a screening tool.',
   ] },
   { title: 'Data', items: [
-    'Help points are demo data with approximate pins unless marked verified.',
+    'Nearby places come from live map services and are not verified by us. Call before you rely on one.',
     'Several AP schemes (Thalliki Vandanam, Deepam-2) are unverified: only news reports were found.',
     'Legal, clinical and nutrition content needs professional review (docs/REVIEWS.md).',
     'Satellite and transit map modes are off: no licensed imagery or APSRTC feed is connected. Routing server not connected.',

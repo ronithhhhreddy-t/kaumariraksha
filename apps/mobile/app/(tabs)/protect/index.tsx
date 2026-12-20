@@ -9,6 +9,7 @@ import * as Network from 'expo-network';
 import { getRecordingPermissionsAsync } from 'expo-audio';
 import { Card, T, Row, Ring } from '../../../src/ui';
 import { HoldToSOS } from '../../../src/ui/sos-accessory';
+import { Rise } from '../../../src/ui/motion';
 import { Page, Line, Pill, Divider } from '../../../src/nav/kit';
 import { NavGroupCard } from '../../../src/nav/nav-list';
 import { NAV } from '../../../src/nav/config';
@@ -42,7 +43,7 @@ export default function ShieldStatus() {
   const sm = safeModeState();
   return (
     <Page title={tr('Safety Shield', 'సేఫ్టీ షీల్డ్', 'सेफ़्टी शील्ड')} intro={tr('What protects you right now — checked live on this phone.', 'ఇప్పుడు మిమ్మల్ని ఏవి రక్షిస్తున్నాయో — ఈ ఫోన్‌లో ఇప్పుడే తనిఖీ.', 'अभी आपकी सुरक्षा क्या कर रहा है — इसी फ़ोन पर अभी जाँचा गया।')}>
-      <View style={{ backgroundColor: c.darkCard, borderRadius: 28, padding: 22, gap: 14, overflow: 'hidden' }}>
+      <Rise i={0}><View style={{ backgroundColor: c.darkCard, borderRadius: 28, padding: 22, gap: 14, overflow: 'hidden' }}>
         <View style={{ position: 'absolute', right: -40, top: -40, width: 170, height: 170, borderRadius: 85, borderWidth: 18, borderColor: 'rgba(255,255,255,0.05)' }} />
         <View style={{ position: 'absolute', right: -10, top: -10, width: 110, height: 110, borderRadius: 55, borderWidth: 12, borderColor: 'rgba(255,255,255,0.05)' }} />
         <Row>
@@ -53,8 +54,8 @@ export default function ShieldStatus() {
           </View>
           <HoldToSOS size={64} />
         </Row>
-      </View>
-      <Card>
+      </View></Rise>
+      <Rise i={1}><Card>
         <Line icon="person.2.fill" title={tr('Trusted contacts', 'నమ్మకమైన కాంటాక్టులు', 'भरोसेमंद संपर्क')} sub={s.contacts.map((x) => x.name).join(', ') || tr('None yet', 'ఇంకా లేరు', 'अभी कोई नहीं')} right={<Pill tone={s.contacts.length ? 'ok' : 'bad'} text={String(s.contacts.length)} />} onPress={() => router.navigate('/(tabs)/protect/contacts', { withAnchor: true })} />
         <Divider />
         <Line icon="key.fill" title={tr('Normal + SOS PIN', 'సాధారణ + SOS PIN', 'सामान्य + SOS PIN')} right={<Pill tone={s.pins.real && s.pins.duress ? 'ok' : 'warn'} text={s.pins.real && s.pins.duress ? tr('Set', 'సెట్', 'सेट') : tr('Missing', 'లేదు', 'नहीं')} />} />
@@ -64,8 +65,8 @@ export default function ShieldStatus() {
         <Line icon="bell.fill" title={tr('Notifications', 'నోటిఫికేషన్లు', 'सूचनाएँ')} right={p(perm.notif)} />
         <Divider />
         <Line icon="mic.fill" title={tr('Microphone', 'మైక్', 'माइक')} right={p(perm.mic)} />
-      </Card>
-      <Card>
+      </Card></Rise>
+      <Rise i={2}><Card>
         <Line icon="ear.fill" title={tr('Safe Mode listening', 'సేఫ్ మోడ్', 'सेफ़ मोड')} sub={tr('Only while the app is open', 'యాప్ తెరిచి ఉన్నప్పుడే', 'सिर्फ़ ऐप खुला होने पर')} right={<Pill tone={sm.running ? 'ok' : 'muted'} text={sm.running ? tr('Listening', 'వింటోంది', 'सुन रहा है') : tr('Off', 'ఆఫ్', 'बंद')} />} onPress={() => router.navigate('/(tabs)/protect/safe-mode', { withAnchor: true })} />
         <Divider />
         <Line icon="wifi" title={tr('Network', 'నెట్‌వర్క్', 'नेटवर्क')} sub={tr('SOS by SMS works without data', 'డేటా లేకుండా SMS SOS పనిచేస్తుంది', 'बिना डेटा SMS SOS चलता है')} right={<Pill tone={online ? 'ok' : online === false ? 'warn' : 'muted'} text={online ? tr('Online', 'ఆన్‌లైన్', 'ऑनलाइन') : online === false ? tr('Offline', 'ఆఫ్‌లైన్', 'ऑफ़लाइन') : '…'} />} />
@@ -73,9 +74,10 @@ export default function ShieldStatus() {
         <Line icon="arrow.triangle.2.circlepath" title={tr('Server sync', 'సర్వర్ సింక్', 'सर्वर सिंक')} sub={sync.text} right={<Pill tone={sync.level === 'ok' ? 'ok' : sync.level === 'off' ? 'muted' : 'warn'} text={{ ok: 'Live', off: 'Off', pending: 'Pending', retrying: 'Retrying', offline: 'Waiting' }[sync.level]} />} onPress={() => router.navigate('/(tabs)/protect/offline', { withAnchor: true })} />
         <Divider />
         <Line icon="applewatch" title="Apple Watch" right={<Pill tone={w.reachable ? 'ok' : w.paired ? 'warn' : 'muted'} text={w.reachable ? tr('Connected', 'కనెక్ట్', 'जुड़ा') : w.paired ? tr('Not reachable', 'అందుబాటులో లేదు', 'पहुँच में नहीं') : tr('None', 'లేదు', 'नहीं')} />} onPress={() => router.navigate('/(tabs)/protect/watch', { withAnchor: true })} />
-      </Card>
+      </Card></Rise>
       {s.settings.demo ? <Card style={{ backgroundColor: c.warningSoft, borderColor: 'transparent' }}><T v="small" color={c.ink}>{tr('Demo mode is on: emergency numbers and real contacts are never called or messaged.', 'డెమో మోడ్ ఆన్‌లో ఉంది: అత్యవసర నంబర్లకు, మీ కాంటాక్టులకు కాల్/మెసేజ్ వెళ్లదు.', 'डेमो मोड चालू है: आपात नंबरों और संपर्कों को कॉल/मैसेज नहीं जाता।')}</T></Card> : null}
-      <NavGroupCard group={{ ...NAV.find((g) => g.id === 'emergency')!, title: { en: 'Emergency tools', te: 'అత్యవసర సాధనాలు', hi: 'आपात साधन' } }} />
+      <Rise i={3}><NavGroupCard group={{ ...NAV.find((g) => g.id === 'emergency')!, title: { en: 'Emergency tools', te: 'అత్యవసర సాధనాలు', hi: 'आपात साधन' } }} /></Rise>
+      <Rise i={4}><NavGroupCard group={NAV.find((g) => g.id === 'private')!} /></Rise>
     </Page>
   );
 }

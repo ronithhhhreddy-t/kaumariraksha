@@ -74,6 +74,11 @@ export async function flush(): Promise<number> {
   scheduleRetry();
   return getState().outbox.length;
 }
+/** The network is back: waiting items were only waiting for it, so do not sit out the rest of their back-off. */
+export async function flushNow(): Promise<number> {
+  if (getState().outbox.some((x) => x.nextAt > Date.now())) update((s) => ({ outbox: s.outbox.map((x) => ({ ...x, nextAt: Math.min(x.nextAt, Date.now()) })) }));
+  return flush();
+}
 function scheduleRetry() {
   if (retryTimer) { clearTimeout(retryTimer); retryTimer = null; }
   const next = Math.min(...getState().outbox.map((x) => x.nextAt));

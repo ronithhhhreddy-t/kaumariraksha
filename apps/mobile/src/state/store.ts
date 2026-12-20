@@ -6,19 +6,22 @@ import { useSyncExternalStore, useRef } from 'react';
 import * as SecureStore from 'expo-secure-store';
 import { File, Paths } from 'expo-file-system';
 import * as ExpoCrypto from 'expo-crypto';
-import { crypto as C, agent, sync, type PinGuard, type ArrivalTimer } from '@mother/core';
+import { crypto as C, agent, sync, type PinGuard, type ArrivalTimer, type nearby, type SmsContactResult } from '@mother/core';
 import type { LadderContact } from '@mother/core';
 import { log } from '../platform/log';
+import { TEST_BUILD } from '../platform/test-build';
 
 C.setRandomSource((n) => ExpoCrypto.getRandomBytes(n));
 
 export type Lang = 'en' | 'te' | 'hi';
 export interface Contact extends LadderContact { id: string; relation?: string; whatsapp?: boolean; liveLocation?: boolean; order: number }
 export interface Child { id: string; name: string; dob: string; qrToken: string; photo?: string | null }
-export interface VaultItem { id: string; kind: 'note' | 'photo' | 'recording' | 'document'; title: string; createdAt: number; sha256: string; enc: C.EncryptedBlob | null; file?: string; lat?: number; lng?: number; incidentId?: string }
+export interface VaultItem { id: string; kind: 'note' | 'photo' | 'recording' | 'document'; title: string; createdAt: number; sha256: string; enc: C.EncryptedBlob | null; file?: string; lat?: number; lng?: number; incidentId?: string; sentAt?: number; cloud?: { id: string; state: 'uploading' | 'done' | 'failed'; done: number; total: number; error?: string } }
 export interface Medical { blood: string; conditions: string; allergies: string; medicines: string; access: string; pregnant: boolean; dueDate: string; children: number; doctor: string; pmjay: string }
 export interface Settings {
   lang: Lang;
+  /** Sakhi: the language the microphone listens in (one at a time on Android); unset = the app language */
+  sakhiMicLang?: Lang;
   theme: 'auto' | 'light' | 'dark';
   textScale: 'normal' | 'large' | 'xlarge';
   reduceMotion: boolean;
@@ -28,7 +31,7 @@ export interface Settings {
   useDemoLocation: boolean;
   disguise: 'none' | 'calc' | 'notely' | 'skycast' | 'ruchi' | 'raaga' | 'paylite';
   codeWord: string;
-  triggers: { hold: boolean; voice: boolean; codeWord: boolean; shake: boolean; safeMode: boolean; wearable: boolean; widget: boolean; arrival: boolean; fall: boolean };
+  triggers: { hold: boolean; voice: boolean; codeWord: boolean; shake: boolean; safeMode: boolean; wearable: boolean; widget: boolean; arrival: boolean; fall: boolean; power?: boolean };
   sensitivity: 'low' | 'normal' | 'high';
   festivalMode: boolean;
   callTarget: 'contact1' | '112';
@@ -36,6 +39,14 @@ export interface Settings {
   hapticOnly: boolean;
   biometrics: boolean;
   backendUrl: string;
+  /** Android: listen for help words and "Sakhi" while the screen is off (src/sos/listening.ts). She turns it on. */
+  screenOffListening: boolean;
+  /** Send each encrypted audio clip of an SOS to the support team while it runs (src/platform/evidence-upload.ts). */
+  shareEvidence: boolean;
+  /** who is on the fake call */
+  fakeCaller: 'amma' | 'nanna';
+  /** Offline SOS relay over Bluetooth (src/sos/relay.ts). Off by default. */
+  relay: boolean;
   watch: { directCalling: boolean; complicationDetail: boolean; sessionLimitH: number; kws: boolean };
   /** menu: ids of the last features she opened from the drawer (on this phone only, newest first, max 4) */
   navRecents: string[];
@@ -77,10 +88,18 @@ export interface AppState {
   incident: agent.Incident | null;
   history: agent.Incident[];
   vault: VaultItem[];
+  /** Nearby alerts: the last REAL records downloaded (live bulletins + approved route reports), kept for offline. */
+  nearbyCache: { fetchedAt: number | null; records: nearby.AlertRecord[] };
   arrival: ArrivalTimer | null;
   manasu: { at: number; score: number; crisis: boolean }[];
   reports: { id: string; lat: number; lng: number; category: string; severity: number; createdAt: number; note?: string; when?: 'now' | 'earlier' }[];
   smsQueue: { id: string; to: string; body: string; tries: number; status: 'queued' | 'sent' | 'failed'; incidentId: string }[];
+  /** what happened to each SOS text, per contact (newest last) */
+  smsLog: SmsContactResult[];
+  /** vault ids of SOS audio clips that still have to reach the support team (src/platform/evidence-upload.ts) */
+  evidenceQueue: string[];
+  /** real hospitals, police stations and pharmacies around the last place she looked (src/map/near-help.ts) */
+  helpCache: import('../map/near-help').HelpCache | null;
   recent: string[];
   sakhi: SakhiState;
   /** v4 offline-first sync: incidents waiting for the server (never dropped), tracking links the server returned
@@ -93,6 +112,18 @@ export interface AppState {
   outbox: sync.Outbox;
   trackLinks: Record<string, { name: string; url: string }[]>;
   ackSeen: Record<string, string[]>;
+  /** Tracker Scan: tags she marked as her own (never reported as following her) */
+  trackerIgnore?: string[];
+  /** Hidden Camera Check: what each live scan was pointed at, and whether it raised a red flag (her own field record) */
+  glintLog?: { at: number; object: string; flagged: boolean; best: number }[];
+  /** Cab Safety: rides she recorded (vehicle photo stays encrypted in the vault; see src/ride/) */
+  rides?: import('../ride/types').Ride[];
+  /** Maternal care: one pregnancy profile (estimates, never confirmed facts) and her own visit / dose records */
+  pregnancy?: import('../care/types').PregnancyProfile | null;
+  /** Child care: extra details per child id (birth details, language, reminder choices, dose records) */
+  childCare?: Record<string, import('../care/types').ChildCare>;
+  /** reminders scheduled on this phone (ids → when), so the same reminder is never scheduled twice */
+  careReminders?: Record<string, number>;
 }
 
 export const DEFAULT_STATE: AppState = {
@@ -102,10 +133,10 @@ export const DEFAULT_STATE: AppState = {
   medical: { blood: '', conditions: '', allergies: '', medicines: '', access: '', pregnant: false, dueDate: '', children: 0, doctor: '', pmjay: '' },
   settings: {
     lang: 'en', theme: 'auto', textScale: 'normal', reduceMotion: false,
-    demo: true, fastDemo: true, demoPhone: '', useDemoLocation: true,
+    demo: TEST_BUILD, fastDemo: TEST_BUILD, demoPhone: '', useDemoLocation: TEST_BUILD,
     disguise: 'none', codeWord: 'Amma, perugu teesukuravali',
     triggers: { hold: true, voice: true, codeWord: true, shake: false, safeMode: false, wearable: true, widget: true, arrival: true, fall: true },
-    sensitivity: 'normal', festivalMode: false, callTarget: '112', siren: false, hapticOnly: false, biometrics: false, backendUrl: '',
+    sensitivity: 'normal', festivalMode: false, callTarget: '112', siren: false, hapticOnly: false, biometrics: false, backendUrl: '', relay: false, screenOffListening: false, shareEvidence: false, fakeCaller: 'amma',
     watch: { directCalling: false, complicationDetail: false, sessionLimitH: 2, kws: false },
     navRecents: [],
     mapRecents: [],
@@ -120,10 +151,14 @@ export const DEFAULT_STATE: AppState = {
   incident: null,
   history: [],
   vault: [],
+  nearbyCache: { fetchedAt: null, records: [] },
   arrival: null,
   manasu: [],
   reports: [],
   smsQueue: [],
+  smsLog: [],
+  evidenceQueue: [],
+  helpCache: null,
   recent: [],
   sakhi: { save: true, remember: true, speak: true, voice: { en: '', te: '', hi: '' }, rate: 0.95, log: [], session: null, introSeen: false },
   trips: [],
@@ -161,13 +196,19 @@ function merge<T>(base: T, saved: Partial<T> | undefined): T {
   return out as T;
 }
 
+/** Installs from before demo mode was removed: the saved switch must not keep a real phone in simulation. */
+function leaveDemo(s: AppState): AppState {
+  if (TEST_BUILD) return s;
+  return { ...s, settings: { ...s.settings, demo: false, fastDemo: false, useDemoLocation: false, demoPhone: '' }, incident: s.incident?.demo ? null : s.incident };
+}
+
 export async function loadState(): Promise<AppState> {
   if (loaded) return state;
   try {
     const f = file();
     if (f.exists) {
       const blob = JSON.parse(f.textSync()) as C.EncryptedBlob;
-      state = merge(DEFAULT_STATE, C.decryptJSON<AppState>(await deviceKey(), blob));
+      state = leaveDemo(merge(DEFAULT_STATE, C.decryptJSON<AppState>(await deviceKey(), blob)));
     }
   } catch (e) {
     log.warn('store', 'state load failed, starting fresh', e);

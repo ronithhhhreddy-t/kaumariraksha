@@ -32,3 +32,16 @@ ml/kws/data/
 .watch-screen.png
 # third-party research material (ARRC kit has no licence: ideas only, never committed)
 research/
+
+# offline Telugu speech model (scripts/fetch-telugu-model.sh)
+apps/mobile/modules/mother-native/android/src/main/assets/model-te/
+
+# submission hygiene: pitch decks (carry team branding), raw video, local agent tooling
+pitch/
+demo-video/*.mp4
+demo-video/**/*.mp4
+demo-video/studio/out/
+.agents/
+.claude/skills/
+*.zip
+supabase/.temp/

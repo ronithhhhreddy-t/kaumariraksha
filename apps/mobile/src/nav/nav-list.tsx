@@ -9,7 +9,7 @@ import { useTheme, useT } from '../theme';
 import type { NavGroup } from './config';
 
 const TINT: Record<NavGroup['id'], 'accent' | 'info' | 'sky' | 'success' | 'warning' | 'ink2'> = {
-  dashboard: 'ink2', emergency: 'accent', travel: 'sky', support: 'info', account: 'ink2',
+  dashboard: 'ink2', emergency: 'accent', travel: 'sky', private: 'info', support: 'success', account: 'ink2',
 };
 
 export function NavGroupCard({ group, showTitle = true }: { group: NavGroup; showTitle?: boolean }) {

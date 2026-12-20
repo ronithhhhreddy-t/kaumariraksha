@@ -36,8 +36,10 @@ fi
 export ANDROID_SERIAL
 print "== device $ANDROID_SERIAL"
 
+zsh "$ROOT/scripts/fetch-telugu-model.sh"
 print "== gradle assembleRelease"
-(cd "$APP/android" && ./gradlew --no-daemon -q assembleRelease -PreactNativeArchitectures=arm64-v8a)
+# --rerun: the JS bundle task does not track packages/core (outside apps/mobile), so it would ship a stale bundle
+(cd "$APP/android" && ./gradlew --no-daemon -q createBundleReleaseJsAndAssets --rerun assembleRelease -PreactNativeArchitectures=arm64-v8a)
 APK="$APP/android/app/build/outputs/apk/release/app-release.apk"
 [[ "${@[(I)--aab]}" -gt 0 ]] && (cd "$APP/android" && ./gradlew --no-daemon -q bundleRelease)
 

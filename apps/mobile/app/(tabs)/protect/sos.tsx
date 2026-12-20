@@ -7,10 +7,12 @@
 import { useState } from 'react';
 import { View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { agent } from '@mother/core';
-import { Card, T, Row, Hero } from '../../../src/ui';
+import { agent, reasonText } from '@mother/core';
+import { Button, Card, T, Row, Hero } from '../../../src/ui';
 import { HoldToSOS } from '../../../src/ui/sos-accessory';
+import { useFingerDown } from '../../../src/ui/finger';
 import { Page, Line, Pill, Note, Divider, Segmented } from '../../../src/nav/kit';
+import { RelaySwitch } from '../../../src/ui/relay-switch';
 import { useStore } from '../../../src/state/store';
 import { envNow, trigger } from '../../../src/sos/engine';
 import { useT, useTheme } from '../../../src/theme';
@@ -20,25 +22,26 @@ type Mode = 'loud' | 'silent' | 'medical';
 
 export default function SOS() {
   const router = useRouter();
-  const { tr } = useT();
+  const { tr, lang } = useT();
   const { c } = useTheme();
   const params = useLocalSearchParams<{ mode?: string }>();
   const [mode, setMode] = useState<Mode>(params.mode === 'silent' || params.mode === 'medical' ? params.mode : 'loud');
   const s = useStore((x) => x);
   // A silent or duress SOS must stay invisible on this screen too (someone may be looking at her phone).
+  const finger = useFingerDown();
   const live = s.incident && ['countdown', 'checkin', 'active'].includes(s.incident.phase) && !s.incident.silent && !s.incident.displayCancelled ? s.incident : null;
   const plan = agent.buildPlan({ kind: mode === 'medical' ? 'medical' : 'safety', silent: mode === 'silent', contacts: s.contacts, ladder: null }, envNow(s));
   const last = s.history.find((h) => !h.silent && !h.displayCancelled);
 
   const copy = {
-    loud: { title: tr('Emergency SOS', 'అత్యవసర SOS', 'आपात SOS'), sub: tr('Alerts your contacts and 112 with your live location.', 'మీ కాంటాక్టులకు, 112కు మీ లైవ్ లొకేషన్‌తో సమాచారం.', 'आपके संपर्कों और 112 को लाइव लोकेशन के साथ सूचना।') },
+    loud: { title: tr('Emergency SOS', 'అత్యవసర SOS', 'आपात SOS'), sub: tr('Texts your contacts your live location. Calling 112 is one tap.', 'మీ కాంటాక్టులకు లైవ్ లొకేషన్ SMS వెళ్తుంది. 112కి ఒక్క ట్యాప్‌తో కాల్.', 'आपके संपर्कों को लाइव लोकेशन SMS जाता है। 112 को कॉल एक टैप में।') },
     silent: { title: tr('Silent SOS', 'నిశ్శబ్ద SOS', 'साइलेंट SOS'), sub: tr('No sound, no vibration, nothing changes on screen.', 'శబ్దం లేదు, వైబ్రేషన్ లేదు, స్క్రీన్ మారదు.', 'न आवाज़, न कंपन, स्क्रीन पर कुछ नहीं बदलता।') },
     medical: { title: tr('Medical SOS', 'వైద్య SOS', 'मेडिकल SOS'), sub: tr('Ambulance first. Your Medical ID goes with the alert.', 'ముందు అంబులెన్స్. మీ మెడికల్ ID కూడా వెళ్తుంది.', 'पहले एम्बुलेंस। आपकी मेडिकल ID साथ जाती है।') },
   }[mode];
 
   return (
     <Page title="SOS">
-      {live ? (
+      {live && !finger ? (
         <Hero g="rose" onPress={() => router.push('/sos')}>
           <T v="h2" color="#fff">{tr('SOS in progress', 'SOS జరుగుతోంది', 'SOS चालू है')}</T>
           <T color="#ffd6e6">{tr('Tap for every step and who has answered', 'ప్రతి అడుగు, ఎవరు స్పందించారో చూడండి', 'हर कदम और किसने जवाब दिया, देखें')}</T>
@@ -51,7 +54,7 @@ export default function SOS() {
         { key: 'medical', title: tr('Medical', 'వైద్యం', 'मेडिकल'), icon: 'cross.case.fill' },
       ]} />
 
-      {!live ? (
+      {!live || finger ? (/* the button stays under her finger until she lifts it */
         <Card style={{ alignItems: 'center', paddingVertical: 28, gap: 12 }}>
           {mode === 'medical'
             ? <HoldToSOS key="medical" size={150} onFire={() => trigger('hold', { kind: 'medical' })} />
@@ -68,11 +71,11 @@ export default function SOS() {
       {mode === 'silent' ? (
         <Note icon="eye.slash" text={IOS
           ? tr('On iPhone, SMS can’t be sent silently: the server sends it if configured; otherwise the Apple Watch and the SOS sheet keep it ready.', 'iPhoneలో SMS నిశ్శబ్దంగా వెళ్లదు: సర్వర్ ఉంటే అది పంపుతుంది.', 'iPhone चुपचाप SMS नहीं भेज सकता: सर्वर हो तो वह भेजता है।')
-          : tr('Android only lets the default SMS app send silently: the server sends it if configured; otherwise the SOS sheet keeps it ready for one tap.', 'Androidలో డిఫాల్ట్ SMS యాప్ మాత్రమే నిశ్శబ్దంగా పంపగలదు: సర్వర్ ఉంటే అది పంపుతుంది.', 'Android में सिर्फ़ डिफ़ॉल्ट SMS ऐप चुपचाप भेज सकता है: सर्वर हो तो वह भेजता है।')} />
+          : tr('Nothing shows or sounds on this phone. Your trusted contacts are texted in the background if you allowed SMS.', 'ఈ ఫోన్‌లో ఏదీ కనిపించదు, వినిపించదు. SMSకి అనుమతిస్తే మీ వారికి బ్యాక్‌గ్రౌండ్‌లో సందేశం వెళ్తుంది.', 'इस फ़ोन पर न कुछ दिखता है न सुनाई देता है। SMS की अनुमति हो तो आपके लोगों को पीछे से संदेश जाता है।')} />
       ) : null}
 
       <Card>
-        <Row><T w="bold" style={{ flex: 1 }}>{tr('What happens when you hold', 'నొక్కి ఉంచితే ఏమవుతుంది', 'दबाए रखने पर क्या होगा')}</T>{s.settings.demo ? <Pill tone="warn" text="DEMO" /> : null}</Row>
+        <Row><T w="bold" style={{ flex: 1 }}>{tr('What happens when you hold', 'నొక్కి ఉంచితే ఏమవుతుంది', 'दबाए रखने पर क्या होगा')}</T>{s.settings.demo ? <Pill tone="warn" text="TEST BUILD" /> : null}</Row>
         {plan.steps.map((st, i) => {
           const a = st.args as { name?: string; label?: string };
           const step = ({
@@ -80,7 +83,7 @@ export default function SOS() {
             record_audio: ['mic.fill', tr('Record audio evidence', 'ఆడియో సాక్ష్యం రికార్డ్', 'ऑडियो सबूत रिकॉर्ड')],
             notify_backend: ['icloud.and.arrow.up', tr('Send to the server', 'సర్వర్‌కు పంపు', 'सर्वर को भेजें')],
             open_sms_composer: ['message.fill', tr(`SMS to ${a.name ?? 'contact 1'}`, `${a.name ?? 'కాంటాక్ట్'}కు SMS`, `${a.name ?? 'संपर्क'} को SMS`)],
-            send_sms: ['message.fill', tr(`SMS to ${a.name ?? 'contact 1'}`, `${a.name ?? 'కాంటాక్ట్'}కు SMS`, `${a.name ?? 'संपर्क'} को SMS`)],
+            send_sms: ['message.fill', st.args.all ? tr('SMS to all trusted contacts', 'నమ్మకమైన వారందరికీ SMS', 'सभी भरोसेमंद लोगों को SMS') : tr(`SMS to ${a.name ?? 'contact 1'}`, `${a.name ?? 'కాంటాక్ట్'}కు SMS`, `${a.name ?? 'संपर्क'} को SMS`)],
             open_whatsapp: ['bubble.left.fill', tr(`WhatsApp to ${a.name ?? 'contact 1'}`, `${a.name ?? 'కాంటాక్ట్'}కు WhatsApp`, `${a.name ?? 'संपर्क'} को WhatsApp`)],
             call: ['phone.fill', tr(`Call ${a.label ?? '112'}`, `${a.label ?? '112'}కు కాల్`, `${a.label ?? '112'} पर कॉल`)],
             notify_watch: ['applewatch', tr('Show steps on Apple Watch', 'ఆపిల్ వాచ్‌లో చూపు', 'ऐपल वॉच पर दिखाएँ')],
@@ -92,7 +95,7 @@ export default function SOS() {
           if (!step) return null;
           return (
             <View key={st.id}>{i ? <Divider /> : null}
-              <Line icon={step[0]} title={step[1]} sub={[st.reason.replace(/^[^—]*— /, ''), st.needsTap ? tr(IOS ? 'needs one tap from you (iPhone rule)' : 'needs one tap from you (Android rule)', 'మీ ఒక్క టాప్ అవసరం', 'आपका एक टैप चाहिए') : ''].filter(Boolean).join(' · ')} />
+              <Line icon={step[0]} title={step[1]} sub={[reasonText(st.reason, lang).replace(/^[^—]*— /, ''), st.needsTap ? tr(IOS ? 'needs one tap from you (iPhone rule)' : 'needs one tap from you (Android rule)', 'మీ ఒక్క టాప్ అవసరం', 'आपका एक टैप चाहिए') : ''].filter(Boolean).join(' · ')} />
             </View>
           );
         })}
@@ -104,8 +107,14 @@ export default function SOS() {
         <Divider />
         <Line icon="bolt.shield" title={tr('Other ways to start SOS', 'SOS ప్రారంభించే ఇతర మార్గాలు', 'SOS शुरू करने के और तरीके')} sub={tr('Power button, shake, Apple Watch, code word', 'పవర్ బటన్, ఊపడం, వాచ్, కోడ్ పదం', 'पावर बटन, हिलाना, वॉच, कोड शब्द')} onPress={() => router.navigate('/(tabs)/protect/triggers', { withAnchor: true })} />
         {mode === 'medical' ? <><Divider /><Line icon="staroflife" title={tr('Medical ID', 'మెడికల్ ID', 'मेडिकल ID')} sub={tr('What the ambulance will see', 'అంబులెన్స్‌కు ఏం కనిపిస్తుంది', 'एम्बुलेंस को क्या दिखेगा')} onPress={() => router.navigate('/(tabs)/protect/medical', { withAnchor: true })} /></> : null}
-        {last ? <><Divider /><Line icon="clock.arrow.circlepath" title={tr('Last SOS', 'చివరి SOS', 'पिछला SOS')} sub={`${new Date(last.startedAt).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })} · ${last.phase}${last.demo ? ' · demo' : ''}`} onPress={() => router.navigate('/(tabs)/protect/history', { withAnchor: true })} /></> : null}
+        {last ? <><Divider /><Line icon="clock.arrow.circlepath" title={tr('Last SOS', 'చివరి SOS', 'पिछला SOS')} sub={`${new Date(last.startedAt).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })} · ${last.phase}${last.demo ? ` · ${tr('practice', 'ప్రాక్టీస్', 'अभ्यास')}` : ''}`} onPress={() => router.navigate('/(tabs)/protect/history', { withAnchor: true })} /></> : null}
       </Card>
+      <Card>
+        <T w="bold">{tr('Practice', 'ప్రాక్టీస్', 'अभ्यास')}</T>
+        <T v="small" muted>{tr('See every step without sending anything. End it with your PIN.', 'ఏదీ పంపకుండా ప్రతి దశ చూడండి. మీ PINతో ఆపండి.', 'कुछ भेजे बिना हर कदम देखें। अपने PIN से रोकें।')}</T>
+        <Button small kind="soft" icon="play.fill" title={tr('Start practice', 'ప్రాక్టీస్ మొదలు', 'अभ्यास शुरू')} onPress={() => { trigger('drill'); }} />
+      </Card>
+      <RelaySwitch />
       <Note icon="lock.shield" text={tr('Cancelling needs your normal PIN. The SOS PIN only pretends to cancel — the SOS keeps going silently.', 'రద్దుకు సాధారణ PIN కావాలి. SOS PIN రద్దు చేసినట్టు మాత్రమే చూపిస్తుంది — SOS నిశ్శబ్దంగా కొనసాగుతుంది.', 'रद्द करने के लिए सामान्य PIN चाहिए। SOS PIN सिर्फ़ रद्द दिखाता है — SOS चुपचाप चलता रहता है।')} />
     </Page>
   );

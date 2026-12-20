@@ -1,0 +1,19 @@
+# Signs in as one persona with Quick Login and stays signed in (for the Realtime alert check). Staging build only.
+appId: in.mother001.app
+---
+- launchApp:
+    stopApp: true
+- runFlow: _open-account.yaml
+- runFlow:
+    when:
+      visible: "Test session"
+    commands:
+      - scrollUntilVisible:
+          element: "Sign out|సైన్ అవుట్|साइन आउट"
+      - tapOn: "Sign out|సైన్ అవుట్|साइन आउट"
+- tapOn: "Quick Login.*"
+- tapOn: "${PERSONA}\\. .*"
+- tapOn: "Sign in as ${PERSONA}"
+- extendedWaitUntil:
+    notVisible: "Sign in as ${PERSONA}"
+    timeout: 20000

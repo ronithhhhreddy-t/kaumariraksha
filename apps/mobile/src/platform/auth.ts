@@ -8,7 +8,7 @@
 import * as SecureStore from 'expo-secure-store';
 import { useSyncExternalStore } from 'react';
 import { backendBase, extra } from './backend';
-import { EMAIL, validate, toE164 } from './auth-rules';
+import { EMAIL, validate, toE164, validOtp, otpErrorText } from './auth-rules';
 export { validate, toE164 };
 
 export type Session = { access_token: string; refresh_token: string; expires_at: number; user: { id: string; email: string; name?: string } };
@@ -33,7 +33,7 @@ export async function loadSession(): Promise<Session | null> {
 }
 async function save(s: Session | null) {
   session = s;
-  try { if (s) await SecureStore.setItemAsync(KEY, JSON.stringify(s)); else await SecureStore.deleteItemAsync(KEY); } catch { /* keychain unavailable: session lives in memory */ }
+  try { if (s) await SecureStore.setItemAsync(KEY, JSON.stringify(s), { keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY }); else await SecureStore.deleteItemAsync(KEY); } catch { /* keychain unavailable: session lives in memory */ }
   emit();
 }
 
@@ -67,8 +67,9 @@ const errorText = (d: Record<string, unknown> | null) =>
 
 function toSession(d: Record<string, unknown>): Session | null {
   if (!d.access_token || !d.refresh_token) return null;
-  const u = d.user as { id: string; email: string; user_metadata?: { name?: string } };
-  return { access_token: String(d.access_token), refresh_token: String(d.refresh_token), expires_at: Number(d.expires_at ?? Math.floor(Date.now() / 1000) + Number(d.expires_in ?? 3600)), user: { id: u.id, email: u.email, name: u.user_metadata?.name } };
+  const u = d.user as { id: string; email?: string; phone?: string; user_metadata?: { name?: string } };
+  // phone sign-ins have no email: show the number instead (masked by the account screen)
+  return { access_token: String(d.access_token), refresh_token: String(d.refresh_token), expires_at: Number(d.expires_at ?? Math.floor(Date.now() / 1000) + Number(d.expires_in ?? 3600)), user: { id: u.id, email: u.email || (u.phone ? `+${u.phone.replace(/^\+/, '')}` : ''), name: u.user_metadata?.name } };
 }
 
 export async function signUp(email: string, password: string, name: string): Promise<AuthResult> {
@@ -89,6 +90,35 @@ export async function signIn(email: string, password: string): Promise<AuthResul
   if (!s) return { ok: false, error: errorText(data) };
   await save(s);
   return { ok: true, session: s };
+}
+
+/** Phone sign-in step 1: ask Supabase Auth to text a 6-digit code. ok means the SERVER accepted the request; it is
+ *  not proof the SMS arrived (that needs the SMS provider, configured in Supabase Auth, not in the app). */
+export async function sendPhoneOtp(phone: string): Promise<{ ok: true; phone: string } | { ok: false; error: string }> {
+  const e164 = toE164(phone);
+  if (!e164) return { ok: false, error: 'Enter a mobile number, for example +91 98765 43210.' };
+  const { status, data } = await gotrue('otp', { phone: e164, create_user: true, channel: 'sms' });
+  if (status === 200) return { ok: true, phone: e164 };
+  return { ok: false, error: otpErrorText(status, String(data?.msg ?? data?.error_description ?? data?.message ?? '')) };
+}
+
+/** Phone sign-in step 2: check the code; a session is stored only when Supabase returns one. */
+export async function verifyPhoneOtp(phone: string, code: string): Promise<AuthResult> {
+  if (!validOtp(code)) return { ok: false, error: 'The code has 6 digits.' };
+  const { status, data } = await gotrue('verify', { type: 'sms', phone, token: code.trim() });
+  const s = status === 200 && data ? toSession(data) : null;
+  if (!s) return { ok: false, error: otpErrorText(status, String(data?.msg ?? data?.error_description ?? data?.message ?? '')) };
+  await save(s);
+  return { ok: true, session: s };
+}
+
+/** Save her name and language on her account profile (RLS: only her own row). Local data stays the source. */
+export async function saveProfile(p: { name: string; lang: 'en' | 'te' | 'hi' }): Promise<{ ok: boolean; error?: string }> {
+  const s = session;
+  if (!s) return { ok: false, error: 'Sign in first.' };
+  const r = await rest(`profiles?id=eq.${s.user.id}`, { method: 'PATCH', body: { name: p.name.trim().slice(0, 80), preferred_lang: p.lang }, prefer: 'return=minimal' });
+  const q = await rest(`user_preferences?user_id=eq.${s.user.id}`, { method: 'PATCH', body: { lang: p.lang }, prefer: 'return=minimal' });
+  return r.ok && q.ok ? { ok: true } : { ok: false, error: r.status === 0 ? 'No connection.' : 'Could not save your profile to the account.' };
 }
 
 /** Signs out everywhere on this phone. Local data (contacts, history, vault) stays on the phone. */
@@ -118,6 +148,15 @@ export async function accessToken(): Promise<string | null> {
 }
 
 /** REST call to the database as HER (Row Level Security decides). */
+/** Active SOS incidents of people who made her a trusted contact (RLS: only while they share live location).
+ *  Realtime does not replay events missed while offline, so the app re-reads this on every (re)connect. */
+export async function listFollowedActiveIncidents(): Promise<{ id: string; demo: boolean }[]> {
+  const s = await currentSession();
+  if (!s) return [];
+  const r = await rest(`incidents?select=id,demo&phase=eq.active&user_id=neq.${s.user.id}&limit=10`);
+  return r.ok && Array.isArray(r.data) ? (r.data as { id: string; demo: boolean }[]) : [];
+}
+
 async function rest(path: string, init: { method?: string; body?: unknown; prefer?: string } = {}) {
   const token = await accessToken();
   if (!token) return { ok: false, status: 401, data: null as unknown };
@@ -176,6 +215,30 @@ export async function listServerContacts(): Promise<{ ok: boolean; contacts: Ser
   const r = await rest(`trusted_contacts?select=id,name,phone_e164,relation,priority,status,contact_user_id,share_live_location&owner_id=eq.${s.user.id}&order=priority.asc`);
   if (!r.ok) return { ok: false, contacts: [], error: r.status === 0 ? 'No connection.' : 'Could not load your contacts from the account.' };
   return { ok: true, contacts: r.data as ServerContact[] };
+}
+
+/** Her account as stored on the server (RLS: her own rows only): profile, preferences and trusted contacts. */
+export async function pullAccount(): Promise<{ name: string; lang: 'en' | 'te' | 'hi'; sosLang: 'en' | 'te' | 'hi'; onboarded: boolean; contacts: ServerContact[] } | null> {
+  const s = session;
+  if (!s) return null;
+  const [p, pref, c] = await Promise.all([
+    rest(`profiles?select=name,preferred_lang,onboarding&id=eq.${s.user.id}`),
+    rest(`user_preferences?select=lang,sos_lang&user_id=eq.${s.user.id}`),
+    listServerContacts(),
+  ]);
+  if (!p.ok || !c.ok) return null;
+  const prof = (p.data as { name: string; preferred_lang: 'en' | 'te' | 'hi'; onboarding: { complete?: boolean } | null }[])[0];
+  const pr = ((pref.ok ? pref.data : []) as { lang: 'en' | 'te' | 'hi'; sos_lang: 'en' | 'te' | 'hi' }[])[0];
+  if (!prof) return null;
+  return { name: prof.name, lang: pr?.lang ?? prof.preferred_lang, sosLang: pr?.sos_lang ?? prof.preferred_lang, onboarded: Boolean(prof.onboarding?.complete), contacts: c.contacts };
+}
+
+/** Owners whose ACTIVE trusted contact she is (RLS tc_contact_read): the circles she may join. */
+export async function listMyCircles(): Promise<string[]> {
+  const s = session;
+  if (!s) return [];
+  const r = await rest(`trusted_contacts?select=owner_id&contact_user_id=eq.${s.user.id}&status=eq.active`);
+  return r.ok ? [...new Set((r.data as { owner_id: string }[]).map((x) => x.owner_id))] : [];
 }
 
 const b64url = (b: Uint8Array) => { let s = ''; for (const x of b) s += String.fromCharCode(x); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };

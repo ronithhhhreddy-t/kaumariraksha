@@ -115,7 +115,7 @@ final class AppModel {
     // Complications only get a status colour + readiness (no personal data on the wrist face).
     let shared = UserDefaults(suiteName: "group.in.mother001.app")
     shared?.set(context.readiness, forKey: "readiness")
-    shared?.set(sos?.phase == "active", forKey: "sosActive")
+    shared?.set(sosVisiblyActive, forKey: "sosActive")
     shared?.set(context.settings.complicationDetail ? context.nextReminder : nil, forKey: "nextReminder")
   }
 
@@ -135,6 +135,12 @@ final class AppModel {
   var showActive: Bool {
     guard let s = sos, s.phase == "active", !hideActive else { return false }
     return s.displayCancelled || !s.silent
+  }
+  /// Say "SOS active" on the face/complication only for a normal SOS: a silent SOS, or one "cancelled" with the
+  /// duress PIN, must look like nothing is happening to whoever is holding her wrist.
+  var sosVisiblyActive: Bool {
+    guard let s = sos, s.phase == "active" else { return false }
+    return !s.silent && !s.displayCancelled
   }
   var readinessColor: Color { context.readiness >= 0.8 ? Theme.success : context.readiness >= 0.5 ? Theme.warning : Theme.accent }
 }

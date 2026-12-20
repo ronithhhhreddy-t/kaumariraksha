@@ -6,7 +6,8 @@
 - Safe Mode listening runs only while the app is open or keeps an active audio session (orange microphone dot).
 - The home-screen app **name** cannot change with a disguise. Alternate **icons** are possible but iOS shows a
   system alert when the icon changes, so choose during onboarding (icon switching is not wired in this build).
-- No Bluetooth relay, quick-settings tile or boot receiver on iPhone (Android build).
+- No quick-settings tile or boot receiver on iPhone (Android build).
+- Bluetooth SOS relay (off by default) only helps when another MOTHER:001 phone with the relay on is nearby; two iPhones that are both in the background rarely find each other. Not tested on real phones yet.
 - Background location for an SOS uses “Always” permission; if the user grants only “While using”, updates stop
   when the app is suspended.
 

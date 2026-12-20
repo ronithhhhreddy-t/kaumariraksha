@@ -11,6 +11,7 @@ import { useStore, setSettings } from '../../../src/state/store';
 import { useT, useTheme } from '../../../src/theme';
 import { IOS } from '../../../src/platform/os';
 import { AskSakhi } from '../../../src/nav/kit';
+import { ListeningCard, EvidenceCard } from '../../../src/ui/listening-card';
 
 export default function SafeMode() {
   const router = useRouter();
@@ -26,7 +27,9 @@ export default function SafeMode() {
     <>
       <Stack.Screen options={{ title: tr('Scream & Voice Alert', 'అరుపు & వాయిస్ హెచ్చరిక', 'चीख़ और आवाज़ अलर्ट'), headerLargeTitle: false }} />
       <Screen>
-        <Banner tone="info" text={!IOS ? tr('On Android, sound and voice listening are not available yet; shake and fall detection work. Nothing is recorded or uploaded.', 'Androidలో శబ్దం, వాయిస్ వినడం ఇంకా లేదు; ఊపడం, పడిపోవడం గుర్తింపు పనిచేస్తాయి. ఏదీ రికార్డ్ లేదా అప్‌లోడ్ కాదు.', 'Android पर आवाज़ सुनना अभी उपलब्ध नहीं है; हिलाना और गिरना पहचानना काम करता है। कुछ रिकॉर्ड या अपलोड नहीं होता।') : tr('iPhone limit: listening works while MOTHER:001 is open or its audio session is active (orange mic dot). Audio never leaves the phone.', 'iPhone పరిమితి: యాప్ తెరిచి ఉన్నప్పుడే వింటుంది. ఆడియో ఫోన్ దాటదు.', 'iPhone सीमा: ऐप खुला रहने पर ही सुनता है। आवाज़ फ़ोन से बाहर नहीं जाती।')} />
+        <ListeningCard />
+        <EvidenceCard />
+        <Banner tone="info" text={!IOS ? tr('Safe Mode listens the whole time you leave it on, also with the screen on: help words, your code word, a hard shake or a fall. It cannot recognise a wordless scream on Android yet. Nothing is recorded or uploaded.', 'సేఫ్ మోడ్ ఆన్‌లో ఉన్నంతసేపు, స్క్రీన్ ఆన్‌లో ఉన్నా వింటుంది: సహాయ పదాలు, కోడ్ పదం, గట్టిగా ఊపడం, పడిపోవడం. మాటలు లేని అరుపును Androidలో ఇంకా గుర్తించలేదు. ఏదీ రికార్డ్ కాదు.', 'सेफ़ मोड चालू रहने तक सुनता है, स्क्रीन चालू हो तब भी: मदद के शब्द, कोड शब्द, ज़ोर से हिलाना या गिरना। बिना शब्दों की चीख़ Android पर अभी नहीं पहचानता। कुछ रिकॉर्ड नहीं होता।') : tr('iPhone limit: listening works while MOTHER:001 is open or its audio session is active (orange mic dot). Audio never leaves the phone.', 'iPhone పరిమితి: యాప్ తెరిచి ఉన్నప్పుడే వింటుంది. ఆడియో ఫోన్ దాటదు.', 'iPhone सीमा: ऐप खुला रहने पर ही सुनता है। आवाज़ फ़ोन से बाहर नहीं जाती।')} />
         <Button title={sm.running ? t('stop') : t('start')} kind={sm.running ? 'soft' : 'primary'} icon={sm.running ? 'stop.fill' : 'ear.fill'} onPress={() => (sm.running ? stopSafeMode() : startSafeMode())} />
         {sm.error ? <Banner tone="bad" text={sm.error} /> : null}
         {sm.running && sm.explanation ? <ExplanationCard e={sm.explanation} title={tr('What Safe Mode heard', 'సేఫ్ మోడ్ విన్నది', 'सेफ़ मोड ने क्या सुना')} /> : null}
@@ -42,9 +45,15 @@ export default function SafeMode() {
         <Card>
           <T w="bold">{tr('Heard (on-device speech)', 'విన్నది', 'सुना गया')}</T>
           <T v="small" muted>{sm.transcript || '…'}</T>
-          <T v="caption" muted>{sm.speech ? (sm.onDevice ? tr('Words are recognised on this phone ✓', 'మాటలు ఈ ఫోన్‌లోనే గుర్తిస్తుంది ✓', 'शब्द इसी फ़ोन पर पहचाने जाते हैं ✓') : tr('Word recognition is not available on this phone; sounds are still checked', 'ఈ ఫోన్‌లో మాటల గుర్తింపు లేదు; శబ్దాలు చూస్తుంది', 'इस फ़ोन पर शब्द पहचान नहीं; आवाज़ें जाँची जाती हैं')) : tr('Word listening is off', 'మాటలు వినడం ఆఫ్', 'शब्द सुनना बंद')}</T>
+          <T v="caption" muted>{sm.speech ? (sm.onDevice ? tr('Words are recognised on this phone ✓', 'మాటలు ఈ ఫోన్‌లోనే గుర్తిస్తుంది ✓', 'शब्द इसी फ़ोन पर पहचाने जाते हैं ✓') : tr('Offline speech pack recommended for airplane mode; motion detection active', 'పూర్తి ఆఫ్‌లైన్ కోసం స్పీచ్ ప్యాక్ డౌన్‌లోడ్ చేయండి; మోషన్ డిటెక్షన్ ఆన్‌లో ఉంది', 'पूर्ण ऑफ़लाइन के लिए स्पीच पैक डाउनलोड करें; मोशन डिटेक्शन चालू है')) : tr('Word listening is off', 'మాటలు వినడం ఆఫ్', 'शब्द सुनना बंद')}</T>
         </Card>
-        </>) : null}
+        </>) : (
+        <Card>
+          <T w="bold">{tr('Heard (Android offline voice SOS)', 'విన్నది (Android వాయిస్ SOS)', 'सुना गया (Android वॉइस SOS)')}</T>
+          <T v="small" muted>{sm.transcript || '…'}</T>
+          <T v="caption" muted>{sm.speech ? (sm.onDevice ? tr('On-device speech engine active ✓', 'ఆన్-డివైస్ స్పీచ్ ఇంజిన్ ఆన్ ✓', 'ऑन-डिवाइस स्पीच इंजन चालू ✓') : tr('SpeechRecognizer active (install te-IN/hi-IN offline pack for airplane mode)', 'SpeechRecognizer ఆన్ (ఆఫ్‌లైన్ ప్యాక్ ఇన్‌స్టాల్ చేయండి)', 'SpeechRecognizer चालू (ऑफ़लाइन पैक इंस्टॉल करें)')) : tr('Tap Start to listen for SOS words & secret code word', 'SOS పదాలు వినడానికి Start నొక్కండి', 'SOS शब्द सुनने के लिए Start दबाएँ')}</T>
+        </Card>
+        )}
         <Card>
           <ListRow icon="waveform" title={tr('Help words & secret code word', 'సహాయ పదాలు & రహస్య కోడ్ పదం', 'मदद के शब्द और गुप्त कोड शब्द')} sub={tr('Choose what starts an SOS when you say it', 'ఏ మాట అంటే SOS మొదలవాలో ఎంచుకోండి', 'कौन-सा शब्द बोलने पर SOS शुरू हो, चुनें')} onPress={() => router.navigate('/(tabs)/protect/voice', { withAnchor: true })} />
           <ListRow icon="sparkles" title={tr('Festival mode', 'పండుగ మోడ్', 'त्योहार मोड')} sub={tr('Crackers and drums alone never count (Diwali, Sankranti, weddings)', 'టపాసులు, డ్రమ్స్ మాత్రమే లెక్కకు రావు', 'पटाखे और ढोल अकेले नहीं गिने जाते')} right={<Button small kind={festival ? 'primary' : 'soft'} title={festival ? tr('On', 'ఆన్', 'चालू') : tr('Off', 'ఆఫ్', 'बंद')} onPress={() => setSettings({ festivalMode: !festival })} />} />

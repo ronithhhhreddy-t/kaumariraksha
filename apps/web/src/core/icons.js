@@ -16,6 +16,7 @@ import {
   TreePine, School, Sprout, HeartHandshake, ScanLine, Ticket, Repeat, Power, BatteryWarning, RadioTower, Scan,
   Keyboard, Delete, Equal, Divide, Percent, WandSparkles, CloudRainWind, ScrollText, NotebookPen, Milk, Hash, Gift, Thermometer, Droplets, Bus, Mountain, Apple,
   LayoutDashboard, History, CarTaxiFront, CalendarHeart, UsersRound, LogOut, LogIn, PanelLeftClose, PanelLeftOpen, Mail, CircleUserRound,
+  VideoOff, Flashlight, Magnet, BluetoothSearching, ShieldQuestion,
 } from 'lucide';
 
 const set = {
@@ -34,7 +35,7 @@ const set = {
   Printer, CircleHelp, BadgeCheck, UserRound, Ambulance, Hourglass, Lightbulb, Package, Backpack, PersonStanding,
   TreePine, School, Sprout, HeartHandshake, ScanLine, Ticket, Repeat, Power, BatteryWarning, RadioTower, Scan,
   Keyboard, Delete, Equal, Divide, Percent, WandSparkles, CloudRainWind, ScrollText, NotebookPen, Milk, Hash, Gift, Thermometer, Droplets, Bus, Mountain, Apple,
-  LayoutDashboard, History, CarTaxiFront, CalendarHeart, UsersRound, LogOut, LogIn, PanelLeftClose, PanelLeftOpen, Mail, CircleUserRound,
+  LayoutDashboard, History, CarTaxiFront, CalendarHeart, UsersRound, LogOut, LogIn, PanelLeftClose, PanelLeftOpen, Mail, CircleUserRound, VideoOff, Flashlight, Magnet, BluetoothSearching, ShieldQuestion,
 };
 
 const kebab = (s) => s.replace(/([a-z0-9])([A-Z])/g, '$1-$2').replace(/([A-Z])([A-Z][a-z])/g, '$1-$2').replace(/([a-zA-Z])([0-9])/g, '$1-$2').toLowerCase();

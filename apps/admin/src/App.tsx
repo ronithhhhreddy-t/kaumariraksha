@@ -12,22 +12,26 @@ import { Overview, Incidents, MapOps } from './pages/respond';
 import { HelpPoints, Content, Packs, Bulletins } from './pages/trust';
 import { Asha, ChildSafety, Insights, Models, Users, Audit, Support, Settings } from './pages/care';
 import { AiOps } from './pages/ai';
+import { Rides } from './pages/rides';
+import { SafetyReports } from './pages/reports';
 
 const qc = new QueryClient();
 const NAV: { to: string; label: { en: string; te: string; hi: string }; perm?: Perm; el: React.ReactNode }[] = [
   { to: '/', label: { en: 'Overview', te: 'అవలోకనం', hi: 'अवलोकन' }, el: <Overview /> },
   { to: '/incidents', label: { en: 'Live incidents', te: 'ప్రత్యక్ష ఘటనలు', hi: 'लाइव घटनाएँ' }, perm: 'incidents.view', el: <Incidents /> },
   { to: '/map', label: { en: 'Map', te: 'మ్యాప్', hi: 'मैप' }, perm: 'map.view', el: <MapOps /> },
+  { to: '/rides', label: { en: 'Cab rides', te: 'క్యాబ్ ప్రయాణాలు', hi: 'कैब यात्राएँ' }, perm: 'incidents.view', el: <Rides /> },
+  { to: '/reports', label: { en: 'Safety reports', te: 'భద్రతా రిపోర్టులు', hi: 'सुरक्षा रिपोर्ट' }, perm: 'moderation', el: <SafetyReports /> },
   { to: '/help-points', label: { en: 'Help points', te: 'సహాయ కేంద్రాలు', hi: 'मदद केंद्र' }, perm: 'helppoints.verify', el: <HelpPoints /> },
-  { to: '/content', label: { en: 'Content & review', te: 'కంటెంట్', hi: 'सामग्री' }, el: <Content /> },
+  { to: '/content', label: { en: 'Content & review', te: 'కంటెంట్', hi: 'सामग्री' }, perm: 'ai.view', el: <Content /> },
   { to: '/packs', label: { en: 'Content packs', te: 'కంటెంట్ ప్యాక్‌లు', hi: 'कंटेंट पैक' }, perm: 'packs.publish', el: <Packs /> },
   { to: '/bulletins', label: { en: 'Alerts & bulletins', te: 'హెచ్చరికలు', hi: 'अलर्ट' }, perm: 'bulletins.edit', el: <Bulletins /> },
   { to: '/asha', label: { en: 'ASHA', te: 'ఆశా', hi: 'आशा' }, perm: 'asha.own', el: <Asha /> },
-  { to: '/child', label: { en: 'Child safety & moderation', te: 'పిల్లల భద్రత', hi: 'बाल सुरक्षा' }, el: <ChildSafety /> },
+  { to: '/child', label: { en: 'Child safety & moderation', te: 'పిల్లల భద్రత', hi: 'बाल सुरक्षा' }, perm: 'child.view', el: <ChildSafety /> },
   { to: '/insights', label: { en: 'Insights', te: 'అంతర్దృష్టులు', hi: 'इनसाइट्स' }, perm: 'insights.view', el: <Insights /> },
-  { to: '/models', label: { en: 'AI models', te: 'AI మోడల్స్', hi: 'AI मॉडल' }, el: <Models /> },
+  { to: '/models', label: { en: 'AI models', te: 'AI మోడల్స్', hi: 'AI मॉडल' }, perm: 'models.manage', el: <Models /> },
   { to: '/ai', label: { en: 'AI operations', te: 'AI కార్యకలాపాలు', hi: 'AI संचालन' }, perm: 'ai.view', el: <AiOps /> },
-  { to: '/support', label: { en: 'Feedback & privacy', te: 'సహాయం', hi: 'सहायता' }, el: <Support /> },
+  { to: '/support', label: { en: 'Feedback & privacy', te: 'సహాయం', hi: 'सहायता' }, perm: 'support.tickets', el: <Support /> },
   { to: '/users', label: { en: 'Users & roles', te: 'యూజర్లు', hi: 'उपयोगकर्ता' }, perm: 'users.manage', el: <Users /> },
   { to: '/audit', label: { en: 'Audit log', te: 'ఆడిట్ లాగ్', hi: 'ऑडिट लॉग' }, perm: 'audit.view', el: <Audit /> },
   { to: '/settings', label: { en: 'Settings', te: 'సెట్టింగ్స్', hi: 'सेटिंग्स' }, perm: 'settings.edit', el: <Settings /> },

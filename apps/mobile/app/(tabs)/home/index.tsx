@@ -1,272 +1,285 @@
-// Home (v2). Order of importance, top to bottom:
-//   1. a compact blue hero: ☰ · wordmark · ⚙ · the ONE SOS control on this screen (hold 3 s); greeting; an honest
-//      status line (only claims what the phone really has); a small readiness ring you can tap for the checklist;
-//      and this week's real SOS / drill history (nothing is invented).
-//   2. Protection status rows (contacts, location, notifications, PINs, Safe Mode)
-//   3. Trusted circle summary   4. Five quick actions   5. Nearby safety (score + nearest staffed help, marked as an
-//      estimate and as demo location when it is)   6. Recent activity (meaningful events only)
-// The hero has rounded bottom corners instead of a sheet that overlaps it; the tab bar's SOS accessory is hidden on
-// this tab (app/(tabs)/_layout.tsx) so SOS is never shown twice here.
+// Home (v5, boxed like the web app). Top to bottom:
+//   ☰ · wordmark · ⚙ · the ONE SOS control on this screen (hold 3 s)
+//   1. greeting card (orchid): date, greeting, an honest status line, Walk With Me + Share location
+//   2. "Am I safe here?" score card (plum): score, colour tick bar, top reason, nearest 24×7 help
+//   3. trusted-contact chips (tap to manage)
+//   4. Today: the setup steps still to do + Safe Mode switch
+//   5. quick-action tiles   6. recent activity (meaningful events only; a silent SOS is never listed here)
+// Cards fade and rise in one after another (src/ui/motion.tsx); nothing moves when Reduce Motion is on. The tab bar's
+// SOS accessory is hidden on this tab (app/(tabs)/_layout.tsx) so SOS is never shown twice here.
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { View, Text, Pressable, Platform, StyleSheet } from 'react-native';
-import Animated, { useSharedValue, useAnimatedScrollHandler, useAnimatedStyle, interpolate, Extrapolation, useAnimatedReaction, runOnJS } from 'react-native-reanimated';
-import { StatusBar } from 'expo-status-bar';
+import { View, Text, Pressable, ScrollView, Share, Platform } from 'react-native';
 import { Stack, useRouter, useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Location from 'expo-location';
-import * as Notifications from 'expo-notifications';
-import { i18n, computeScore, nearest, formatDistance, data, type Fix } from '@mother/core';
+import { i18n, computeScore, nearest, formatDistance, data, reasonText, type Fix } from '@mother/core';
 import { fonts } from '@mother/ui-tokens';
-import { T, Icon, Bloom, Banner, PressScale, Ring, type SFSymbol } from '../../../src/ui';
-import { Atmosphere, Group, GroupRow, StatusChip, Eyebrow, Serif, type StatusTone } from '../../../src/ui/premium';
+import { T, Icon, Bloom, Banner, PressScale, Hero, TickBar, type SFSymbol } from '../../../src/ui';
+import { Group, GroupRow, StatusChip, Serif } from '../../../src/ui/premium';
+import { Rise } from '../../../src/ui/motion';
 import { HoldToSOS } from '../../../src/ui/sos-accessory';
 import { openDrawer } from '../../../src/nav/drawer';
 import { routeForFeature } from '../../../src/nav/config';
 import { useStore } from '../../../src/state/store';
-import { readinessScore } from '../../../src/sos/engine';
+import { readinessScore, startSiren, stopSiren, isSirenPlaying } from '../../../src/sos/engine';
 import { onSafeMode, startSafeMode, stopSafeMode, safeModeState } from '../../../src/sos/safemode';
-import { currentFix } from '../../../src/platform/location';
+import { currentFix, quickFix } from '../../../src/platform/location';
+import { useNearHelp, asHelpPoints } from '../../../src/map/near-help';
+import { NearbyAlertsCard } from '../../../src/ui/nearby-alerts';
 import { useT, useTheme } from '../../../src/theme';
 
-type Perm = 'granted' | 'denied' | 'undetermined' | 'unknown';
+// iOS insets the scroll view below the status bar itself (whether the screen sits under it or not); Android does not.
+const IOS = Platform.OS === 'ios';
+
 type HP = { id: string; type: string; name: { en: string; te?: string; hi?: string }; lat: number; lng: number; staffed24x7?: boolean };
 const WHITE = '#ffffff';
+/** where each setup step is done (pins: Settings → PINs) */
+const TODO_SCREEN: Record<string, string> = { contacts: 'contacts', contacts2: 'contacts', medical: 'medical', name: 'my-account', drill: 'sos', location: 'permissions', notifications: 'permissions' };
+const SOFT = 'rgba(255,255,255,0.82)';
 
 export default function Home() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { t, tr, lang, L } = useT();
-  const { c, dark } = useTheme();
+  const { c } = useTheme();
   const s = useStore((x) => x);
   const ready = readinessScore(s);
   const [sm, setSm] = useState(safeModeState());
-  const [showReady, setShowReady] = useState(false);
-  const [perm, setPerm] = useState<{ loc: Perm; notif: Perm }>({ loc: 'unknown', notif: 'unknown' });
+  const [sirenOn, setSirenOn] = useState(isSirenPlaying());
+  const [locPerm, setLocPerm] = useState<string>('unknown');
   const [fix, setFix] = useState<Fix | null>(null);
   useEffect(() => onSafeMode(setSm), []);
   useFocusEffect(useCallback(() => {
-    Promise.all([Location.getForegroundPermissionsAsync().catch(() => null), Notifications.getPermissionsAsync().catch(() => null)])
-      .then(([l, n]) => setPerm({ loc: (l?.status as Perm) ?? 'unknown', notif: (n?.status as Perm) ?? 'unknown' }));
-    currentFix(4000).then(setFix).catch(() => setFix(null));
+    Location.getForegroundPermissionsAsync().then((p) => setLocPerm(p.status)).catch(() => setLocPerm('unknown'));
+    quickFix(setFix).catch(() => {});
   }, []));
-  // The hero's gradient is drawn from the physical top edge (behind the clock and Dynamic Island); the top inset is
-  // applied once, as padding inside the hero. A page-coloured bar fades in under the status bar only after the hero
-  // has scrolled away, so scrolled content never sits under the clock, and the icons switch white → dark with it.
-  const scrollY = useSharedValue(0);
-  const heroH = useSharedValue(400);
-  const [overHero, setOverHero] = useState(true);
-  const onScroll = useAnimatedScrollHandler((e) => { scrollY.value = e.contentOffset.y; });
-  const barStyle = useAnimatedStyle(() => ({ opacity: interpolate(scrollY.value, [heroH.value - insets.top - 28, heroH.value - insets.top], [0, 1], Extrapolation.CLAMP) }));
-  useAnimatedReaction(() => scrollY.value < heroH.value - insets.top - 14, (now, prev) => { if (now !== prev) runOnJS(setOverHero)(now); });
-  // a StatusBar element mounted only while Home is focused overrides the app default (last mounted wins)
-  const [focused, setFocused] = useState(true);
-  useFocusEffect(useCallback(() => { setFocused(true); return () => setFocused(false); }, []));
   const go = (id: string) => { const r = routeForFeature(id); if (r) router.navigate(r as never, { withAnchor: true }); };
 
   const name = s.profile.name;
   const inc = s.incident && s.incident.phase === 'active' && !s.incident.silent && !s.incident.displayCancelled ? s.incident : null;
   const demoLoc = s.settings.demo && s.settings.useDemoLocation;
-  const locOk = perm.loc === 'granted' || demoLoc;
+  const locOk = locPerm === 'granted' || demoLoc;
   const essentials = s.contacts.length > 0 && Boolean(s.pins.real) && locOk;
   // the status line never claims more than the phone has
   const status = inc ? t('helpOnWay')
     : sm.running ? tr('Safe Mode is listening on this phone.', 'సేఫ్ మోడ్ ఈ ఫోన్‌లో వింటోంది.', 'सेफ़ मोड इस फ़ोन पर सुन रहा है।')
       : essentials ? tr('Your safety companion is ready.', 'మీ భద్రతా సహాయి సిద్ధంగా ఉంది.', 'आपकी सुरक्षा साथी तैयार है।')
         : tr('A few things still need setting up.', 'ఇంకా కొన్ని సెటప్ చేయాలి.', 'कुछ चीज़ें अभी सेट करनी हैं।');
-  const done = ready.items.filter((i) => i.ok).length;
-  // newest first; a silent SOS is never listed on Home (someone looking over her shoulder must not see it) — it stays in SOS History
+  const todo = ready.items.filter((i) => !i.ok);
+  const done = ready.items.length - todo.length;
   const recent = [...s.history].filter((h) => !h.silent).sort((a, b) => b.startedAt - a.startedAt).slice(0, 3);
+  const dateStr = new Date().toLocaleDateString(lang === 'te' ? 'te-IN' : lang === 'hi' ? 'hi-IN' : 'en-IN', { weekday: 'long', day: 'numeric', month: 'long' });
 
-  // this week's real activity: SOS alerts and drills from history (nothing else is recorded per day)
-  const week = useMemo(() => {
-    const now = new Date(); const monday = new Date(now); monday.setDate(now.getDate() - ((now.getDay() + 6) % 7)); monday.setHours(0, 0, 0, 0);
-    const inWeek = s.history.filter((h) => h.startedAt >= monday.getTime() && !h.silent); // silent SOS never shown on Home
-    const days = Array.from({ length: 7 }, (_, i) => { const d = new Date(monday); d.setDate(monday.getDate() + i); return d; });
-    return {
-      days: days.map((d) => ({ d, today: d.toDateString() === now.toDateString(), future: d > now && d.toDateString() !== now.toDateString(), n: inWeek.filter((h) => new Date(h.startedAt).toDateString() === d.toDateString()).length })),
-      drills: inWeek.filter((h) => h.source === 'drill').length, alerts: inWeek.filter((h) => h.source !== 'drill').length,
-    };
-  }, [s.history.length]);
-
+  const near = useNearHelp(fix);
   const nearby = useMemo(() => {
     if (!fix) return null;
-    const help = data.HELP_POINTS as unknown as HP[];
+    const help = asHelpPoints(near.places);
+    if (!help.length) return null; // without real places the score would be a guess
     const sc = computeScore({ at: fix, date: new Date(), reports: (s.settings.demo ? data.demoReports() : []) as never[], helpPoints: help as never[] });
-    const st = nearest(fix, help, (p) => Boolean(p.staffed24x7) && p.type !== 'relief');
-    return { sc, help: st.item ? { name: st.item.name, dist: st.dist } : null };
-  }, [fix?.lat, fix?.lng, s.settings.demo]);
+    const st = near.places.find((p) => p.kind === 'hospital' || p.kind === 'police');
+    return { sc, help: st ? { name: st.name, dist: st.dist } : null };
+  }, [fix?.lat, fix?.lng, near.places, s.settings.demo]);
+  const band = nearby?.sc.band;
+  const bandWord = band === 'green' ? t('safe') : band === 'amber' ? t('careful') : band ? t('unsafe') : '…';
 
-  const permTone = (p: Perm, demoOk = false): [StatusTone, string] => p === 'granted' ? ['ok', tr('Allowed', 'అనుమతి ఉంది', 'अनुमति है')] : demoOk ? ['sim', tr('Demo location', 'డెమో లొకేషన్', 'डेमो लोकेशन')] : p === 'denied' ? ['bad', tr('Blocked', 'నిరోధించారు', 'बंद')] : p === 'unknown' ? ['off', '…'] : ['waiting', tr('Not asked', 'అడగలేదు', 'नहीं पूछा')];
-  const [locTone, locText] = permTone(perm.loc, demoLoc && perm.loc !== 'granted');
-  const [notifTone, notifText] = permTone(perm.notif);
-  const dayLetter = (d: Date) => d.toLocaleDateString(lang === 'te' ? 'te-IN' : lang === 'hi' ? 'hi-IN' : 'en-IN', { weekday: 'narrow' });
+  const shareLocation = async () => {
+    const f = fix ?? (await currentFix(5000).catch(() => null));
+    if (!f) return;
+    const url = `https://maps.google.com/?q=${f.lat.toFixed(5)},${f.lng.toFixed(5)}`;
+    await Share.share({ message: tr(`I am here: ${url}`, `నేను ఇక్కడ ఉన్నాను: ${url}`, `मैं यहाँ हूँ: ${url}`) }).catch(() => null);
+  };
 
-  const quick: { id: string; icon: SFSymbol; label: string }[] = [
-    { id: 'walk', icon: 'figure.walk', label: tr('Protected journey', 'రక్షిత ప్రయాణం', 'सुरक्षित यात्रा') },
-    { id: 'trips', icon: 'location.fill', label: tr('Share location', 'లొకేషన్ పంపు', 'लोकेशन भेजें') },
-    { id: 'safe-spaces', icon: 'building.2.fill', label: tr('Safe places', 'సురక్షిత స్థలాలు', 'सुरक्षित जगहें') },
-    { id: 'sakhi', icon: 'sparkles', label: tr('Ask Sakhi', 'సఖిని అడగండి', 'सखी से पूछें') },
-    { id: 'safety-plan', icon: 'lock.shield.fill', label: tr('Safety plan', 'భద్రతా ప్రణాళిక', 'सुरक्षा योजना') },
-    { id: 'fake-call', icon: 'phone.arrow.down.left', label: t('fakeCall') },
+  const quick: { id: string; icon: SFSymbol; label: string; sub: string; tint: string; route?: string; onPress?: () => void }[] = [
+    { id: 'siren', icon: sirenOn ? 'stop.fill' : 'speaker.wave.3.fill', label: sirenOn ? tr('Stop Siren', 'సైరన్ ఆపండి', 'सायरन रोकें') : tr('Siren', 'సైరన్', 'सायरन'), sub: tr('One-tap offline', 'ఒక-ట్యాప్ ఆఫ్‌లైన్', 'एक-टैप ऑफ़लाइन'), tint: c.accent, onPress: async () => { if (sirenOn) { stopSiren(); setSirenOn(false); } else { const ok = await startSiren(); setSirenOn(ok); } } },
+    { id: 'fake-call', icon: 'phone.arrow.down.left', label: t('fakeCall'), sub: tr('Leave safely', 'సురక్షితంగా వెళ్ళండి', 'सुरक्षित निकलें'), tint: c.accent, route: '/fake-call' },
+    { id: 'maternal-care', icon: 'heart.text.square', label: tr('Maternal Care', 'తల్లి & శిశువు', 'मातृ देखभाल'), sub: tr('ANC · Vaccines', 'ANC · టీకాలు', 'ANC · टीके'), tint: c.success, route: '/(tabs)/sakhi/care' },
+    { id: 'rights-qa', icon: 'books.vertical', label: tr('Rights Q&A', 'హక్కుల Q&A', 'अधिकार Q&A'), sub: tr('50 offline Q&A', '50 ఆఫ్‌లైన్ Q&A', '50 ऑफ़लाइन Q&A'), tint: c.info, route: '/(tabs)/sakhi/rights' },
+    { id: 'helplines', icon: 'phone.fill', label: tr('Helplines', 'హెల్ప్‌లైన్లు', 'हेल्पलाइन'), sub: '181 · 112 · 1098', tint: c.ink },
+    { id: 'safe-mode', icon: 'ear.fill', label: tr('Voice alert', 'వాయిస్ అలర్ట్', 'आवाज़ अलर्ट'), sub: tr('Hears help words', 'సహాయ పదాలు', 'मदद के शब्द'), tint: c.info },
+    { id: 'scam', icon: 'exclamationmark.shield', label: tr('Scam check', 'మోసం తనిఖీ', 'धोखा जाँच'), sub: tr('Before you pay', 'చెల్లించే ముందు', 'भुगतान से पहले'), tint: c.warning },
+    { id: 'help-points', icon: 'cross.case.fill', label: tr('Nearby help', 'దగ్గరి సహాయం', 'पास की मदद'), sub: tr('Hospital, police', 'ఆసుపత్రి, పోలీస్', 'अस्पताल, पुलिस'), tint: c.success },
   ];
-  const glassBtn = { width: 42, height: 42, borderRadius: 21, backgroundColor: 'rgba(255,255,255,0.22)', alignItems: 'center' as const, justifyContent: 'center' as const };
+  const topBtn = { width: 42, height: 42, borderRadius: 21, backgroundColor: c.surface, alignItems: 'center' as const, justifyContent: 'center' as const };
+  const chip = (icon: SFSymbol, text: string) => (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 10, height: 28, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.2)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.3)' }}>
+      <Icon name={icon} size={12} color={WHITE} /><T v="small" w="bold" color={WHITE}>{text}</T>
+    </View>
+  );
 
   return (
     <>
       <Stack.Screen options={{ headerShown: false, title: t('tabHome') }} />
-      {/* Android: white icons over the blue hero, dark once the page bar shows; mounted only while Home is focused (last
-          StatusBar mounted wins, so other tabs keep the app default). iOS draws the status bar itself: native tabs do
-          not forward per-screen styles, so its dark icons stay (3.4:1 on the darkest blue, the WCAG large-text level). */}
-      {focused && Platform.OS === 'android' ? <StatusBar style={overHero || dark ? 'light' : 'dark'} animated /> : null}
-      <View style={{ flex: 1, backgroundColor: c.bg }}>
-      <Animated.ScrollView onScroll={onScroll} scrollEventThrottle={16} style={{ flex: 1, backgroundColor: 'transparent' }} contentInsetAdjustmentBehavior="never" automaticallyAdjustContentInsets={false}
-        contentContainerStyle={{ paddingBottom: Platform.OS === 'ios' ? 120 : 130 }} showsVerticalScrollIndicator={false}>
+      <ScrollView style={{ flex: 1, backgroundColor: c.bg }} contentInsetAdjustmentBehavior={IOS ? 'automatic' : 'never'} automaticallyAdjustContentInsets={IOS}
+        contentContainerStyle={{ paddingTop: IOS ? 8 : insets.top + 8, paddingHorizontal: 16, paddingBottom: Platform.OS === 'ios' ? 120 : 130, gap: 14 }} showsVerticalScrollIndicator={false}>
 
-        {/* 1 · hero */}
-        <View onLayout={(e) => { heroH.value = e.nativeEvent.layout.height; }}>
-        <Atmosphere g="orchid" style={{ paddingTop: insets.top + 6, paddingHorizontal: 20, paddingBottom: 20, gap: 16, borderBottomLeftRadius: 32, borderBottomRightRadius: 32 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-            <Pressable onPress={openDrawer} hitSlop={8} accessibilityRole="button" accessibilityLabel={tr('Open menu', 'మెనూ తెరవండి', 'मेनू खोलें')} style={glassBtn}>
-              <Icon name="line.3.horizontal" size={18} color={WHITE} />
-            </Pressable>
-            <Text style={{ flex: 1, fontFamily: fonts.uiXBold, fontSize: 16, color: WHITE, letterSpacing: -0.2 }}>MOTHER<Text style={{ color: 'rgba(255,255,255,0.6)' }}>:001</Text></Text>
-            <Pressable onPress={() => router.push('/settings')} hitSlop={8} accessibilityRole="button" accessibilityLabel={t('settings')} style={glassBtn}>
-              <Icon name="gearshape.fill" size={17} color={WHITE} />
-            </Pressable>
-            <HoldToSOS size={50} />
-          </View>
-
-          <View style={{ gap: 4 }}>
-            <Text style={{ fontFamily: fonts.uiBold, fontSize: 28, lineHeight: 34, letterSpacing: -0.8, color: WHITE }} numberOfLines={2}>
-              {i18n.greeting(lang)}{name ? ', ' : ''}{name ? <Serif size={31} color={WHITE}>{name}</Serif> : null}.
-            </Text>
-            <T color="rgba(255,255,255,0.88)">{status}</T>
-          </View>
-
-          {inc ? (
-            <Pressable onPress={() => router.push('/sos')} accessibilityRole="button" style={{ backgroundColor: c.accent, borderRadius: 22, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-              <Icon name="light.beacon.max.fill" color="#fff" />
-              <View style={{ flex: 1 }}><T w="bold" color="#fff">{t('sosActive')}</T><T v="small" color="rgba(255,255,255,0.85)">{tr('Tap to see what is happening', 'ఏమి జరుగుతోందో చూడండి', 'क्या हो रहा है देखें')}</T></View>
-              <Icon name="chevron.right" color="#fff" size={13} />
-            </Pressable>
-          ) : null}
-
-          {/* readiness: small ring + plain explanation; tap for the checklist */}
-          <Pressable onPress={() => setShowReady((v) => !v)} accessibilityRole="button" accessibilityState={{ expanded: showReady }}
-            accessibilityLabel={tr(`Setup readiness ${Math.round(ready.score * 100)} percent, ${done} of ${ready.items.length} done`, `సెటప్ సిద్ధత ${Math.round(ready.score * 100)} శాతం`, `सेटअप तैयारी ${Math.round(ready.score * 100)} प्रतिशत`)}
-            style={{ flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: 'rgba(255,255,255,0.16)', borderRadius: 24, padding: 12, borderWidth: 1, borderColor: 'rgba(255,255,255,0.28)' }}>
-            <Ring value={ready.score} size={58} stroke={6} color="#ffb8d4" track="rgba(255,255,255,0.22)">
-              <Text style={{ fontFamily: fonts.numBold, fontSize: 17, color: WHITE }}>{Math.round(ready.score * 100)}</Text>
-            </Ring>
-            <View style={{ flex: 1, gap: 1 }}>
-              <T w="bold" color={WHITE}>{tr('Setup readiness', 'సెటప్ సిద్ధత', 'सेटअप तैयारी')}</T>
-              <T v="small" color="rgba(255,255,255,0.82)">{tr(`${done} of ${ready.items.length} safety steps done · not a measure of risk`, `${ready.items.length}లో ${done} పూర్తి · ఇది ప్రమాద కొలత కాదు`, `${ready.items.length} में ${done} पूरे · यह ख़तरे का माप नहीं`)}</T>
-            </View>
-            <View style={{ transform: [{ rotate: showReady ? '90deg' : '0deg' }] }}><Icon name="chevron.right" size={12} color={WHITE} /></View>
+        {/* top bar */}
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+          <Pressable onPress={openDrawer} hitSlop={8} accessibilityRole="button" accessibilityLabel={tr('Open menu', 'మెనూ తెరవండి', 'मेनू खोलें')} style={({ pressed }) => [topBtn, { opacity: pressed ? 0.6 : 1 }]}>
+            <Icon name="line.3.horizontal" size={18} color={c.ink} />
           </Pressable>
-          {showReady ? (
-            <View style={{ backgroundColor: 'rgba(255,255,255,0.14)', borderRadius: 20, paddingHorizontal: 14, paddingVertical: 6 }}>
-              {ready.items.map((it) => (
-                <View key={it.key} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 7 }}>
-                  <Icon name={it.ok ? 'checkmark.circle.fill' : 'circle'} size={16} color={it.ok ? '#ffb8d4' : 'rgba(255,255,255,0.6)'} />
-                  <T v="small" color={WHITE} style={{ flex: 1 }}>{tr(it.label, it.te, it.hi)}</T>
-                  <T v="caption" color="rgba(255,255,255,0.7)">{it.ok ? tr('Done', 'అయింది', 'हो गया') : tr('To do', 'చేయాలి', 'बाकी')}</T>
-                </View>
-              ))}
-            </View>
-          ) : null}
-
-          {/* this week: real SOS / drill history only */}
-          <View style={{ gap: 8 }}>
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-              {week.days.map(({ d, today, future, n }, i) => (
-                <View key={i} style={{ alignItems: 'center', gap: 4 }} accessibilityLabel={`${d.toDateString()}: ${n}`}>
-                  <View style={{ width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: today ? WHITE : 'transparent', borderWidth: today ? 0 : 1, borderColor: future ? 'rgba(255,255,255,0.25)' : 'rgba(255,255,255,0.45)', borderStyle: future ? 'dashed' : 'solid' }}>
-                    <Text style={{ fontFamily: lang === 'en' ? fonts.serif : fonts.ui, fontSize: lang === 'en' ? 15 : 12, color: today ? '#1557d8' : WHITE }}>{dayLetter(d)}</Text>
-                  </View>
-                  <View style={{ width: 5, height: 5, borderRadius: 3, backgroundColor: n ? WHITE : 'transparent' }} />
-                </View>
-              ))}
-            </View>
-            <T v="caption" color="rgba(255,255,255,0.8)" center>{tr(`This week · ${week.drills} drill${week.drills === 1 ? '' : 's'} · ${week.alerts} SOS alert${week.alerts === 1 ? '' : 's'}`, `ఈ వారం · ${week.drills} అభ్యాసాలు · ${week.alerts} SOS`, `इस हफ़्ते · ${week.drills} अभ्यास · ${week.alerts} SOS`)}</T>
-          </View>
-        </Atmosphere>
+          <Text style={{ flex: 1, fontFamily: fonts.uiXBold, fontSize: 16, color: c.ink, letterSpacing: -0.2 }}>MOTHER<Text style={{ color: c.accent }}>:001</Text></Text>
+          <Pressable onPress={() => router.push('/settings')} hitSlop={8} accessibilityRole="button" accessibilityLabel={t('settings')} style={({ pressed }) => [topBtn, { opacity: pressed ? 0.6 : 1 }]}>
+            <Icon name="gearshape.fill" size={17} color={c.ink} />
+          </Pressable>
+          <HoldToSOS size={50} />
         </View>
 
-        <View style={{ paddingHorizontal: 20, paddingTop: 20, gap: 22 }}>
-          {s.settings.demo ? <Banner text={t('demoBanner')} tone="warn" icon="theatermasks.fill" /> : null}
+        {s.settings.demo ? <Rise><Banner text={t('demoBanner')} tone="warn" icon="theatermasks.fill" /></Rise> : null}
 
-          {/* 2 · protection status */}
-          <Group title={tr('Protection', 'రక్షణ', 'सुरक्षा')} action={tr('Details', 'వివరాలు', 'विवरण')} onAction={() => go('shield-status')}>
-            <GroupRow icon="person.2.fill" tint={c.accent} title={tr('Trusted contacts', 'నమ్మకమైన కాంటాక్టులు', 'भरोसेमंद संपर्क')} sub={s.contacts.length ? tr(`${s.contacts.length} will be alerted, in order`, `${s.contacts.length} మందికి వరుసగా`, `${s.contacts.length} लोगों को क्रम से`) : tr('Add at least two people', 'కనీసం ఇద్దరిని జోడించండి', 'कम से कम दो लोग जोड़ें')}
-              right={<StatusChip tone={s.contacts.length >= 2 ? 'ok' : s.contacts.length ? 'waiting' : 'bad'} text={String(s.contacts.length)} />} onPress={() => go('contacts')} />
-            <GroupRow icon="location.fill" tint={c.sky} title={tr('Location', 'లొకేషన్', 'लोकेशन')} sub={tr('Shared only during an SOS or a journey', 'SOS లేదా ప్రయాణంలోనే పంచుతుంది', 'सिर्फ़ SOS या यात्रा में शेयर')} right={<StatusChip tone={locTone} text={locText} />} onPress={() => go('permissions')} />
-            <GroupRow icon="bell.fill" tint={c.warning} title={tr('Notifications', 'నోటిఫికేషన్లు', 'सूचनाएँ')} sub={tr('Check-ins and reminders', 'చెక్-ఇన్‌లు, గుర్తింపులు', 'चेक-इन और रिमाइंडर')} right={<StatusChip tone={notifTone} text={notifText} />} onPress={() => go('permissions')} />
-            <GroupRow icon="key.fill" tint={c.ink} title={tr('Normal + SOS PIN', 'సాధారణ + SOS PIN', 'सामान्य + SOS PIN')} right={<StatusChip tone={s.pins.real && s.pins.duress ? 'ok' : 'bad'} text={s.pins.real && s.pins.duress ? tr('Set', 'సెట్', 'सेट') : tr('Missing', 'లేదు', 'नहीं')} />} />
-            <GroupRow icon="ear.fill" tint={c.success} title={tr('Safe Mode', 'సేఫ్ మోడ్', 'सेफ़ मोड')} sub={sm.running ? tr('Listening for distress sounds', 'ప్రమాద శబ్దాల కోసం వింటోంది', 'खतरे की आवाज़ सुन रहा है') : tr('Turn on when walking alone', 'ఒంటరిగా నడిచేటప్పుడు ఆన్ చేయండి', 'अकेले चलते समय चालू करें')}
+        {inc ? (
+          <Rise>
+            <PressScale onPress={() => router.push('/sos')} accessibilityRole="button" accessibilityLabel={t('sosActive')}>
+              <View style={{ backgroundColor: c.accent, borderRadius: 24, padding: 16, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+                <Icon name="light.beacon.max.fill" color="#fff" />
+                <View style={{ flex: 1 }}><T w="bold" color="#fff">{t('sosActive')}</T><T v="small" color={SOFT}>{tr('Tap to see what is happening', 'ఏమి జరుగుతోందో చూడండి', 'क्या हो रहा है देखें')}</T></View>
+                <Icon name="chevron.right" color="#fff" size={13} />
+              </View>
+            </PressScale>
+          </Rise>
+        ) : null}
+
+        {/* 1 · greeting card */}
+        <Rise i={0}>
+          <Hero g="orchid">
+            <T v="small" w="bold" color={SOFT}>{dateStr}</T>
+            <Text style={{ fontFamily: fonts.uiBold, fontSize: 26, lineHeight: 32, letterSpacing: -0.6, color: WHITE }} numberOfLines={2}>
+              {i18n.greeting(lang)}{name ? ', ' : ''}{name ? <Serif size={29} color={WHITE}>{name}</Serif> : null}.
+            </Text>
+            <T color={SOFT}>{status}</T>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+              {chip('person.2.fill', tr(`${s.contacts.length} ready to help`, `${s.contacts.length} మంది సిద్ధం`, `${s.contacts.length} मदद को तैयार`))}
+              {chip('checkmark.circle.fill', tr(`${done}/${ready.items.length} set up`, `${done}/${ready.items.length} సెటప్`, `${done}/${ready.items.length} सेट`))}
+              {sm.running ? chip('ear.fill', tr('Listening', 'వింటోంది', 'सुन रहा है')) : null}
+            </View>
+            <View style={{ flexDirection: 'row', gap: 10, marginTop: 6 }}>
+              <PressScale onPress={() => go('walk')} accessibilityRole="button" accessibilityLabel={tr('Walk With Me', 'నాతో నడువు', 'मेरे साथ चलो')} style={{ flex: 1 }}>
+                <View style={{ height: 48, borderRadius: 24, backgroundColor: WHITE, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
+                  <Icon name="figure.walk" size={16} color="#4a1f52" /><T w="bold" color="#4a1f52" numberOfLines={1}>{tr('Walk With Me', 'నాతో నడువు', 'मेरे साथ चलो')}</T>
+                </View>
+              </PressScale>
+              <PressScale onPress={shareLocation} accessibilityRole="button" accessibilityLabel={tr('Share my location', 'నా లొకేషన్ పంపు', 'मेरी लोकेशन भेजें')} style={{ flex: 1 }}>
+                <View style={{ height: 48, borderRadius: 24, backgroundColor: 'rgba(255,255,255,0.2)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.4)', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
+                  <Icon name="location.fill" size={15} color={WHITE} /><T w="bold" color={WHITE} numberOfLines={1}>{tr('Share location', 'లొకేషన్ పంపు', 'लोकेशन भेजें')}</T>
+                </View>
+              </PressScale>
+            </View>
+            <View style={{ flexDirection: 'row', gap: 14, marginTop: 2 }}>
+              <T v="caption" color={SOFT}>{tr('Area', 'ప్రాంతం', 'इलाका')}: <T v="caption" w="bold" color={WHITE}>{bandWord}</T></T>
+              <T v="caption" color={SOFT}>{tr('Location', 'లొకేషన్', 'लोकेशन')}: <T v="caption" w="bold" color={WHITE}>{locPerm === 'granted' ? tr('On', 'ఆన్', 'चालू') : demoLoc ? tr('Demo', 'డెమో', 'डेमो') : tr('Off', 'ఆఫ్', 'बंद')}</T></T>
+            </View>
+          </Hero>
+        </Rise>
+
+        {/* 2 · Am I safe here? */}
+        <Rise i={1}>
+          <Hero g="plum" onPress={() => go('map')}>
+            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+              <View style={{ flex: 1 }}>
+                <T w="bold" color={WHITE} style={{ fontSize: 19 }}>{t('amISafe')}</T>
+                <T v="small" color={SOFT}>{fix ? (fix.demo ? tr('Simulated location (demo)', 'నమూనా లొకేషన్ (డెమో)', 'नकली लोकेशन (डेमो)') : tr('Where you are now', 'మీరు ఇప్పుడు ఉన్న చోటు', 'आप अभी जहाँ हैं')) : tr('Finding your location…', 'లొకేషన్ వెతుకుతోంది…', 'लोकेशन ढूँढ रहा है…')}</T>
+              </View>
+              <Icon name="chevron.right" size={13} color={SOFT} />
+            </View>
+            {nearby ? (
+              <>
+                <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 10 }}>
+                  <Text style={{ fontFamily: fonts.numBold, fontSize: 52, lineHeight: 56, color: WHITE, letterSpacing: -1.5 }}>{Math.round(nearby.sc.score)}<Text style={{ fontSize: 22, color: 'rgba(255,255,255,0.5)' }}>/100</Text></Text>
+                  <View style={{ marginBottom: 10, paddingHorizontal: 10, height: 24, borderRadius: 12, justifyContent: 'center', backgroundColor: band === 'green' ? c.success : band === 'amber' ? c.warning : c.accent }}>
+                    <T v="caption" w="bold" color={WHITE}>{bandWord}</T>
+                  </View>
+                </View>
+                <TickBar value={nearby.sc.score / 100} total={36} height={22} track="rgba(255,255,255,0.14)" />
+                <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 10 }}>
+                  <T v="small" color={SOFT} style={{ flex: 1 }} numberOfLines={2}>{(nearby.sc.reasons[0] ? reasonText(nearby.sc.reasons[0].text, lang) : null) ?? tr('All clear', 'అంతా బాగుంది', 'सब ठीक')}</T>
+                  {nearby.help ? <T v="small" color={SOFT}>{tr('Help', 'సహాయం', 'मदद')}: <T v="small" w="bold" color={WHITE}>{formatDistance(nearby.help.dist)}</T></T> : null}
+                </View>
+              </>
+            ) : (
+              <T v="small" color={SOFT}>{locPerm === 'denied' ? tr('Allow location to see how safe this place is.', 'ఈ చోటు ఎంత సురక్షితమో చూడటానికి లొకేషన్ అనుమతించండి.', 'यह जगह कितनी सुरक्षित है, देखने के लिए लोकेशन दें।') : !fix || near.loading ? tr('Looking around you…', 'మీ చుట్టూ చూస్తోంది…', 'आपके आसपास देख रहे हैं…') : tr('No nearby help is saved for this area yet. Connect to the internet once.', 'ఈ ప్రాంతానికి దగ్గరి సహాయం ఇంకా సేవ్ కాలేదు. ఒకసారి ఇంటర్నెట్‌కు కనెక్ట్ అవ్వండి.', 'इस इलाके की मदद अभी सेव नहीं है। एक बार इंटरनेट से जुड़ें।')}</T>
+            )}
+          </Hero>
+        </Rise>
+
+        <NearbyAlertsCard fix={fix} allowed={locPerm === 'granted'} />
+
+        {/* 3 · trusted contacts */}
+        <Rise i={2}>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingRight: 8 }} style={{ marginHorizontal: -16 }}>
+            <View style={{ width: 8 }} />
+            <PressScale onPress={() => go('contacts')} accessibilityRole="button" accessibilityLabel={tr('Add trusted contact', 'కాంటాక్ట్ జోడించు', 'संपर्क जोड़ें')}>
+              <View style={{ height: 44, paddingHorizontal: 14, borderRadius: 22, borderWidth: 1, borderStyle: 'dashed', borderColor: c.line2, flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                <Icon name="plus" size={13} color={c.ink2} /><T v="small" w="bold" color={c.ink2}>{tr('Add', 'జోడించు', 'जोड़ें')}</T>
+              </View>
+            </PressScale>
+            {s.contacts.map((ct, i) => (
+              <PressScale key={ct.id} onPress={() => go('contacts')} accessibilityRole="button" accessibilityLabel={`${ct.name}, ${i + 1}`}>
+                <View style={{ height: 44, paddingLeft: 4, paddingRight: 14, borderRadius: 22, backgroundColor: c.surface, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                  <Bloom name={ct.name} size={36} hue={(['rose', 'orchid', 'violet', 'mint', 'sky'] as const)[i % 5]} />
+                  <T v="small" w="bold">{ct.name}</T>
+                  <T v="caption" muted>{i + 1}{lang === 'en' ? ['st', 'nd', 'rd'][i] ?? 'th' : ''}{ct.relation ? ` · ${ct.relation}` : ''}</T>
+                </View>
+              </PressScale>
+            ))}
+          </ScrollView>
+        </Rise>
+
+        {/* 4 · Today */}
+        <Rise i={3}>
+          <Group title={tr('Today', 'ఈ రోజు', 'आज')} action={todo.length ? tr(`${todo.length} to do`, `${todo.length} చేయాలి`, `${todo.length} बाकी`) : undefined} onAction={todo.length ? () => go('shield-status') : undefined}>
+            {todo.slice(0, 3).map((it) => (
+              <GroupRow key={it.key} icon="circle.dashed" tint={c.warning} title={tr(it.label, it.te, it.hi)} sub={tr('Tap to set up', 'సెటప్ కోసం నొక్కండి', 'सेट करने के लिए दबाएँ')} onPress={() => (it.key === 'pins' ? router.push('/settings') : go(TODO_SCREEN[it.key] ?? 'shield-status'))} />
+            ))}
+            {!todo.length ? <GroupRow icon="checkmark.seal.fill" tint={c.success} title={tr('All safety steps done', 'అన్ని భద్రతా దశలు పూర్తి', 'सभी सुरक्षा कदम पूरे')} sub={tr('Practise an SOS drill once a month', 'నెలకోసారి SOS అభ్యాసం చేయండి', 'महीने में एक बार SOS अभ्यास करें')} /> : null}
+            <GroupRow icon="ear.fill" tint={c.info} title={tr('Safe Mode', 'సేఫ్ మోడ్', 'सेफ़ मोड')} sub={sm.running ? tr('Listening for distress sounds', 'ప్రమాద శబ్దాల కోసం వింటోంది', 'खतरे की आवाज़ सुन रहा है') : tr('Turn on when walking alone', 'ఒంటరిగా నడిచేటప్పుడు ఆన్ చేయండి', 'अकेले चलते समय चालू करें')}
               right={<Pressable onPress={() => (sm.running ? stopSafeMode() : startSafeMode())} accessibilityRole="switch" accessibilityState={{ checked: sm.running }} accessibilityLabel={tr('Safe Mode', 'సేఫ్ మోడ్', 'सेफ़ मोड')} hitSlop={8}>
                 <View style={{ width: 50, height: 30, borderRadius: 15, backgroundColor: sm.running ? c.success : c.surface3, padding: 3, alignItems: sm.running ? 'flex-end' : 'flex-start' }}><View style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: '#fff' }} /></View>
               </Pressable>} />
           </Group>
+        </Rise>
 
-          {/* 3 · trusted circle */}
-          <PressScale onPress={() => go('contacts')} accessibilityRole="button" accessibilityLabel={tr('Manage trusted circle', 'నమ్మకమైన వాళ్లను నిర్వహించండి', 'भरोसेमंद लोग संभालें')}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: c.surface, borderRadius: 24, padding: 16 }}>
-              <View style={{ flexDirection: 'row' }}>
-                {s.contacts.slice(0, 4).map((ct, i) => <View key={ct.id} style={{ marginLeft: i ? -10 : 0, borderRadius: 20, borderWidth: 2, borderColor: c.surface }}><Bloom name={ct.name} size={36} hue={(['rose', 'dusk', 'mint', 'sky', 'ember'] as const)[i % 5]} /></View>)}
-                {!s.contacts.length ? <View style={{ width: 36, height: 36, borderRadius: 18, borderWidth: 1, borderStyle: 'dashed', borderColor: c.muted, alignItems: 'center', justifyContent: 'center' }}><Icon name="plus" size={14} color={c.muted} /></View> : null}
-              </View>
-              <View style={{ flex: 1, minWidth: 0 }}>
-                <T w="bold">{tr('Trusted circle', 'నమ్మకమైన వాళ్లు', 'भरोसेमंद लोग')} · {s.contacts.length}</T>
-                <T v="small" muted numberOfLines={1}>{s.contacts.length ? s.contacts.map((x) => x.name).join(' · ') : tr('No one yet', 'ఇంకా ఎవరూ లేరు', 'अभी कोई नहीं')}</T>
-              </View>
-              <T v="small" w="bold" color={c.sky}>{tr('Manage', 'నిర్వహించు', 'संभालें')}</T>
+        {/* 5 · quick actions */}
+        <Rise i={4}>
+          <View style={{ backgroundColor: c.surface, borderRadius: 28, padding: 14, gap: 10 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 4 }}>
+              <Icon name="bolt.fill" size={14} color={c.accent} /><T w="bold">{t('quickActions')}</T>
             </View>
-          </PressScale>
-
-          {/* 4 · quick actions */}
-          <View style={{ gap: 10 }}>
-            <Eyebrow>{t('quickActions')}</Eyebrow>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
               {quick.map((q) => (
-                <PressScale key={q.id} onPress={() => (q.id === 'fake-call' ? router.push('/fake-call') : go(q.id))} style={{ width: '31%', flexGrow: 1 }} accessibilityRole="button" accessibilityLabel={q.label}>
-                  <View style={{ alignItems: 'flex-start', gap: 10, padding: 14, minHeight: 92, borderRadius: 22, backgroundColor: c.surface }}>
-                    <View style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: c.bg, alignItems: 'center', justifyContent: 'center' }}><Icon name={q.icon} size={16} color={c.ink} /></View>
-                    <T v="small" w="bold" numberOfLines={2}>{q.label}</T>
+                <PressScale key={q.id} onPress={() => (q.onPress ? q.onPress() : q.route ? router.push(q.route as never) : go(q.id))} style={{ width: '48.5%' }} accessibilityRole="button" accessibilityLabel={`${q.label}, ${q.sub}`}>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, padding: 10, minHeight: 60, borderRadius: 18, backgroundColor: c.bg }}>
+                    <View style={{ width: 38, height: 38, borderRadius: 12, backgroundColor: q.tint + '1c', alignItems: 'center', justifyContent: 'center' }}><Icon name={q.icon} size={17} color={q.tint} /></View>
+                    <View style={{ flex: 1, minWidth: 0 }}>
+                      <T v="small" w="bold" numberOfLines={1}>{q.label}</T>
+                      <T v="caption" muted numberOfLines={1}>{q.sub}</T>
+                    </View>
                   </View>
                 </PressScale>
               ))}
             </View>
           </View>
+        </Rise>
 
-          {/* 5 · nearby safety */}
-          <Group title={tr('Nearby safety', 'దగ్గరి భద్రత', 'आसपास सुरक्षा')} action={tr('Map', 'మ్యాప్', 'मैप')} onAction={() => go('map')}
-            footer={fix ? `${fix.demo ? tr('Demo location. ', 'డెమో లొకేషన్. ', 'डेमो लोकेशन। ') : ''}${tr('From verified help points and reports on this phone; distances are straight-line estimates.', 'ఈ ఫోన్‌లోని ధృవీకరించిన సహాయ కేంద్రాలు, రిపోర్టుల నుండి; దూరాలు నేరుగా అంచనా.', 'इस फ़ोन के सत्यापित मदद केंद्रों और रिपोर्टों से; दूरियाँ सीधा अनुमान।')}` : undefined}>
-            {nearby ? (
-              <>
-                <GroupRow leading={<View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: nearby.sc.band === 'green' ? c.success : nearby.sc.band === 'amber' ? c.warning : c.accent, alignItems: 'center', justifyContent: 'center' }}><Text style={{ fontFamily: fonts.numBold, fontSize: 13, color: '#fff' }}>{Math.round(nearby.sc.score)}</Text></View>}
-                  title={nearby.sc.band === 'green' ? t('safe') : nearby.sc.band === 'amber' ? t('careful') : t('unsafe')} sub={nearby.sc.reasons[0]?.text} onPress={() => go('map')} />
-                {nearby.help ? <GroupRow icon="cross.case.fill" tint={c.accent} title={L(nearby.help.name)} sub={`${tr('Nearest 24×7 help', 'దగ్గరి 24×7 సహాయం', 'नज़दीकी 24×7 मदद')} · ${formatDistance(nearby.help.dist)}`} onPress={() => go('help-points')} /> : null}
-              </>
-            ) : <GroupRow icon="location.slash.fill" tint={c.muted} title={tr('Location not available', 'లొకేషన్ అందుబాటులో లేదు', 'लोकेशन उपलब्ध नहीं')} sub={tr('Allow location to see nearby help', 'దగ్గరి సహాయం చూడడానికి అనుమతి ఇవ్వండి', 'पास की मदद देखने के लिए अनुमति दें')} onPress={() => go('permissions')} />}
-          </Group>
-
-          {/* 6 · recent activity (meaningful events only) */}
-          {recent.length ? (
+        {/* 6 · nearest help + recent activity */}
+        {nearby?.help ? (
+          <Rise i={5}>
+            <Group>
+              <GroupRow icon="cross.case.fill" tint={c.accent} title={L(nearby.help.name)} sub={`${tr('Nearest 24×7 help', 'దగ్గరి 24×7 సహాయం', 'नज़दीकी 24×7 मदद')} · ${formatDistance(nearby.help.dist)}${fix?.demo ? tr(' · demo location', ' · డెమో', ' · डेमो') : ''}`} onPress={() => go('help-points')} />
+            </Group>
+          </Rise>
+        ) : null}
+        {recent.length ? (
+          <Rise i={6}>
             <Group title={tr('Recent activity', 'ఇటీవలి కార్యకలాపం', 'हाल की गतिविधि')} action={tr('See all', 'అన్నీ', 'सब देखें')} onAction={() => go('history')}>
               {recent.map((h) => (
                 <GroupRow key={h.id} icon={h.source === 'drill' ? 'play.fill' : h.kind === 'medical' ? 'cross.case.fill' : 'sos'} tint={h.source === 'drill' ? c.info : c.accent}
-                  title={h.source === 'drill' ? tr('Practice drill', 'అభ్యాసం', 'अभ्यास') : h.kind === 'medical' ? t('medicalSos') : h.silent ? t('silentSos') : 'SOS'}
-                  sub={`${new Date(h.startedAt).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}${h.demo ? ` · ${tr('demo', 'డెమో', 'डेमो')}` : ''}`}
+                  title={h.source === 'drill' ? tr('Practice drill', 'అభ్యాసం', 'अभ्यास') : h.kind === 'medical' ? t('medicalSos') : 'SOS'}
+                  sub={`${new Date(h.startedAt).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}${h.demo ? ` · ${tr('practice', 'ప్రాక్టీస్', 'अभ्यास')}` : ''}`}
                   right={<StatusChip tone={h.phase === 'cancelled' ? 'off' : 'ok'} text={h.phase === 'cancelled' ? tr('Cancelled', 'రద్దు', 'रद्द') : tr('Ended', 'ముగిసింది', 'समाप्त')} />} />
               ))}
             </Group>
-          ) : null}
-        </View>
-      </Animated.ScrollView>
-      {/* page-coloured bar under the status bar, visible only once the hero has scrolled away (no seam at rest) */}
-      <Animated.View pointerEvents="none" style={[{ position: 'absolute', top: 0, left: 0, right: 0, height: insets.top, backgroundColor: c.bg, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.line2 }, barStyle]} />
-      </View>
+          </Rise>
+        ) : null}
+      </ScrollView>
     </>
   );
 }

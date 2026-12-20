@@ -14,10 +14,12 @@ public class MotherNativeModule: Module {
   private let watch = WatchLink.shared
   private var listener: SafeModeListener?
   private var dictation: Dictation?
+  private var ble: BleScanner?
+  private var relay: RelayRadio?
 
   public func definition() -> ModuleDefinition {
     Name("MotherNative")
-    Events("onWatchMessage", "onWatchState", "onSoundFrame", "onTranscript", "onListenerState", "onDictation")
+    Events("onWatchMessage", "onWatchState", "onSoundFrame", "onTranscript", "onListenerState", "onDictation", "onBleScan", "onBleState", "onRelayPeer", "onRelayFrame", "onRelayState")
 
     OnCreate { [weak self] in
       guard let self else { return }
@@ -75,6 +77,38 @@ public class MotherNativeModule: Module {
     AsyncFunction("stopDictation") { () -> Bool in self.dictation?.stop(reason: "user"); return true }.runOnQueue(.main)
     Function("dictationOnDevice") { (locale: String) -> Bool in Dictation.onDeviceSupported(locale) }
 
+    // ── Tracker Scan (BleScanner.swift) ──
+    AsyncFunction("startBleScan") { [weak self] () -> [String: Any] in
+      guard let self else { return ["running": false] }
+      if self.ble == nil {
+        self.ble = BleScanner(onBatch: { [weak self] b in self?.sendEvent("onBleScan", ["adverts": b]) },
+                              onState: { [weak self] s in self?.sendEvent("onBleState", s) })
+      }
+      return self.ble!.start()
+    }.runOnQueue(.main)
+    AsyncFunction("stopBleScan") { () -> Bool in self.ble?.stop(); return true }.runOnQueue(.main)
+
+    // ── Offline SOS relay radio (RelayRadio.swift): moves opaque frames; all checks run in JavaScript ──
+    AsyncFunction("relayStart") { [weak self] () -> [String: Any] in
+      guard let self else { return ["running": false] }
+      if self.relay == nil { self.relay = RelayRadio(emit: { [weak self] name, body in self?.sendEvent(name, body) }) }
+      return self.relay!.start()
+    }.runOnQueue(.main)
+    AsyncFunction("relayStop") { () -> Bool in self.relay?.stop(); return true }.runOnQueue(.main)
+    Function("relayState") { () -> [String: Any] in self.relay?.state() ?? ["running": false] }
+    AsyncFunction("relayConnect") { (peer: String, promise: Promise) in
+      guard let r = self.relay else { return promise.resolve(["ok": false, "error": "relay off", "maxFrame": 0]) }
+      r.connect(peer: peer) { err, maxFrame in promise.resolve(["ok": err == nil, "error": err as Any, "maxFrame": maxFrame]) }
+    }.runOnQueue(.main)
+    AsyncFunction("relayWrite") { (peer: String, frameB64: String, promise: Promise) in
+      guard let r = self.relay, let data = Data(base64Encoded: frameB64) else { return promise.resolve(["ok": false, "error": "relay off"]) }
+      r.write(peer: peer, data: data) { err in promise.resolve(["ok": err == nil, "error": err as Any]) }
+    }.runOnQueue(.main)
+    AsyncFunction("relayNotify") { (peer: String, frameB64: String) -> Bool in
+      guard let data = Data(base64Encoded: frameB64) else { return false }
+      return self.relay?.notify(peer: peer, data: data) ?? false
+    }.runOnQueue(.main)
+
     // ── Apple MapKit (on-device place search and directions; MapKitServices.swift) ──
     AsyncFunction("mapSearch") { (query: String, lat: Double, lng: Double, radiusM: Double, limit: Int) async -> [String: Any] in
       await MapKitServices.search(query: query, lat: lat, lng: lng, radiusM: radiusM, limit: limit)
@@ -84,6 +118,11 @@ public class MotherNativeModule: Module {
     }
     AsyncFunction("mapDirections") { (request: [String: Any]) async -> [String: Any] in
       await MapKitServices.directions(request)
+    }
+
+    // ── On-device text reading for Sakhi documents (TextReader.swift, Apple Vision) ──
+    AsyncFunction("readText") { (uri: String) async -> [String: Any] in
+      await TextReader.read(uri: uri)
     }
   }
 }

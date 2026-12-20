@@ -13,19 +13,22 @@ import { concepts, has, type Concept } from './lexicon.ts';
 import { detectUrgency, QUESTIONY, type Urgency } from './urgency.ts';
 import { checkInput, checkOutput, allowedNumbers, forVoice, type SafetyFlag } from './safety.ts';
 import { search, type Hit } from './search.ts';
+import { everyday, listening, isStop, isNewQuestion } from './everyday.ts';
 import { chunkById, corpus, type KChunk, type Topic } from './knowledge.ts';
 import { propose, type ToolProposal } from './tools.ts';
 import { matchFeature, featureById, whereIs, featureName, NAV_REQUEST, HOW_QUESTION, type AppFeature } from './app-guide.ts';
 import { say, SCAM_I18N, CHIPS, type PhraseKey } from './phrases.ts';
 import { classifyIntent, classifyScam, parseDangerSigns } from '../models/index.ts';
 import { QUESTIONS, evaluate } from '../data/schemes.js';
+import { matchRightsQuestion } from '../rights-matcher.ts';
+import { RIGHTS_QA } from '../data/rights-qa.ts';
 
 export type SakhiIntent =
   | 'danger_now' | 'danger_check' | 'crisis' | 'misuse' | 'child' | 'dv' | 'workplace' | 'public' | 'cyber' | 'scam' | 'legal_process'
   | 'legal_other' | 'health_danger' | 'health_general' | 'mental' | 'scheme' | 'help_point' | 'safety_plan' | 'app_help' | 'greeting'
-  | 'thanks' | 'bot' | 'out_of_scope' | 'not_sure' | 'abusive' | 'empty' | 'outing' | 'share_location' | 'directions';
+  | 'thanks' | 'bot' | 'out_of_scope' | 'not_sure' | 'abusive' | 'empty' | 'outing' | 'share_location' | 'directions' | 'smalltalk';
 
-export interface Citation { id: string; cite: string; title: string; link?: string; verified?: boolean | string }
+export interface Citation { id: string; cite: string; title: string; link?: string; verified?: boolean | string; /** last checked against the source (YYYY-MM-DD) */ verifiedOn?: string }
 export interface SosCard { kind: 'safety' | 'medical'; silent: boolean; reason: string; /** rules marked it urgent, or she said yes: send without another tap */ auto: boolean; confirmedByUser: boolean }
 export interface Ask { key: string; kind: 'yesno' | 'choice'; options: { value: string; label: string }[] }
 
@@ -86,7 +89,50 @@ const answerOf = (text: string): 'yes' | 'no' | null => { const t = text.trim().
 const firstSentence = (s: string) => (s.match(/^[^.!?।]+[.!?।]?/) ?? [s])[0].trim();
 // the app's own help chip is labelled in her language; law and scheme citations keep their official names
 const APP_HELP: Record<Lang, string> = { en: 'App help', te: 'యాప్ సహాయం', hi: 'ऐप सहायता' };
-const toCitation = (c: KChunk, lang: Lang): Citation => ({ id: c.id, cite: c.cite === 'App help' ? APP_HELP[lang] : c.cite, title: c.title[lang] || c.title.en, link: c.link, verified: c.verified });
+const toCitation = (c: KChunk, lang: Lang): Citation => ({ id: c.id, cite: c.cite === 'App help' ? APP_HELP[lang] : c.cite, title: c.title[lang] || c.title.en, link: c.link, verified: c.verified, verifiedOn: c.verifiedOn });
+// concepts that do not make a message a law / health / scheme question by themselves
+const EXPECTING = /\b(pregnan\w*|maternity|garbhavat\w*|garbhini)\b|(గర్భ|ప్రసూతి|ప్రెగ్నెన్|गर्भ|मातृत्व|प्रेग्नेंट|मैटरनिटी)/i;
+const AFTER_BIRTH = /\b(after|since) (my |the )?(delivery|birth|giving birth|c-?section)\b|\b(delivery|prasavam) (tarvata|ke baad)\b|(ప్రసవం|డెలివరీ|కాన్పు|प्रसव|डिलीवरी|डिलिवरी)/i;
+const NOT_EXPECTING = /\b(not|no longer|isn'?t|never) (a )?pregnan|\bpregnan\w* (nahi|kaadu|kadu|ledu)\b|(గర్భవతి|ప్రెగ్నెంట్)\S* ?(కాదు|కాను|లేను)|(गर्भवती|प्रेग्नेंट) (नहीं|नही)/i;
+/** The whole message only says she is, or is not, pregnant. The danger-sign model read fits and fever into "I am not pregnant". */
+const JUST_EXPECTING = /^[\s.,!?]*(hi |sakhi |yes |no |ok(ay)? )*((i am|i'm|im|iam|main|mai|nenu) )?(not |now |no longer )*pregnan\w*( (now|nahi|hoon|hun|hu|kaadu|kadu|ledu))*[\s.,!?]*$|^[\s.,!?]*(నేను |నేనిప్పుడు )?(గర్భవతి|ప్రెగ్నెంట్)\S*( (కాదు|కాను|లేను))?[\s.,!?]*$|^[\s.,!?]*(मैं )?(गर्भवती|प्रेग्नेंट)( (नहीं|नही))?( (हूँ|हूं))?[\s.,!?]*$/i;
+const expecting: Record<Lang, [string, string]> = {
+  en: ['Thank you for telling me. Ask me anything about check-ups, food, danger signs or the money schemes. How are you feeling today?', "Okay, I've noted that you are not pregnant. What would you like to talk about?"],
+  te: ['చెప్పినందుకు ధన్యవాదాలు. చెకప్‌లు, ఆహారం, ప్రమాద సంకేతాలు, పథకాల గురించి ఏదైనా అడగండి. ఈ రోజు ఎలా ఉన్నారు?', 'సరే, మీరు గర్భవతి కాదని గుర్తుంచుకున్నాను. దేని గురించి మాట్లాడదాం?'],
+  hi: ['बताने के लिए शुक्रिया। जाँच, खाना, ख़तरे के संकेत या योजनाओं के बारे में कुछ भी पूछिए। आज कैसा लग रहा है?', 'ठीक है, मैंने याद रखा कि आप गर्भवती नहीं हैं। किस बारे में बात करें?'],
+};
+/** Words that can name a symptom or a worry, with any "not". Without one, a sentence about her pregnancy or child is just news. */
+const MAY_BE_SYMPTOM = new RegExp([
+  "\\b(not|no|never|stop\\w*|less|without|\\w+n[’']t|(ca|do|is|wo|does|did|has|was|are|could|have)nt|fever|hot|cold|temperature|pain\\w*|\\w*ache\\w*|cramp\\w*|bleed\\w*|blood|spotting|fits?|convuls\\w*|seizures?|shak\\w*|jerk\\w*)\\b",
+  '\\b(swell\\w*|swollen|water\\w*|leak\\w*|discharge|feed\\w*|suck\\w*|breath\\w*|cough\\w*|chest|blue|yellow|jaundice|pale|floppy|limp|unconscious|faint\\w*|dizz\\w*|vision|blur\\w*|vomit\\w*)\\b',
+  '\\b(loose|motions?|diarr\\w*|stools?|pus|cord|smell\\w*|labou?r|contraction\\w*|weak\\w*|tired|rash|itch\\w*|burn\\w*|hurt\\w*|injur\\w*|fell|fall\\w*|accident|sick|ill|unwell|cry\\w*|cries|scream\\w*)\\b',
+  '\\b(hospital|doctor|missing|lost|alone|marri\\w*|marry|secret|uncle|teacher|someone|worr\\w*|problem|wrong|strange|hard|difficult\\w*|emergency|help|ledu|kaadu|nahi|noppi|jw?v?aram|raktam|dard|bukhar|khoon)\\b',
+  'లేదు|కాదు|లేక|జ్వరం|వేడి|చల్ల|నొప్పి|రక్త|బ్లీడ|మూర్ఛ|ఫిట్స్|వాపు|వాచ|ఉబ్బ|నీరు|నీళ్ళు|పాలు|ఊపిరి|శ్వాస|దగ్గు|నీలం|పసుపు|కామెర్ల|వాంతు|విరేచ|చీము|బొడ్డు|స్పృహ|కళ్ళు తిరు|నీరస|మసక|ఏడు|ఏడ|కదల|పడి|దెబ్బ|పెళ్ళి|పెళ్లి|తప్పిపో|ఒంటరి|బాలేదు|ఆసుపత్రి|డాక్టర్',
+  'नहीं|नही|कम|बुखार|गरम|ठंड|दर्द|खून|ख़ून|रक्त|दौर|सूज|पानी|दूध|साँस|सांस|खाँसी|खांसी|नील|पील|उल्टी|दस्त|मवाद|नाभि|बेहोश|चक्कर|कमज़ोर|कमजोर|धुंध|रो |रोता|रोती|रोना|हिल|गिर|चोट|शादी|लापता|अकेल|बीमार|अस्पताल|डॉक्टर',
+].join('|'), 'i');
+const EXPECT_NEWS: Record<Lang, string> = {
+  en: 'Thank you for telling me. How are things going? If you ever see bleeding, high fever, fits, a bad headache, strong pain, the baby moving or feeding less, or trouble breathing, go to a hospital at once and call 108.',
+  te: 'చెప్పినందుకు సంతోషం. అంతా ఎలా ఉంది? రక్తస్రావం, ఎక్కువ జ్వరం, ఫిట్స్, తీవ్రమైన తలనొప్పి లేదా నొప్పి, బిడ్డ కదలికలు లేదా పాలు తాగడం తగ్గడం, ఊపిరి ఇబ్బంది కనిపిస్తే వెంటనే ఆసుపత్రికి వెళ్ళి 108 కి కాల్ చేయండి.',
+  hi: 'बताने के लिए शुक्रिया। सब कैसा चल रहा है? कभी खून आए, तेज़ बुखार, दौरे, तेज़ सिरदर्द या दर्द हो, बच्चा कम हिले या कम दूध पिए, या साँस में दिक़्क़त हो, तो तुरंत अस्पताल जाएँ और 108 पर कॉल करें।',
+};
+const AT_WORK = /\b(boss|employer|company|office|job|fired?|dismiss\w*|terminat\w*|resign|maternity leave|paid leave|udyogam|naukri)\b|(ఉద్యోగ|కంపెనీ|ఆఫీస|బాస్|సెలవు|नौकरी|कंपनी|ऑफ़िस|ऑफिस|दफ़्तर|बॉस|अवकाश|छुट्टी)/i;
+const LOSES_JOB = /\b(fired?|firing|dismiss\w*|terminat\w*|resign|throw me out|remove me|lose my job|sack\w*)\b|(తీసేస|తీసివే|తొలగి|రాజీనామా|निकाल|हटा|इस्तीफ़ा|इस्तीफा)/i;
+const LIGHT = new Set<Concept>(['greeting', 'thanks', 'bot', 'offtopic', 'yes', 'no', 'now', 'past', 'night', 'food', 'panic', 'help']);
+/** The concept that the everyday line itself is about: unpaid wages (money, work), and plain sleeplessness (listed under low mood). */
+const ownTopic = (kind: string, k: Concept, word: string) =>
+  (kind === 'salary' && (k === 'money' || k === 'workplace')) || (kind === 'sleep' && k === 'sad' && /sle+p|ne+nd|nidh?ra|నిద్ర|नींद/i.test(word));
+/** She is telling something about her day, not asking: "my shoes are dirty", "my friend is upset with me". */
+const tellsSomething = (t: string) => t.trim().split(/\s+/).length >= 3 && !/\?/.test(t) && !isNewQuestion(t) && (/^[\x00-\x7f\u2018\u2019]*$/.test(t)
+  ? /^(oh |so |well |ok(ay)? |and |but |sakhi )*(my|our|i|i'?m|we|today|yesterday|this morning|last night|he|she|they)\b/i.test(t.trim()) && !/\b(want|need|know|wonder|looking for|tell me|should)\b/i.test(t)
+  : !/(ఏమి|ఏం|ఎలా|ఎక్కడ|ఎందుకు|ఎవరు|ఎంత|ఎప్పుడు|ఏది|కావాలి|చెప్ప|चाहिए|क्या|कैसे|कहाँ|कहां|क्यों|कौन|कितन|कब|बता)/.test(t));
+const tellsNews = (t: string) => tellsSomething(t) && !MAY_BE_SYMPTOM.test(t) && !QUESTION.test(t.replace(/\b(is|are|does|do|can)\b/gi, '')) && !ROM_Q.test(t);
+const HEALTH_UNSURE: Record<Lang, string> = {
+  en: "I don't have checked information on that, so I won't guess. Your ASHA worker, ANM or a doctor can tell you. If there is heavy bleeding, strong pain, high fever or fainting, go to a hospital now and call 108.",
+  te: 'దీని గురించి నా దగ్గర నిర్ధారించిన సమాచారం లేదు, అందుకే ఊహించి చెప్పను. మీ ASHA, ANM లేదా డాక్టర్‌ను అడగండి. ఎక్కువ రక్తస్రావం, తీవ్రమైన నొప్పి, ఎక్కువ జ్వరం లేదా స్పృహ తప్పడం ఉంటే వెంటనే ఆసుపత్రికి వెళ్ళి 108కి కాల్ చేయండి.',
+  hi: 'इसके बारे में मेरे पास जाँची हुई जानकारी नहीं है, इसलिए अंदाज़ा नहीं लगाऊँगी। अपनी आशा, एएनएम या डॉक्टर से पूछिए। ज़्यादा ख़ून बहना, तेज़ दर्द, तेज़ बुख़ार या बेहोशी हो तो तुरंत अस्पताल जाइए और 108 पर कॉल कीजिए।',
+};
+/** Short messages that lean on the previous answer: "what if they refuse", "and how long does it take?" */
+const LEANS_ON_LAST = /\b(it|that|this|they|them|he|she|then|and|also|what (if|about)|how long|where|there|more|else|again)\b|(అది|అప్పుడు|తర్వాత|ఇంకా|వాళ్ళు|यह|वह|वो|फिर|और|तब|उसके)/i;
 const uniq = <T>(a: T[]) => [...new Set(a)];
 
 const TOPIC_OF: Partial<Record<SakhiIntent, Topic[]>> = {
@@ -115,7 +161,7 @@ function routeIntent(text: string, c: Map<Concept, string>, words: number, trace
   if (has(c, 'offtopic') && !safetyish && PLACE_WORDS.test(text) && NEAR.test(text)) return r('outing', 'place near her');
   if (has(c, 'offtopic') && !safetyish) return r('out_of_scope', 'off-topic words');
   if (has(c, 'privacy') && q) return r('app_help', 'privacy question');
-  if (has(c, 'fake_call', 'disguise') || (has(c, 'sos_word', 'contacts', 'offline', 'app', 'walk', 'checkin') && q && !legalish)) return r('app_help', 'app words + question');
+  if (has(c, 'fake_call', 'disguise') || (has(c, 'sos_word', 'contacts', 'offline', 'app', 'walk', 'checkin') && q && !legalish && !(has(c, 'pregnant', 'baby') && !/\b(app|screen|track\w*|vault|feature)\b/i.test(text)))) return r('app_help', 'app words + question');
   if (has(c, 'digital_arrest', 'otp') || (has(c, 'scam') && !has(c, 'photo'))) return r('scam', 'scam words');
   if ((has(c, 'photo') && has(c, 'leak', 'online', 'money', 'deepfake')) || has(c, 'deepfake', 'cyber', 'hack')) return r('cyber', 'photos / online / hacked');
   if (has(c, 'workplace') && has(c, 'harass', 'touch', 'sexual', 'complaint', 'rights')) return r('workplace', 'workplace + harassment');
@@ -136,7 +182,7 @@ function routeIntent(text: string, c: Map<Concept, string>, words: number, trace
   if (has(c, 'scheme') && !has(c, 'bleeding', 'health', 'injury')) return r('scheme', 'scheme words (no symptom)');
   if (has(c, 'bleeding') || (has(c, 'pregnant', 'baby', 'child', 'health') && has(c, 'health', 'bleeding', 'pregnant', 'baby') && parseDangerSigns(text).red)) return r('health_danger', 'danger sign words');
   if (has(c, 'scheme') || (has(c, 'money') && has(c, 'pregnant', 'baby', 'child'))) return r('scheme', 'scheme words');
-  if (has(c, 'vaccine', 'food') || (has(c, 'pregnant', 'baby') && q)) return r('health_general', 'health question');
+  if (has(c, 'vaccine', 'food', 'health') || (has(c, 'pregnant', 'baby') && q)) return r('health_general', 'health question');
   if (/\b(nearest|near me|nearby|closest)\b|(దగ్గర|దగ్గరి|नज़दीक|नजदीक|पास में)/i.test(text) && (has(c, 'police', 'shelter') || /\b(hospital|phc|one stop|osc|centre|center)\b|(ఆసుపత్రి|अस्पताल)/i.test(text))) return r('help_point', 'nearest help');
   // everyday outings ("suggest some good places near me", "a cafe nearby"): the map searches real places
   if (!has(c, 'police', 'shelter', 'harass', 'touch', 'stalk', 'follow', 'fear', 'danger') && ((OUTING.test(text) && (NEAR.test(text) || PLACE_WORDS.test(text))) || (PLACE_WORDS.test(text) && NEAR.test(text)))) return r('outing', 'places / outing');
@@ -147,7 +193,9 @@ function routeIntent(text: string, c: Map<Concept, string>, words: number, trace
   const m = classifyIntent(text);
   if (m.p >= 0.5 && m.intent !== 'out_of_scope') {
     const map: Record<string, SakhiIntent> = { emergency_now: 'danger_check', legal_dv: 'dv', legal_workplace: 'workplace', legal_other: 'legal_other', scheme: 'scheme', health_danger: 'health_danger', health_general: 'health_general', scam: 'scam', safety_plan: 'safety_plan', help_point: 'help_point', greeting: 'greeting', mental_health: 'mental', cyber: 'cyber', child_safety: 'child', app_help: 'app_help', legal_process: 'legal_process', public_harassment: 'public' };
-    if (map[m.intent]) return r(map[m.intent], `model ${m.intent} p=${m.p.toFixed(2)}`);
+    // the small model alone once sent "my neighbour plays loud music" to child safety: a child has to be in the sentence
+    const noChild = m.intent === 'child_safety' && /^[\x00-\x7f\u2018\u2019]*$/.test(text) && !has(c, 'child', 'baby', 'child_marriage', 'sexual', 'touch') && !/\b(school|student|teacher|boy|girl|teen\w*|1[0-7]|years? old|niece|nephew|brother|sister)\b/i.test(text);
+    if (map[m.intent] && !noChild) return r(map[m.intent], `model ${m.intent} p=${m.p.toFixed(2)}`);
   }
   if (m.intent === 'out_of_scope' && m.p >= 0.6 && !has(c, 'rights', 'police', 'complaint')) return r('out_of_scope', `model out_of_scope p=${m.p.toFixed(2)}`);
   return r('legal_other', 'fallback: search the library');
@@ -173,7 +221,7 @@ export function turn(session: SakhiSession, message: string, opts: BrainOptions 
   // memory (session only; the app saves it only with her consent)
   if (opts.remember !== false) {
     const first = /\b(i am|i'm|im|i'm|main|nenu|naaku|my)\b|(నేను|నాకు|मैं|मेरी|मेरा)/i.test(raw);
-    if (first && has(c, 'pregnant')) s.memory = { ...s.memory, pregnant: true };
+    if (first && has(c, 'pregnant')) s.memory = { ...s.memory, pregnant: !NOT_EXPECTING.test(raw) };
     if (first && has(c, 'child', 'baby')) s.memory = { ...s.memory, hasChildren: true };
     s.memory = { ...s.memory, lang };
   }
@@ -216,8 +264,50 @@ export function turn(session: SakhiSession, message: string, opts: BrainOptions 
   if (urgency.level === 'now' && !reportsForOther && !input.flags.some((f) => f.startsWith('misuse_'))) return finish(dangerNow(base('danger_now'), lang, urgency, raw, false), null, 'safety');
 
   /* 2. a question Sakhi asked last turn */
+  // Everyday talk is only considered when nothing about the message looks like harm. "Stop", "something else" and a
+  // new question drop the pending question, so one topic never holds the conversation.
+  const calm = urgency.level === 'none' && !input.flags.length && !has(c, 'husband', 'inlaws', 'hit', 'harass', 'touch', 'sexual', 'follow', 'stalk', 'fear', 'danger', 'scam', 'photo', 'selfharm', 'bleeding', 'kill', 'weapon', 'locked');
+  const heardBefore = s.turns.filter((t) => t.role === 'sakhi').slice(-6).map((t) => t.text);
+  // a child has just gone missing: only the steps that help now, before any other topic can take the message
+  if (MISSING_CHILD.test(raw) && !NAMES_SCREEN.test(raw) && urgency.level !== 'now') {
+    trace.push('a child is missing → guide');
+    const m = library(base('child'), [{ chunk: chunkById('guide:missing-child')!, score: 20, parts: { bm25: 0, concept: 0, kw: 0, char: 0, prior: 0 } }], lang, 'help_point', opts, '', raw);
+    m.helplines = ['112', '1098'];
+    return finish(m, null, 'child');
+  }
+  if (calm && !session.pending && JUST_EXPECTING.test(raw)) { const r = base('smalltalk'); r.text = expecting[lang][NOT_EXPECTING.test(raw) ? 1 : 0]; trace.push('says she is / is not pregnant'); return finish(r, null, 'health'); }
+  // news about a pregnancy or a child ("I am 5 months pregnant", "my baby is sleeping", "my son started school"). The small
+  // danger-sign model alone answered these with bleeding and fits; with no symptom named she gets a kind reply and the signs to know
+  if (calm && !session.pending && has(c, 'pregnant', 'baby', 'child') && [...c.keys()].every((k) => LIGHT.has(k) || k === 'pregnant' || k === 'baby' || k === 'child' || k === 'third_party') && tellsNews(raw) && !AT_WORK.test(raw)
+    // the word list is complete enough only for English: in Telugu and Hindi any warning from the model stands
+    && (lang === 'en' || !has(c, 'pregnant', 'baby') || !parseDangerSigns(raw).red)) {
+    const r = base('smalltalk');
+    const body = has(c, 'pregnant', 'baby');
+    r.text = body ? EXPECT_NEWS[lang] : listening(lang, heardBefore);
+    r.helplines = body ? ['108'] : [];
+    trace.push('news about a pregnancy or child, no symptom named');
+    return finish(r, null, body ? 'health' : s.lastTopic);
+  }
+  // pregnancy and her job: the Maternity Benefit Act answers ("can my boss fire me because I'm pregnant")
+  if (calm && EXPECTING.test(raw) && AT_WORK.test(raw)) {
+    const m = matchRightsQuestion(raw, { category: 'maternity_benefit', minConfidence: 0.2 });
+    const item = LOSES_JOB.test(raw) ? RIGHTS_QA.find((x) => x.id === 'mb-03') : m.confident ? m.best : null;
+    if (item) {
+      const r = base('workplace');
+      r.text = item.answer[lang]; r.speech = r.text; r.helplines = ['15100'];
+      r.citations = [{ id: `rights:${item.id}`, cite: item.legalProvision, title: item.question[lang], link: item.source, verified: false }]; // no date: nobody has recorded checking these entries against the Act
+      r.review = 'Legal summary — needs lawyer review. Not legal advice.';
+      trace.push(`maternity rights ${item.id}`);
+      return finish(r, null, 'workplace');
+    }
+  }
+  const said = calm ? everyday(raw, lang, heardBefore, new Date(now())) : null;
+  const chat = said?.kind === 'lost' && s.lastTopic ? null : said;
+  const chatReply = () => { const r = base('smalltalk'); r.text = chat!.text; r.chips = chat!.kind === 'stop' || chat!.kind === 'change_topic' ? CHIPS.start[lang] : []; trace.push(`everyday ${chat!.kind}`); return finish(r, null, chat!.kind === 'stop' || chat!.kind === 'change_topic' ? null : s.lastTopic); };
   const p = session.pending;
-  if (p) {
+  const movedOn = !!p && calm && (isStop(raw) || (isNewQuestion(raw) && !answerOf(raw)) || (!!chat && !answerOf(raw)));
+  if (p && movedOn && isStop(raw) && chat && p.kind !== 'danger_check' && p.kind !== 'crisis' && p.kind !== 'guide') return chatReply();
+  if (p && !(movedOn && p.kind !== 'danger_check' && p.kind !== 'crisis' && p.kind !== 'guide')) {
     const a = words <= 5 ? answerOf(raw) : null;
     if (p.kind === 'danger_check') {
       if (a === 'yes') return finish(dangerNow(base('danger_now'), lang, { ...urgency, level: 'now', kind: 'safety', reasons: ['she said yes'] }, p.text, true), null, 'safety');
@@ -284,6 +374,8 @@ export function turn(session: SakhiSession, message: string, opts: BrainOptions 
   }
   if (input.flags.includes('abusive_user') && c.size <= 1) { const r = base('abusive'); r.text = say('abusive', lang); r.chips = CHIPS.start[lang]; return finish(r); }
 
+  if (chat && (chat.kind === 'math' || ((chat.kind === 'time' || chat.kind === 'date') && c.size === 0))) return chatReply();
+
   /* 4b. the app guide: "help me set up my safety" and "open my trusted contacts" (never during danger) */
   if (urgency.level !== 'now' && SETUP_REQUEST.test(raw)) {
     trace.push('guided setup: step 1');
@@ -316,6 +408,9 @@ export function turn(session: SakhiSession, message: string, opts: BrainOptions 
     return finish(r, { kind: 'danger_check', text: raw }, 'safety');
   }
 
+  /* 4c. everyday talk ("how are you", "tell me a joke", "let's talk about something else") */
+  if (chat && !(fm && fm.score >= 6 && HOW_QUESTION.test(raw) && chat.kind !== 'math') && ([...c.keys()].every((k) => LIGHT.has(k) || ownTopic(chat.kind, k, c.get(k) ?? '')) || (chat.kind === 'bad_day' && !has(c, 'sad')))) return chatReply();
+
   /* 5. intent → skill */
   const intent = routeIntent(raw, c, words, trace);
   const nameUse = Boolean(fm && fm.score >= 6 && USE_Q.test(raw) && !GUIDE_HARD_NEVER.has(intent));
@@ -343,7 +438,9 @@ export function turn(session: SakhiSession, message: string, opts: BrainOptions 
     case 'greeting': r.text = say('greeting', lang); r.chips = CHIPS.start[lang]; return finish(r);
     case 'thanks': r.text = say('thanks', lang); r.chips = CHIPS.start[lang]; return finish(r);
     case 'bot': r.text = say('bot', lang); r.helplines = ['181']; r.chips = CHIPS.start[lang]; return finish(r);
-    case 'out_of_scope': r.text = prefix + say('out_of_scope', lang); r.chips = CHIPS.start[lang]; return finish(r);
+    case 'out_of_scope':
+      if (calm && tellsSomething(raw) && [...c.keys()].every((k) => LIGHT.has(k) || k === 'third_party')) { r.intent = 'smalltalk'; r.text = listening(lang, heardBefore); trace.push('telling, not asking → listening'); return finish(r, null); }
+      r.text = prefix + say('out_of_scope', lang); r.chips = CHIPS.start[lang]; return finish(r);
     case 'scam': {
       const sc0 = classifyScam(raw);
       // the lexicon is multilingual: a Telugu / Hindi "digital arrest" message is a scam even if the model is unsure
@@ -412,23 +509,40 @@ export function turn(session: SakhiSession, message: string, opts: BrainOptions 
     }
     default: {
       // library answer (dv, workplace, public, cyber, legal_process, legal_other, child, mental, health_general, app_help)
-      const topics = uniq([...(TOPIC_OF[intent] ?? []), ...(s.lastTopic && words <= 8 ? [s.lastTopic] : [])]);
+      const followUp = words <= 8 && LEANS_ON_LAST.test(raw) && [...c.keys()].every((k) => LIGHT.has(k) || k === 'refused');
+      const topics = uniq([...(TOPIC_OF[intent] ?? []), ...(followUp && s.lastTopic ? [s.lastTopic] : [])]);
       let hits = search(raw, { topics, k: 4 });
+      // advice about the weeks after childbirth only when a birth or a baby is part of the conversation
+      const birth = has(c, 'baby', 'pregnant') || !!s.memory.pregnant || AFTER_BIRTH.test(raw);
+      if (intent === 'mental' && !birth) hits = hits.filter((h) => h.chunk.id !== 'guide:postpartum');
       if (intent === 'app_help') hits = hits.filter((h) => h.chunk.kind === 'app').concat(hits.filter((h) => h.chunk.kind !== 'app')).slice(0, 3);
       else if (hits.some((h) => h.chunk.kind !== 'app')) hits = hits.filter((h) => h.chunk.kind !== 'app' || h.chunk.topic === 'health');
+      // pregnancy and newborn warning signs only when a pregnancy, a baby or a symptom is in the conversation: they once
+      // came back for "my salary is not paid" (Telugu) and "I can't sleep" (Hindi)
+      if (!AFTER_BIRTH.test(raw) && !has(c, 'pregnant', 'baby', 'child', 'bleeding', 'health', 'injury', 'vaccine')) hits = hits.filter((h) => !/^health:[pn]-/.test(h.chunk.id));
+      // a health question is answered from health entries only, never from a law that shares a word with it
+      if (intent === 'health_general') {
+        hits = hits.filter((h) => h.chunk.topic === 'health' || h.chunk.topic === 'mental');
+        if (!hits.length) { const r2 = base('health_general'); r2.text = HEALTH_UNSURE[lang]; trace.push('no checked health entry'); return finish(r2, null, 'health'); }
+      }
+      // The fallback search had no topic to go on. One shared everyday word ("lost", "first", "job") is not an answer.
+      if (intent === 'legal_other' && [...c.keys()].every((k) => LIGHT.has(k) || k === 'third_party') && info.script === 'latin' && !LEGAL_REF.test(raw)) if (!isNewQuestion(raw)) hits = hits.filter((h) => sharedWords(raw, h.chunk) >= 2);
       if (!hits.length) {
+        // she told something rather than asked: keep the conversation going instead of refusing
+        if (calm && ((c.size === 0 && !isNewQuestion(raw) && !QUESTION.test(raw) && !ROM_Q.test(raw)) || (tellsSomething(raw) && [...c.keys()].every((k) => LIGHT.has(k) || k === 'third_party')))) { const r2 = base('smalltalk'); r2.text = listening(lang, heardBefore); trace.push('nothing to look up → listening'); return finish(r2, null); }
         const nr = base(intent === 'legal_other' ? 'not_sure' : intent);
         nr.text = prefix + (intent === 'legal_other' && !has(c, 'rights', 'police', 'complaint', 'court', 'lawyer') && c.size === 0 ? say('out_of_scope', lang) : say('not_sure', lang));
         nr.intent = nr.text.includes(say('out_of_scope', lang)) ? 'out_of_scope' : 'not_sure';
-        nr.helplines = nr.intent === 'not_sure' ? ['181', '15100'] : []; nr.chips = CHIPS[CHIP_SET[nr.intent] ?? 'start'][lang];
+        nr.helplines = intent === 'mental' ? ['14416', '181'] : nr.intent === 'not_sure' ? ['181', '15100'] : []; nr.chips = CHIPS[CHIP_SET[nr.intent] ?? 'start'][lang];
         trace.push('no grounded chunk → not sure');
         return finish(nr, null);
       }
       // the best match is an app-guide entry: answer as the guide does (what · where · steps · Open), same citations
       if (intent === 'app_help' && hits[0].chunk.id.startsWith('guide:')) { const gf = featureById(hits[0].chunk.id.slice(6)); if (gf) return finish(guideReply(base('app_help'), gf, lang, 'explain', c), null, 'app'); }
       // prefer something new in a follow-up
-      if (hits.length > 1 && session.lastCited.includes(hits[0].chunk.id)) hits = [...hits.slice(1), hits[0]];
-      const out = library(r, hits, lang, intent, opts, prefix + third, raw);
+      if (followUp && hits.length > 1 && session.lastCited.includes(hits[0].chunk.id)) hits = [...hits.slice(1), hits[0]];
+      const said = session.turns.filter((t) => t.role === 'sakhi').slice(-4).map((t) => t.text).join(' ');
+      const out = library(r, hits, lang, intent, opts, prefix + third, raw, said);
       return finish(out, null, hits[0].chunk.topic);
     }
   }
@@ -453,6 +567,14 @@ function outingCategory(raw: string): 'cafe' | 'restaurant' | 'cinema' | 'park' 
   return 'cafe';
 }
 const GUIDE_OK: ReadonlySet<SakhiIntent> = new Set(['app_help', 'not_sure', 'out_of_scope', 'greeting', 'thanks', 'bot', 'health_general', 'child', 'help_point', 'legal_other']);
+const KIN = String.raw`(?:\d+[- ]?(?:years?|yrs?|months?)[- ]?old|child(?:ren)?|kids?|sons?|daughters?|baby|boy|girl|toddler|papa|babu|pilla|bachch?[ai]|beta|beti)`;
+const MISSING_CHILD = new RegExp(String.raw`\b(?:lost|missing|can'?t find|cannot find|can not find|separated from|disappeared)\b.{0,25}\b${KIN}\b(?! (?:phone|bag|marriage|certificate|card))|\b(?:my|our|a|the|maa|mera|meri)\s+(?:little |small |young )?${KIN}\b.{0,20}\b(?:is|has|got|went|gone|went)?\s*(?:lost|missing|disappeared|tappipoy\w*|kanipinchatledu|kho gay[ai]|nahi mil rah[ai])\b(?! (?:her|his|their|the|a)\b)|(?:పాప|బాబు|పిల్ల|కూతురు|కొడుకు|అమ్మాయి|అబ్బాయి).{0,20}(?:తప్పిపో|కనిపించడం లేదు|కనిపించట్లేదు|కనపడట్లేదు)|(?:बच्च|बेट|लड़क).{0,20}(?:खो गय|खो गई|गुम हो|नहीं मिल रह|लापता)`, 'i');
+const NAMES_SCREEN = /\b(open|assistance|screen|page|feature|use)\b|(తెరువు|తెరవండి|సహాయం ఎలా|खोलो|खोलें|सहायता)/i; // "open Missing Child Assistance"
+const COMMON = new Set('about after again also because been before being could does doing dont every first from good have here into just know like lost made make many more most much need only over people please really said same should some someone something still take tell than that their them then there these they thing this those time today very want were what when where which while will with would your'.split(' '));
+const sharedWords = (q: string, k: { title: Record<Lang, string>; say: Record<Lang, string>; kw?: string }): number => {
+  const text = ` ${`${k.title.en} ${k.say.en} ${k.kw ?? ''}`.toLowerCase().replace(/[^a-z0-9]+/g, ' ')} `;
+  return new Set(q.toLowerCase().replace(/[^a-z0-9]+/g, ' ').split(' ').filter((w) => w.length >= 3 && !COMMON.has(w) && text.includes(` ${w.replace(/(ies|es|s)$/, '')}`))).size;
+};
 /** a question about a law ("section 74 of BNS") stays a law question even when it names the Legal Library */
 const LEGAL_REF = /\b(section|sec|bns|bnss|bsa|ipc|crpc|pocso|act|article|law|laws|court)\b|\d{2,}|(సెక్షన్|చట్టం|धारा|क़ानून|कानून)/i;
 const FOLLOW_UP = /\b(it|this|that|them|there|its)\b|(దాన్ని|దానిని|అది|इसे|उसे|इसको|उसको)/i;
@@ -490,7 +612,7 @@ const GUIDE_TEXT = {
 const SETUP_WHY: Record<(typeof SETUP)[number], Record<Lang, string>> = {
   contacts: L3('First, trusted contacts: they are who your SOS reaches. Add at least two people.', 'మొదట నమ్మకమైన కాంటాక్టులు: మీ SOS వీళ్లకే వెళ్తుంది. కనీసం ఇద్దరిని జోడించండి.', 'पहले भरोसेमंद संपर्क: आपका SOS इन्हीं तक पहुँचता है। कम से कम दो लोग जोड़ें।'),
   permissions: L3('Next, permissions: location lets your SOS say where you are, and notifications let the app check on you.', 'తర్వాత అనుమతులు: లొకేషన్ వల్ల SOS మీరు ఎక్కడ ఉన్నారో చెబుతుంది, నోటిఫికేషన్ల వల్ల యాప్ మిమ్మల్ని అడగగలదు.', 'फिर अनुमतियाँ: लोकेशन से SOS बताता है कि आप कहाँ हैं, और सूचनाओं से ऐप आपका हाल पूछ सकता है।'),
-  sos: L3('Now practise once: in demo mode, hold the SOS button for 3 seconds. Nothing is sent to anyone; you see exactly what would happen, then cancel with your PIN.', 'ఇప్పుడు ఒకసారి అభ్యాసం: డెమో మోడ్‌లో SOS బటన్‌ను 3 సెకన్లు నొక్కండి. ఎవరికీ ఏదీ వెళ్లదు; ఏమి జరుగుతుందో చూసి, PINతో రద్దు చేయండి.', 'अब एक बार अभ्यास: डेमो मोड में SOS बटन 3 सेकंड दबाएँ। किसी को कुछ नहीं जाता; क्या होगा देखें, फिर PIN से रद्द करें।'),
+  sos: L3('Now practise once: open Protect, then SOS, and tap “Practice”. Nothing is sent to anyone; you see exactly what would happen, then cancel with your PIN.', 'ఇప్పుడు ఒకసారి ప్రాక్టీస్ చేయండి: రక్షణ → SOS తెరిచి “ప్రాక్టీస్” నొక్కండి. ఎవరికీ ఏదీ వెళ్లదు; ఏమి జరుగుతుందో చూసి, మీ PINతో ఆపండి.', 'अब एक बार अभ्यास करें: सुरक्षा → SOS खोलकर “अभ्यास” दबाएँ। किसी को कुछ नहीं भेजा जाता; देखिए क्या होता है, फिर अपने PIN से रोकिए।'),
   downloads: L3('Last, download your area\'s map so the map and help points work without internet.', 'చివరగా, మీ ప్రాంతం మ్యాప్ డౌన్‌లోడ్ చేయండి, ఇంటర్నెట్ లేకుండా మ్యాప్ పనిచేస్తుంది.', 'आख़िर में, अपने इलाक़े का मैप डाउनलोड करें ताकि बिना इंटरनेट मैप चले।'),
 };
 const fill = (t: string, v: Record<string, string | number>) => t.replace(/\{(\w+)\}/g, (_, k) => String(v[k] ?? ''));
@@ -554,11 +676,14 @@ function dangerNow(r: SakhiReply, lang: Lang, u: Urgency, text: string, confirme
   return r;
 }
 
-function library(r: SakhiReply, hits: Hit[], lang: Lang, intent: SakhiIntent, opts: BrainOptions, lead: string, question = ''): SakhiReply {
+function library(r: SakhiReply, hits: Hit[], lang: Lang, intent: SakhiIntent, opts: BrainOptions, lead: string, question = '', said = ''): SakhiReply {
   const qc = concepts(question);
   const chunks = hits.map((h) => h.chunk);
   const top = chunks.slice(0, chunks[0].kind === 'app' || chunks[0].kind === 'scheme' ? 1 : 2);
-  const opener = OPENER[intent] && top[0].kind !== 'app' ? `${say(OPENER[intent]!, lang)} ` : '';
+  // comfort words belong to something that happened to her, not to "tell me about the dowry law"; and never twice in a row
+  const infoOnly = isNewQuestion(question) && !/\b(i|i'm|me|my|mine|us|our|she|her|he|him|his)\b|(నా|నన్ను|నాకు|మా|मुझे|मेरे|मेरी|मेरा|हमारे)/i.test(question.replace(/\btell me\b|\b(do|can|should|am) i\b/gi, ''));
+  const line = OPENER[intent] ? say(OPENER[intent]!, lang) : '';
+  const opener = line && top[0].kind !== 'app' && !said.includes(line) && !(infoOnly && intent !== 'mental') ? `${line} ` : '';
   const body = top.map((k) => k.say[lang] || k.say.en);
   const offer = offerFor(intent, top[0], lang);
   let text = `${lead}${opener}${body.join('\n\n')}${offer ? `\n\n${offer.line}` : ''}`.trim();

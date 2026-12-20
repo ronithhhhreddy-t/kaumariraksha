@@ -1,49 +1,62 @@
-// Nearby Help Points and Safe Spaces (one screen, two filters — no second map). Sorted by distance from her
-// position; every row says whether the pin is verified or an approximate demo pin, and where it came from.
-import { useEffect, useMemo, useState } from 'react';
-import { ScrollView } from 'react-native';
-import { useLocalSearchParams, useRouter } from 'expo-router';
-import { data, haversine, formatDistance, type Fix } from '@mother/core';
+// Nearby help for where she really is: hospitals, police stations and pharmacies (src/map/near-help.ts). Sorted by
+// distance, with the source, and from the phone's saved copy when there is no internet. "Safe spaces" is the same list
+// without the police filter in front: places with people around, where she can wait.
+import { useEffect, useState } from 'react';
+import { ScrollView, Linking } from 'react-native';
+import { useLocalSearchParams } from 'expo-router';
+import { formatDistance, type Fix } from '@mother/core';
 import { Card, T, Row, Button } from '../../../src/ui';
 import { Page, Line, Pill, Note, Divider, useDial } from '../../../src/nav/kit';
-import { currentFix } from '../../../src/platform/location';
+import { quickFix } from '../../../src/platform/location';
+import { useNearHelp, type HelpKind } from '../../../src/map/near-help';
 import { useT } from '../../../src/theme';
 
-type HP = { id: string; type: string; name: { en: string; te: string; hi: string }; lat: number; lng: number; staffed24x7?: boolean; hours?: string; verified?: boolean | string; source?: string; phone?: string };
-const ICON: Record<string, 'shield.fill' | 'heart.fill' | 'house.fill' | 'cross.case.fill' | 'building.2.fill' | 'antenna.radiowaves.left.and.right' | 'storefront.fill' | 'lifepreserver.fill'> =
-  { police: 'shield.fill', osc: 'heart.fill', shelter: 'house.fill', phc: 'cross.case.fill', anganwadi: 'building.2.fill', checkpost: 'antenna.radiowaves.left.and.right', safe: 'storefront.fill', relief: 'lifepreserver.fill' };
+const ICON = { hospital: 'cross.case.fill', police: 'shield.fill', pharmacy: 'pills.fill', other: 'heart.fill' } as const;
 
 export default function Places() {
   const params = useLocalSearchParams<{ type?: string }>();
-  const router = useRouter();
-  const { tr, L } = useT();
+  const { tr } = useT();
   const dial = useDial();
   const [fix, setFix] = useState<Fix | null>(null);
-  const [type, setType] = useState<string>(params.type ?? 'all');
-  useEffect(() => { currentFix(4000).then(setFix).catch(() => {}); }, []);
-  const types = data.HP_TYPES as Record<string, { label: { en: string; te: string; hi: string } }>;
-  const rows = useMemo(() => (data.HELP_POINTS as HP[]).filter((p) => type === 'all' || p.type === type)
-    .map((p) => ({ p, d: fix ? haversine(fix, p) : NaN })).sort((a, b) => (a.d || 0) - (b.d || 0)), [type, fix]);
+  const [state, setState] = useState<'looking' | 'ok' | 'none'>('looking');
+  const [kind, setKind] = useState<HelpKind | 'all'>(params.type === 'police' ? 'police' : params.type === 'phc' || params.type === 'hospital' ? 'hospital' : 'all');
+  const locate = () => { setState('looking'); quickFix((f) => { setFix(f); setState(f ? 'ok' : 'none'); }).catch(() => setState('none')); };
+  useEffect(locate, []);
+  const help = useNearHelp(fix);
+  const label: Record<HelpKind | 'all', string> = {
+    all: tr('All', 'అన్నీ', 'सभी'), hospital: tr('Hospitals', 'ఆసుపత్రులు', 'अस्पताल'), police: tr('Police', 'పోలీస్', 'पुलिस'),
+    pharmacy: tr('Pharmacies', 'ఫార్మసీలు', 'फ़ार्मेसी'), other: tr('Women’s centres', 'మహిళా కేంద్రాలు', 'महिला केंद्र'),
+  };
+  const rows = help.places.filter((p) => kind === 'all' || p.kind === kind).slice(0, 40);
   const safeOnly = params.type === 'safe';
+  const open = (p: { lat: number; lng: number; name: string }) => Linking.openURL(`https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}`).catch(() => {});
   return (
-    <Page title={safeOnly ? tr('Safe Spaces', 'సురక్షిత ప్రదేశాలు', 'सुरक्षित स्थान') : tr('Nearby Help Points', 'దగ్గరి సహాయ కేంద్రాలు', 'पास के सहायता केंद्र')}
-      intro={safeOnly ? tr('Shops, pharmacies and hospitals open 24×7 where you can wait safely.', '24×7 తెరిచి ఉండే షాపులు, ఫార్మసీలు — సురక్షితంగా వేచి ఉండవచ్చు.', '24×7 खुली दुकानें, फ़ार्मेसी — जहाँ सुरक्षित रुक सकती हैं।') : undefined}>
+    <Page title={safeOnly ? tr('Safe Spaces', 'సురక్షిత ప్రదేశాలు', 'सुरक्षित स्थान') : tr('Nearby Help', 'దగ్గరి సహాయం', 'पास की मदद')}
+      intro={safeOnly ? tr('Places near you with staff and people around, where you can wait.', 'సిబ్బంది, జనం ఉండే దగ్గరి ప్రదేశాలు; అక్కడ వేచి ఉండవచ్చు.', 'आपके पास की ऐसी जगहें जहाँ स्टाफ़ और लोग होते हैं, जहाँ आप रुक सकती हैं।')
+        : tr('Hospitals, police and pharmacies around where you are now.', 'మీరు ఇప్పుడు ఉన్న చోటు చుట్టూ ఆసుపత్రులు, పోలీస్, ఫార్మసీలు.', 'आप अभी जहाँ हैं, उसके आसपास के अस्पताल, पुलिस और फ़ार्मेसी।')}>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
-        {['all', ...Object.keys(types)].map((k) => <Button key={k} small kind={type === k ? 'primary' : 'soft'} title={k === 'all' ? tr('All', 'అన్నీ', 'सभी') : L(types[k].label)} onPress={() => setType(k)} />)}
+        {(['all', 'hospital', 'police', 'pharmacy', 'other'] as const).map((k) => <Button key={k} small kind={kind === k ? 'primary' : 'soft'} title={label[k]} onPress={() => setKind(k)} />)}
       </ScrollView>
-      {fix?.demo ? <Note icon="location" text={tr('Distances use the simulated demo location (Visakhapatnam).', 'దూరాలు డెమో స్థానం ఆధారంగా.', 'दूरी डेमो स्थान से है।')} /> : null}
+      {state === 'none' ? (
+        <Card>
+          <T>{tr('Your phone has not given a position yet. Turn on Location, allow it for MOTHER:001, and try again.', 'మీ ఫోన్ ఇంకా స్థానం ఇవ్వలేదు. లొకేషన్ ఆన్ చేసి, MOTHER:001కి అనుమతించి, మళ్లీ ప్రయత్నించండి.', 'फ़ोन ने अभी लोकेशन नहीं दी। लोकेशन चालू करें, MOTHER:001 को अनुमति दें और फिर कोशिश करें।')}</T>
+          <Button small kind="soft" title={tr('Try again', 'మళ్లీ ప్రయత్నించు', 'फिर कोशिश करें')} onPress={locate} />
+        </Card>
+      ) : null}
+      {help.from === 'saved' && !help.loading ? <Note icon="arrow.down.circle" text={tr(`Saved on this phone ${help.at ? new Date(help.at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }) : ''}. Distances are from where you are now.`, 'ఈ ఫోన్‌లో సేవ్ చేసినవి. దూరాలు మీరు ఇప్పుడు ఉన్న చోటు నుండి.', 'इस फ़ोन पर सेव की हुई सूची। दूरी आपकी अभी की जगह से है।')} /> : null}
       <Card>
-        {rows.length ? rows.map(({ p, d }, i) => (
+        {rows.length ? rows.map((p, i) => (
           <Row key={p.id} style={{ flexDirection: 'column', alignItems: 'stretch', gap: 0 }}>
             {i ? <Divider /> : null}
-            <Line icon={ICON[p.type] ?? 'mappin'} title={L(p.name)} sub={[Number.isFinite(d) ? formatDistance(d) : null, p.staffed24x7 ? '24×7' : p.hours, L(types[p.type]?.label ?? { en: p.type, te: p.type, hi: p.type })].filter(Boolean).join(' · ')}
-              right={<Pill tone={p.verified === true ? 'ok' : 'warn'} text={p.verified === true ? tr('Verified', 'ధృవీకరించబడింది', 'सत्यापित') : tr('Unverified', 'ధృవీకరించలేదు', 'असत्यापित')} />}
-              onPress={() => router.push(`/(tabs)/map?q=${encodeURIComponent(p.name.en)}` as never)} />
-            {p.phone ? <Button small kind="soft" icon="phone.fill" title={p.phone} onPress={() => dial(p.phone!, L(p.name))} /> : null}
+            <Line icon={ICON[p.kind]} title={p.name} sub={[formatDistance(p.dist), p.hours, p.address].filter(Boolean).join(' · ')} right={p.verified ? <Pill tone="ok" text={tr('Verified', 'ధృవీకరించబడింది', 'सत्यापित')} /> : undefined} onPress={() => open(p)} />
+            {p.phone ? <Button small kind="soft" icon="phone.fill" title={p.phone} onPress={() => dial(p.phone!, p.name)} /> : null}
           </Row>
-        )) : <T muted>{tr('Nothing of this kind in the offline pack.', 'ఈ రకం ఏదీ లేదు.', 'इस तरह का कुछ नहीं।')}</T>}
+        )) : <T muted>{state === 'looking' || help.loading ? tr('Looking around you…', 'మీ చుట్టూ వెతుకుతోంది…', 'आपके आसपास खोज रहे हैं…')
+          : help.problem && help.problem !== 'nothing_found' ? tr('Places could not be loaded, and none are saved for this area yet. Connect to the internet once and they stay on your phone. In danger, call 112.', 'ప్రదేశాలు లోడ్ కాలేదు, ఈ ప్రాంతానికి ఏవీ సేవ్ కాలేదు. ఒకసారి ఇంటర్నెట్‌కు కనెక్ట్ అయితే ఫోన్‌లో ఉంటాయి. ప్రమాదంలో 112కి కాల్ చేయండి.', 'जगहें लोड नहीं हुईं और इस इलाके की कोई सेव नहीं है। एक बार इंटरनेट से जुड़ें, फिर वे फ़ोन पर रहेंगी। खतरे में 112 पर कॉल करें।')
+            : tr('Nothing of this kind found near you.', 'మీ దగ్గర ఇలాంటివి కనబడలేదు.', 'आपके पास ऐसा कुछ नहीं मिला।')}</T>}
       </Card>
-      <Note text={tr('Most pins are approximate demo locations and are marked “Unverified” until a field check confirms them. Source for each place is kept with the data pack.', 'చాలా పిన్‌లు అంచనా డెమో స్థానాలు — క్షేత్ర తనిఖీ తర్వాతే “ధృవీకరించబడింది”.', 'ज़्यादातर पिन अनुमानित डेमो स्थान हैं — फ़ील्ड जाँच के बाद ही “सत्यापित”।')} />
+      {fix && !help.loading ? <Button small kind="ghost" icon="arrow.clockwise" title={tr('Look again', 'మళ్లీ వెతుకు', 'फिर खोजें')} onPress={help.refresh} /> : null}
+      <Note text={`${tr('Call before you go: opening hours are shown only when the map source has them.', 'వెళ్ళే ముందు కాల్ చేయండి: మ్యాప్‌లో ఉంటేనే సమయాలు చూపిస్తాం.', 'जाने से पहले कॉल करें: समय तभी दिखता है जब मैप में हो।')}${help.attribution ? ` ${help.attribution}` : ''}`} />
     </Page>
   );
 }

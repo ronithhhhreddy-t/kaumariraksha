@@ -1,21 +1,42 @@
 {
-  "version": 2,
   "skills": {
+    "apple-design": {
+      "commit": "eb3fb3a0dccdd957c53a48a28c258cd9163d942b",
+      "computedHash": "054e914f07d0c3fbb9a0d02fdfb0672780b0384c5fee19643d96ab1aa45edb51",
+      "skillPath": "SKILL.md",
+      "source": "dickwu/apple-design-skill",
+      "sourceType": "github"
+    },
+    "open-code-review": {
+      "commit": "0ec4f613d66e1d291b7d424f154235bebafc58bb",
+      "computedHash": "915b00768756f219144279cfa135f775ba66f78c0705387af0423485c7eaeaad",
+      "skillPath": "skills/open-code-review/SKILL.md",
+      "source": "alibaba/open-code-review",
+      "sourceType": "github"
+    },
+    "open-code-review-delegate": {
+      "commit": "0ec4f613d66e1d291b7d424f154235bebafc58bb",
+      "computedHash": "d3e445be2d49015039f3f03a304baa2816f6d8ed83afff635e240b0ba8b68861",
+      "skillPath": "skills/open-code-review-delegate/SKILL.md",
+      "source": "alibaba/open-code-review",
+      "sourceType": "github"
+    },
     "supabase": {
-      "source": "supabase/agent-skills",
       "commit": "c9be0e931b7930f7d02126d04774d904c381e7d7",
-      "sourceType": "github",
-      "skillPath": "skills/supabase/SKILL.md",
       "computedHash": "2fbff32fd63b7d31585cacf0ed43e5bf8d05dd20d6c0c751d256cb967a00eec1",
-      "installMode": "copy"
+      "installMode": "copy",
+      "skillPath": "skills/supabase/SKILL.md",
+      "source": "supabase/agent-skills",
+      "sourceType": "github"
     },
     "supabase-postgres-best-practices": {
-      "source": "supabase/agent-skills",
       "commit": "c9be0e931b7930f7d02126d04774d904c381e7d7",
-      "sourceType": "github",
-      "skillPath": "skills/supabase-postgres-best-practices/SKILL.md",
       "computedHash": "3eb972c2d7c818e544e35cc33ea8d7147d4d78ae08142ef40037b0fbac7a2505",
-      "installMode": "copy"
+      "installMode": "copy",
+      "skillPath": "skills/supabase-postgres-best-practices/SKILL.md",
+      "source": "supabase/agent-skills",
+      "sourceType": "github"
     }
-  }
+  },
+  "version": 2
 }

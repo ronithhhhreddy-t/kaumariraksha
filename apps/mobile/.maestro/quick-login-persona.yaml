@@ -1,0 +1,60 @@
+# Quick Login end to end for ONE persona, on a STAGING build (MOTHER_BUILD=staging).
+# Proves a real Supabase identity: the Test session card reads the user id from the session and the profile and
+# contacts live from the server (RLS). Run through scripts/quick-login-e2e.sh, which passes:
+#   PERSONA (display name)  PID (persona id)  EMAIL  UID8 (first 8 chars of the expected auth user id)
+#   LANG  CONTACTS (number of her trusted contacts on the server)
+# The app never types a password here: the staging build signs in with its own test credentials.
+appId: in.mother001.app
+name: Quick Login · ${PERSONA}
+---
+- launchApp:
+    stopApp: true
+- runFlow: _open-account.yaml
+- runFlow:                 # a session left by an earlier run is signed out first
+    when:
+      visible: "Test session"
+    commands:
+      - scrollUntilVisible:
+          element: "Sign out|సైన్ అవుట్|साइन आउट"
+          centerElement: true   # not under the floating SOS bar
+      - tapOn: "Sign out|సైన్ అవుట్|साइन आउट"
+- scrollUntilVisible:       # back to the top after a sign-out further down
+    element: "Quick Login.*"
+    direction: UP
+    timeout: 10000
+- tapOn: "Quick Login.*"             # accessible name: "Quick Login, test accounts, staging build only"
+- tapOn: "${PERSONA}\\. .*"          # accessible name: "<name>. <scenario>"
+- scrollUntilVisible:     # on a tall list the button can sit under the floating SOS bar and the tab bar
+    element: "Sign in as ${PERSONA}"
+    centerElement: true
+- tapOn: "Sign in as ${PERSONA}"
+- extendedWaitUntil:       # signed in → the app leaves Your account for the persona's screen
+    notVisible: "Quick Login / Test Accounts"
+    timeout: 20000
+- runFlow: _open-account.yaml
+- extendedWaitUntil:
+    visible: "Server contacts .*"
+    timeout: 15000
+- assertVisible: "User ID ${UID8}"
+- assertVisible: "${EMAIL} · persona ${PID}"
+- assertVisible: "Server profile ${PERSONA} · ${LANG} · SOS .*"
+- assertVisible: "Server contacts ${CONTACTS}.*"
+- takeScreenshot: ql-${PID}-signed-in
+# restart: the session must come back from the Keychain, same identity
+- stopApp
+- launchApp
+- runFlow: _open-account.yaml
+- extendedWaitUntil:
+    visible: "User ID ${UID8}"
+    timeout: 15000
+- takeScreenshot: ql-${PID}-after-restart
+# sign out: back to the Quick Login panel, no session
+- scrollUntilVisible:
+    element: "Sign out|సైన్ అవుట్|साइन आउट"
+    centerElement: true
+- tapOn: "Sign out|సైన్ అవుట్|साइन आउट"
+- scrollUntilVisible:     # the page is still scrolled down to where Sign out was
+    element: "Quick Login.*"
+    direction: UP
+    timeout: 10000
+- assertNotVisible: "Test session"

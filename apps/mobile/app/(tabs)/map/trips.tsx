@@ -39,6 +39,14 @@ export default function Trips() {
         <Row><T w="bold" style={{ flex: 1 }}>{tr('Arrival timer', 'చేరిక టైమర్', 'पहुँच टाइमर')}</T><Pill tone={running ? 'ok' : 'muted'} text={running ? tr('Running', 'నడుస్తోంది', 'चल रहा') : tr('Not running', 'లేదు', 'बंद')} /></Row>
         <T v="small" muted>{running ? `${s.arrival!.dest} · ${Math.ceil(remainingMs(s.arrival!, Date.now()) / 60000)} min ${tr('left', 'మిగిలింది', 'बाकी')}` : tr('Start one so your contacts are alerted if you don’t arrive.', 'చేరకపోతే మీ వాళ్లకు తెలిసేలా టైమర్ మొదలుపెట్టండి.', 'न पहुँचने पर संपर्कों को सूचना के लिए टाइमर शुरू करें।')}</T>
       </Card>
+      <Card onPress={() => router.navigate('/(tabs)/map/zones' as never, { withAnchor: true })}>
+        <Row><T w="bold" style={{ flex: 1 }}>{tr('Safety zones near you', 'దగ్గరి భద్రతా జోన్లు', 'पास के सुरक्षा ज़ोन')}</T><Pill tone="info" text={tr('New', 'కొత్తది', 'नया')} /></Row>
+        <T v="small" muted>{tr('Low, medium and higher-risk spots around you, with the evidence for each.', 'మీ చుట్టూ తక్కువ, మధ్యస్థ, ఎక్కువ ప్రమాద ప్రదేశాలు, ఆధారాలతో.', 'आपके आसपास कम, मध्यम और ज़्यादा जोखिम वाली जगहें, सबूत के साथ।')}</T>
+      </Card>
+      <Card onPress={() => router.navigate('/(tabs)/map/ride', { withAnchor: true })}>
+        <Row><T w="bold" style={{ flex: 1 }}>{tr('Cab Safety: photo + plate', 'క్యాబ్ భద్రత: ఫోటో + ప్లేట్', 'कैब सुरक्षा: फ़ोटो + प्लेट')}</T><Pill tone="info" text={tr('New', 'కొత్తది', 'नया')} /></Row>
+        <T v="small" muted>{tr('Photograph the cab; the plate is read on this phone and texted to your contacts.', 'క్యాబ్ ఫోటో తీయండి; ప్లేట్ చదివి మీ కాంటాక్టులకు SMS వెళ్తుంది.', 'कैब की फ़ोटो लें; प्लेट पढ़कर संपर्कों को SMS जाता है।')}</T>
+      </Card>
       <Card>
         <T w="bold">{tr('Log the vehicle', 'వాహనం నమోదు', 'वाहन दर्ज करें')}</T>
         <Row>{(['cab', 'auto', 'bus', 'walk'] as const).map((k) => <Button key={k} small kind={kind === k ? 'primary' : 'soft'} title={{ cab: tr('Cab', 'క్యాబ్', 'कैब'), auto: tr('Auto', 'ఆటో', 'ऑटो'), bus: tr('Bus', 'బస్సు', 'बस'), walk: tr('Walk', 'నడక', 'पैदल') }[k]} onPress={() => setKind(k)} style={{ flex: 1 }} />)}</Row>

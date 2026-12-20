@@ -7,9 +7,13 @@ import type { AgentEvent, CheckIn, Effect, Env, Event, Incident, IncidentKind, O
 import { AUTOMATIC_SOURCES, STOPS_LADDER, type ContactResponse } from './types.ts';
 import { buildPlan, routeNumber } from './planner.ts';
 import { acknowledge, intervalMs, startLadder, targetAt, tickLadder, type LadderContact } from '../ladder.ts';
-import type { Fix } from '../geo.ts';
+import { haversine, type Fix } from '../geo.ts';
 
 export const COUNTDOWN_MS = 10_000;
+/** She called out (help words, code word, scream) or told Sakhi: five seconds, then help is told. */
+export const VOICE_COUNTDOWN_MS = 5_000;
+const SPOKEN: ReadonlySet<TriggerSource> = new Set(['voice', 'codeword', 'sound', 'assistant', 'power-button']);
+export const countdownMs = (source: TriggerSource): number => (SPOKEN.has(source) ? VOICE_COUNTDOWN_MS : COUNTDOWN_MS);
 export const CHECKIN_MS = 30_000;
 export const MAX_TIMELINE = 400;
 
@@ -69,17 +73,17 @@ export interface NewIncidentInput {
 /** Create an incident in the right first phase: countdown for automatic triggers, active for presses. */
 export function createIncident(i: NewIncidentInput): Reduced {
   const auto = AUTOMATIC_SOURCES.has(i.source);
-  const silent = Boolean(i.silent || i.source === 'duress-pin' || i.source === 'silent-button' || i.source === 'watch-silent');
+  const silent = Boolean(i.silent || i.source === 'duress-pin' || i.source === 'silent-button' || i.source === 'watch-silent' || i.source === 'codeword');
   const kind: IncidentKind = i.kind || (i.source === 'danger-sign' ? 'medical' : 'safety');
   const base: Incident = {
     id: i.id, phase: auto ? 'countdown' : 'active', kind, source: i.source, silent, duress: i.source === 'duress-pin', displayCancelled: false,
-    startedAt: i.at, activatedAt: auto ? null : i.at, endedAt: null, countdownEndsAt: auto ? i.at + COUNTDOWN_MS : null, checkin: null,
+    startedAt: i.at, activatedAt: auto ? null : i.at, endedAt: null, countdownEndsAt: auto ? i.at + countdownMs(i.source) : null, checkin: null,
     env: i.env, plan: { steps: [], locationIntervalMs: 5000, notes: [] }, steps: {}, ladder: null, contacts: i.contacts,
     trail: i.fix ? [i.fix] : [], timeline: [], summary: null, summaryBy: null, profile: i.profile, demo: i.env.demo,
   };
   let inc = log(base, i.at, `SOS triggered by ${i.source}${silent ? ' (silent)' : ''}${kind === 'medical' ? ' · medical' : ''}${i.env.demo ? ' · demo mode' : ''}`, 'warn', 'user');
   if (auto) {
-    inc = log(inc, i.at, 'Automatic trigger — 10 s countdown, cancel needs the normal PIN', 'info');
+    inc = log(inc, i.at, `Automatic trigger — ${countdownMs(i.source) / 1000} s countdown, cancel needs the normal PIN`, 'info');
     return { incident: inc, effects: [{ kind: 'haptic', pattern: 'countdown' }, { kind: 'persist' }] };
   }
   return activate(inc, i.at);
@@ -207,12 +211,22 @@ function onTick(inc: Incident, at: number): Reduced {
       const id = `ladder-${ladder.index}`;
       const step: PlanStep = target.kind === 'emergency'
         ? { id, tool: 'call', args: { to: routed.number, label: target.phone, simulated: routed.simulated }, needsTap: !next.env.canAutoCall, retryMs: 20_000, when: 'signal', reason: `Escalate to ${target.phone}${routed.note ? ` · ${routed.note}` : ''}` }
-        : { id, tool: next.env.canAutoSms ? 'send_sms' : next.silent ? 'notify_backend' : 'open_sms_composer', args: { to: routed.number, name: target.name, simulated: routed.simulated }, needsTap: !next.env.canAutoSms && !next.silent, retryMs: 30_000, when: 'signal', reason: `Escalate: SMS to ${target.name}` };
+        : { id, tool: next.env.canAutoSms ? 'send_sms' : next.silent ? 'notify_backend' : 'open_sms_composer', args: { to: routed.number, name: target.name, simulated: routed.simulated, reminder: true }, needsTap: !next.env.canAutoSms && !next.silent, retryMs: 30_000, when: 'signal', reason: `Escalate: SMS to ${target.name}` };
       if (!(next.silent && step.tool === 'call')) {
         next = { ...next, plan: { ...next.plan, steps: [...next.plan.steps, step] }, steps: { ...next.steps, [id]: { id, tool: step.tool, state: 'running', note: '', attempts: 1, nextRetryAt: null, target: target.name, at } } };
         effects.push({ kind: 'run', step });
       }
     }
+  }
+  // where she is now, for the people who were texted (a better first position, or she has moved)
+  const why = locationUpdateDue(next, at);
+  if (why) {
+    const n = (next.smsLoc?.updates ?? 0) + 1;
+    const id = `loc-update-${n}`;
+    const step: PlanStep = { id, tool: 'send_sms', args: { all: true, name: 'trusted contacts', update: true }, when: 'signal', reason: why };
+    next = log({ ...next, smsLoc: { ...next.smsLoc!, at, updates: n }, plan: { ...next.plan, steps: [...next.plan.steps, step] },
+      steps: { ...next.steps, [id]: { id, tool: 'send_sms', state: 'running', note: '', attempts: 1, nextRetryAt: null, target: 'trusted contacts (new location)', at } } }, at, why, 'plan');
+    effects.push({ kind: 'run', step });
   }
   // retry queue: failed / queued steps whose retry time has come
   const stepById = new Map(next.plan.steps.map((s) => [s.id, s] as const));
@@ -220,12 +234,40 @@ function onTick(inc: Incident, at: number): Reduced {
     if ((st.state === 'queued' || st.state === 'failed') && st.nextRetryAt != null && at >= st.nextRetryAt) {
       const step = stepById.get(st.id);
       if (!step) continue;
+      // the relay only exists to reach the server: once the server has the SOS, stop re-broadcasting it
+      if (st.tool === 'relay_ble' && next.steps.backend?.state === 'done') {
+        next = { ...next, steps: { ...next.steps, [st.id]: { ...st, state: 'skipped', note: 'Server has the SOS, relay no longer needed', nextRetryAt: null, at } } };
+        continue;
+      }
       next = { ...next, steps: { ...next.steps, [st.id]: { ...st, state: 'running', attempts: st.attempts + 1, nextRetryAt: null, at } } };
       effects.push({ kind: 'run', step });
     }
   }
   if (effects.length) effects.push({ kind: 'persist' });
   return { incident: next, effects };
+}
+
+/** Android stops an app at about 30 texts in 30 minutes and shows a system question, so follow-ups are budgeted. */
+export const maxLocationUpdates = (contacts: number): number => (contacts > 0 ? Math.min(8, Math.floor(18 / contacts)) : 0);
+const UPDATE_MOVED_M = 200;
+const UPDATE_MOVED_MS = 120_000;
+const UPDATE_EVERY_MS = 300_000;
+
+/** Should the trusted contacts get a new position by SMS now? Returns the reason, or null. Pure. */
+export function locationUpdateDue(inc: Incident, at: number): string | null {
+  const sent = inc.smsLoc;
+  if (inc.phase !== 'active' || !inc.env.canAutoSms || inc.demo || !sent || sent.updates >= maxLocationUpdates(inc.contacts.length)) return null;
+  const fix = inc.trail.at(-1);
+  if (!fix || fix.src === 'last' || at - (fix.t ?? 0) > 60_000) return null; // only a position that is really current
+  const since = at - sent.at;
+  const acc = fix.acc ?? 9999;
+  if (acc > 300) return null;
+  const weak = !sent.fix || sent.fix.src === 'last' || (sent.fix.acc ?? 9999) > 200;
+  if (weak && acc <= 100 && since >= 5_000) return sent.fix ? 'Better location found — sent to your trusted contacts' : 'Location found — sent to your trusted contacts';
+  if (!sent.fix) return null;
+  if (since >= UPDATE_MOVED_MS && haversine(sent.fix, fix) >= UPDATE_MOVED_M) return 'You moved — new location sent to your trusted contacts';
+  if (since >= UPDATE_EVERY_MS) return 'Location update sent to your trusted contacts';
+  return null;
 }
 
 function onCancel(inc: Incident, pin: 'real' | 'duress', at: number): Reduced {
@@ -245,7 +287,8 @@ function onCancel(inc: Incident, pin: 'real' | 'duress', at: number): Reduced {
   if (wasActive && inc.contacts.length) {
     const first = inc.contacts[0];
     const routed = routeNumber(first.phone, inc.env);
-    if (inc.env.canAutoSms) effects.unshift({ kind: 'run', step: { id: 'safe-msg', tool: 'send_sms', args: { to: routed.number, name: first.name, simulated: routed.simulated, text: `${inc.profile.name}: I am safe now, the SOS was cancelled.` }, reason: 'Tell contact 1 the SOS was cancelled' } });
+    // everyone who was texted is told, not only contact 1
+    if (inc.env.canAutoSms) effects.unshift({ kind: 'run', step: { id: 'safe-msg', tool: 'send_sms', args: { all: true, to: routed.number, name: first.name, simulated: routed.simulated, text: `${inc.profile.name}: I am safe now, the SOS was cancelled.` }, reason: 'Tell your trusted contacts the SOS was cancelled' } });
   }
   return { incident: next, effects };
 }
@@ -270,7 +313,8 @@ function onToolResult(inc: Incident, ev: Extract<Event, { type: 'TOOL_RESULT' }>
   const label = stepLabel(st.tool, st.target);
   const text = `${label} — ${stateWord(st.tool, state)}${ev.note ? `: ${ev.note}` : ''}${nextRetryAt ? `, retrying in ${Math.round(retryMs! / 1000)} s` : ''}`;
   const kind: TimelineEntry['kind'] = state === 'done' || state === 'simulated' ? 'ok' : state === 'manual' ? 'info' : 'warn';
-  const next = log({ ...inc, env, steps: { ...inc.steps, [ev.stepId]: { ...st, state, note: ev.note || '', nextRetryAt, at } } }, at, text, kind, 'system');
+  const smsLoc = ev.smsFix !== undefined ? { at, fix: ev.smsFix, updates: inc.smsLoc?.updates ?? 0 } : inc.smsLoc;
+  const next = log({ ...inc, env, smsLoc, steps: { ...inc.steps, [ev.stepId]: { ...st, state, note: ev.note || '', nextRetryAt, at } } }, at, text, kind, 'system');
   return { incident: next, effects: [{ kind: 'persist' }] };
 }
 

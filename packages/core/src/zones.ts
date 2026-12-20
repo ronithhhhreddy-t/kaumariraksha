@@ -50,3 +50,62 @@ export function tickZone(state: ZoneAlertState, input: ScoreInput, sensitivity: 
   // improvements are remembered silently, so a later worsening can alert again
   return { state: { ...state, lastBand: rank[a.band] < rank[state.lastBand] ? a.band : state.lastBand }, decision: { alert: false, assessment: a } };
 }
+
+// ── Nearby zones and route comparison (Phase 2) ───────────────────────────────────────────────────────────────────
+// Zones around her, rated only on WHERE-based evidence the app really has: distance to 24×7 police / hospitals (live
+// map data) and moderated incident reports. Time of day is left out of the zone rating (it is the same everywhere
+// and shown on its own). With no incident report near a zone the rating rests on help-point access alone and says
+// "Insufficient verified safety data". No crime statistics are made up and no area is judged by who lives there.
+export type ZoneRisk = 'LOW RISK' | 'MEDIUM RISK' | 'HIGHER RISK';
+export interface NearbyZone { id: string; at: LatLng; direction: string; distanceM: number; risk: ZoneRisk; score: number; confidence: 'low' | 'medium' | 'high'; evidence: string[]; explanation: string; source: string; updatedAt: number }
+
+const DIRS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
+function offset(p: LatLng, bearingDeg: number, m: number): LatLng {
+  const b = (bearingDeg * Math.PI) / 180;
+  return { lat: p.lat + (m * Math.cos(b)) / 111_320, lng: p.lng + (m * Math.sin(b)) / (111_320 * Math.cos((p.lat * Math.PI) / 180)) };
+}
+
+export function nearbyZones(at: LatLng, ctx: { reports: Report[]; helpPoints: ScoreInput['helpPoints']; helpSource: string; helpUpdatedAt: number; now?: number; ringM?: number }): NearbyZone[] {
+  const now = ctx.now ?? Date.now();
+  const noon = new Date(now); noon.setHours(12, 0, 0, 0); // rate the place, not the hour
+  const help = ctx.helpPoints ?? [];
+  const points = [{ at, direction: 'Here', d: 0 }, ...DIRS.map((dir, i) => ({ at: offset(at, i * 45, ctx.ringM ?? 900), direction: dir, d: ctx.ringM ?? 900 }))];
+  return points.map((p, i) => {
+    const r = computeScore({ at: p.at, date: noon, reports: ctx.reports, helpPoints: help });
+    const fresh = ctx.reports.filter((x) => haversine(p.at, x) <= 500 && reportWeight(x, now) > 0.3);
+    // help far away alone (≤ 30 points off) can make a zone MEDIUM at most; HIGHER needs moderated incident reports
+    const risk: ZoneRisk = r.score >= 80 ? 'LOW RISK' : r.score >= 60 ? 'MEDIUM RISK' : 'HIGHER RISK';
+    const nearest = r.nearest ? Math.round(r.nearestDist) : null;
+    const evidence = [
+      nearest !== null ? `Nearest 24×7 help ${nearest >= 1000 ? `${(nearest / 1000).toFixed(1)} km` : `${nearest} m`} away` : 'No 24×7 help point found nearby',
+      fresh.length ? `${fresh.length} moderated incident report${fresh.length > 1 ? 's' : ''} within 500 m` : 'No verified incident reports within 500 m',
+    ];
+    const confidence: NearbyZone['confidence'] = fresh.length >= 3 && nearest !== null ? 'high' : fresh.length >= 1 ? 'medium' : 'low';
+    const explanation = fresh.length ? `${risk.toLowerCase()} from ${fresh.length} recent moderated report(s) and help-point access.`
+      : `Insufficient verified safety data. Rated only on how far 24×7 police / hospitals are (${risk.toLowerCase()}).`;
+    const newest = fresh.reduce((m, x) => Math.max(m, x.createdAt), 0);
+    return { id: `zone:${i}`, at: p.at, direction: p.direction, distanceM: p.d, risk, score: Math.round(r.score), confidence, evidence, explanation,
+      source: fresh.length ? `${ctx.helpSource} + MOTHER:001 moderated reports` : ctx.helpSource, updatedAt: Math.max(ctx.helpUpdatedAt, newest) };
+  }).sort((a, b) => a.score - b.score);
+}
+
+export interface RouteChoice { fastest: number; safer: number | null; why: string[] }
+/** Which route is fastest and which has better safety indicators, and why. Never calls a route "safe". */
+export function compareRoutes(routes: { durationS: number; distanceM: number }[], safety: ({ lowest: number; average: number; helpNear: number; reportsNear: number; limitedData: boolean } | null)[]): RouteChoice | null {
+  if (!routes.length) return null;
+  const fastest = routes.reduce((b, r, i) => (r.durationS < routes[b].durationS ? i : b), 0);
+  const scored = safety.map((s, i) => ({ s, i })).filter((x) => x.s) as { s: NonNullable<typeof safety[number]>; i: number }[];
+  if (scored.length < 2) return { fastest, safer: null, why: ['Only one route to compare.'] };
+  const best = [...scored].sort((a, b) => b.s.lowest - a.s.lowest || b.s.helpNear - a.s.helpNear || a.s.reportsNear - b.s.reportsNear || b.s.average - a.s.average)[0];
+  const f = safety[fastest];
+  if (!f || best.i === fastest || best.s.lowest - f.lowest < 3 && best.s.helpNear <= f.helpNear && best.s.reportsNear >= f.reportsNear)
+    return { fastest, safer: null, why: ['The fastest route also has the best safety indicators of the routes found.'] };
+  const why: string[] = [];
+  if (best.s.lowest > f.lowest) why.push(`Its weakest stretch rates ${best.s.lowest}/100 against ${f.lowest}/100 on the fastest route.`);
+  if (best.s.helpNear > f.helpNear) why.push(`${best.s.helpNear} 24×7 help points near the way, against ${f.helpNear}.`);
+  if (best.s.reportsNear < f.reportsNear) why.push(`${best.s.reportsNear} moderated reports near the way, against ${f.reportsNear}.`);
+  const extra = Math.round((routes[best.i].durationS - routes[fastest].durationS) / 60);
+  why.push(extra > 0 ? `It takes about ${extra} min longer.` : 'It takes about the same time.');
+  if (best.s.limitedData && f.limitedData) why.push('No verified incident data on either route: the comparison rests on help-point access.');
+  return { fastest, safer: best.i, why };
+}

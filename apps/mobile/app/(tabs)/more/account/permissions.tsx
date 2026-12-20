@@ -11,6 +11,7 @@ import { Card, Button } from '../../../../src/ui';
 import { Page, Line, Pill, Divider, Note, AskSakhi } from '../../../../src/nav/kit';
 import { useT } from '../../../../src/theme';
 import { IOS } from '../../../../src/platform/os';
+import { ListeningCard, SmsCard } from '../../../../src/ui/listening-card';
 
 type St = 'granted' | 'denied' | 'undetermined' | 'unknown';
 type P = { id: string; icon: 'location.fill' | 'location.circle.fill' | 'bell.fill' | 'mic.fill' | 'iphone.radiowaves.left.and.right' | 'person.crop.circle'; title: string; why: string; get: () => Promise<St>; ask: () => Promise<unknown> };
@@ -38,6 +39,8 @@ export default function Permissions() {
           </View>); })}
       </Card>
       <Note text={tr(IOS ? 'Once blocked, iOS only lets you turn a permission back on in Settings → MOTHER:001. This screen refreshes when you come back.' : 'Once blocked, Android only lets you turn a permission back on in Settings → Apps → MOTHER:001 → Permissions. This screen refreshes when you come back.', 'ఒకసారి నిరోధిస్తే, సెట్టింగ్స్ → MOTHER:001లో మాత్రమే మార్చవచ్చు.', 'एक बार बंद होने पर सेटिंग्स → MOTHER:001 में ही बदल सकती हैं।')} />
+      <SmsCard />
+      <ListeningCard />
       <AskSakhi feature="permissions" />
       </Page>
   );

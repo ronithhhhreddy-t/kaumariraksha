@@ -1,5 +1,4 @@
-// Settings. Demo mode is ON by default: 112 / 108 / 181 / 1098 are never dialled; actions go to the test
-// number or are simulated. DPDP Act 2023: export your data, erase everything.
+// Settings. DPDP Act 2023: export your data, erase everything.
 import { useState } from 'react';
 import { Switch, TextInput, Share, Alert } from 'react-native';
 import { Stack, useRouter } from 'expo-router';
@@ -30,15 +29,6 @@ export default function Settings() {
           <ListRow icon="iphone.radiowaves.left.and.right" title={tr('Vibration-only alerts', 'కంపనం మాత్రమే', 'सिर्फ़ कंपन वाले अलर्ट')} right={<Switch value={s.hapticOnly} onValueChange={(v) => setSettings({ hapticOnly: v })} />} />
           <ListRow icon="speaker.wave.3.fill" title={tr('Loud siren when nothing can be sent', 'ఏమీ పంపలేనప్పుడు సైరన్', 'कुछ न भेज पाने पर तेज़ सायरन')} right={<Switch value={s.siren} onValueChange={(v) => setSettings({ siren: v })} />} />
         </Section>
-        <Section title={t('demoMode')}>
-          <Card>
-            <ListRow icon="theatermasks.fill" title={t('demoMode')} sub={tr('No real emergency number is ever dialled or messaged', 'నిజమైన అత్యవసర నంబర్‌కు కాల్/సందేశం వెళ్లదు', 'कोई असली आपात नंबर नहीं लगेगा')} right={<Switch value={s.demo} onValueChange={(v) => v ? setSettings({ demo: true }) : Alert.alert(tr('Turn off demo mode?', 'డెమో ఆపాలా?', 'डेमो बंद करें?'), tr('Real SMS and calls (including 112) will be used.', 'నిజమైన SMS, కాల్స్ (112 సహా) వాడతాం.', 'असली SMS और कॉल (112 भी) होंगे।'), [{ text: t('cancel') }, { text: 'OK', style: 'destructive', onPress: () => setSettings({ demo: false }) }])} />} />
-            <ListRow icon="bolt.fill" title={tr('Fast demo timers (ladder 20 s)', 'వేగవంతమైన డెమో', 'तेज़ डेमो')} right={<Switch value={s.fastDemo} onValueChange={(v) => setSettings({ fastDemo: v })} />} />
-            <ListRow icon="location.circle" title={tr('Simulated location in Visakhapatnam', 'విశాఖలో అనుకరణ స్థానం', 'विशाखापत्तनम में नकली लोकेशन')} right={<Switch value={s.useDemoLocation} onValueChange={(v) => setSettings({ useDemoLocation: v })} />} />
-            <T v="small" w="semi">{tr('Test number (all demo SMS / calls go here)', 'టెస్ట్ నంబర్', 'टेस्ट नंबर')}</T>
-            {input(s.demoPhone, (v) => setSettings({ demoPhone: v.replace(/[^\d+]/g, '') }), '+91…')}
-          </Card>
-        </Section>
         <Section title={tr('SOS', 'SOS', 'SOS')}>
           <Card>
             <ListRow icon="phone.arrow.up.right" title={tr('Call first', 'ముందు కాల్', 'पहले कॉल')} sub={s.callTarget === '112' ? '112' : tr('Contact 1', 'కాంటాక్ట్ 1', 'संपर्क 1')} right={<Switch value={s.callTarget === '112'} onValueChange={(v) => setSettings({ callTarget: v ? '112' : 'contact1' })} />} />
@@ -46,6 +36,10 @@ export default function Settings() {
             <ListRow icon="iphone.radiowaves.left.and.right" title={t('wHapticOnly')} right={<Switch value={s.hapticOnly} onValueChange={(v) => setSettings({ hapticOnly: v })} />} />
           </Card>
           <TriggerToggles />
+          <Card>
+            <T v="small" w="semi">{tr('Who calls in a fake call', 'నకిలీ కాల్‌లో ఎవరు మాట్లాడాలి', 'नकली कॉल में कौन बोले')}</T>
+            <Row>{(['amma', 'nanna'] as const).map((k) => <Button key={k} small style={{ flex: 1 }} kind={s.fakeCaller === k ? 'primary' : 'soft'} title={k === 'amma' ? tr('Amma', 'అమ్మ', 'मम्मी') : tr('Nanna', 'నాన్న', 'पापा')} onPress={() => setSettings({ fakeCaller: k })} />)}</Row>
+          </Card>
         </Section>
         <Section title={tr('PINs', 'PINలు', 'PIN')}>
           {pinMode ? <PinSetup done={() => { setPinMode(false); pushWatchContext(); }} /> : <Button title={tr('Set / change normal + SOS PIN', 'PINలు మార్చు', 'PIN बदलें')} kind="soft" icon="lock.rotation" onPress={() => setPinMode(true)} />}
@@ -68,7 +62,7 @@ export default function Settings() {
             <ListRow icon="trash.fill" tint={c.accent} title={tr('Erase everything on this phone', 'అన్నీ తొలగించు', 'सब कुछ मिटाएँ')} onPress={() => Alert.alert(tr('Erase all data?', 'అన్నీ తొలగించాలా?', 'सारा डेटा मिटाएँ?'), tr('Contacts, PINs, vault, recordings and settings are deleted. This cannot be undone.', 'ఇది వెనక్కి తీసుకోలేరు.', 'यह वापस नहीं होगा।'), [{ text: t('cancel') }, { text: 'Erase', style: 'destructive', onPress: async () => { await eraseAll(); router.replace('/onboarding'); } }])} />
           </Card>
         </Section>
-        <Banner tone="info" text="MOTHER:001 3.0.0 · iOS build · Android build planned" />
+        <Banner tone="info" text="MOTHER:001" />
       </Screen>
     </>
   );

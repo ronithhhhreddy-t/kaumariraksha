@@ -24,7 +24,7 @@ const DEFAULTS = {
   haptics: true,
   medical: { blood: '', allergies: '', conditions: '', notes: '' },
   home: { lat: 17.7231, lng: 83.3012, label: 'Home · Dwaraka Nagar' },
-  starred: ['/shield/sos', '/map', '/mother/vaccines', '/yojana'],
+  starred: ['/shield/sos', '/map', '/private/tracker-scan', '/sakhi'],
   recent: [],
   asha: { name: '', phone: '' },
   smsQueueSim: false,

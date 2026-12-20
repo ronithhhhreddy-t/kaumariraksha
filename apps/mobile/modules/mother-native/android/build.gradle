@@ -11,5 +11,25 @@ android {
   defaultConfig {
     versionCode 1
     versionName "1.0.0"
+    consumerProguardFiles 'consumer-rules.pro'
   }
+}
+
+dependencies {
+  // on-device OCR for Sakhi (bundled models, Apache-2.0 SDK terms: Google ML Kit)
+  implementation 'com.google.mlkit:text-recognition:16.0.1'
+  implementation 'com.google.mlkit:text-recognition-devanagari:16.0.1'
+  // offline Telugu speech (VoskTelugu.kt): Vosk runtime, Apache-2.0; model fetched by scripts/fetch-telugu-model.sh
+  implementation 'net.java.dev.jna:jna:5.13.0@aar'
+  implementation 'com.alphacephei:vosk-android:0.3.47@aar'
+  // Hidden Camera Check: live preview + frame analysis + torch (GlintCameraView.kt)
+  def camerax = '1.4.2'
+  implementation "androidx.camera:camera-camera2:$camerax"
+  implementation "androidx.camera:camera-lifecycle:$camerax"
+  implementation "androidx.camera:camera-view:$camerax"
+  testImplementation 'junit:junit:4.13.2'
+  // R2.2: offline persistent local scheduling for vaccination & ANC reminders
+  implementation 'androidx.work:work-runtime-ktx:2.9.1'
+  // headless JS task that keeps timers running with the screen off (GuardService)
+  compileOnly 'com.facebook.react:react-android'
 }

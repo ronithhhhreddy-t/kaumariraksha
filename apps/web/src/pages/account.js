@@ -13,7 +13,6 @@ import { enableMotion } from '../core/triggers.js';
 import { pinProblems, PIN_PROBLEM_TEXT, sakhi } from '@mother/core';
 import * as acct from '../core/account.js';
 import { navigate } from '../router.js';
-import { dueVaccineCount } from '../core/badges.js';
 
 const T = (en, te, hi) => ({ en, te, hi });
 const tr = (o) => L(o);
@@ -29,6 +28,7 @@ export const login = {
     let err = '';
     let info = '';
     let tick = null;
+    let qlPick = ''; // Quick Login choice survives redraws (busy state, errors)
     const next = new URLSearchParams(location.hash.split('?')[1] || '').get('next') || (settings().onboarding?.done ? '/home' : '/welcome');
     const cooldown = () => Math.max(0, acct.OTP_COOLDOWN_S - Math.floor((Date.now() - sentAt) / 1000));
     const draw = () => {
@@ -63,6 +63,12 @@ export const login = {
           ${err ? html`<p class="hint bad" role="alert">${err}</p>` : ''}${info ? html`<p class="hint ok" role="status">${info}</p>` : ''}
           <div class="auth-or"><span>or</span></div>
           <button class="btn btn-ghost btn-block" data-guest>${icon('shield')} Continue as a guest (offline)</button>
+          ${acct.quickLoginPersonas().length ? html`<details class="card soft mt-3" data-ql-box ${qlPick ? 'open' : ''}>
+            <summary class="row" style="gap:8px;cursor:pointer">${icon('key-round')}<b class="grow">Quick Login / Test Accounts</b><span class="tag tag-warn">STAGING</span></summary>
+            <label class="field mt-3"><span>Test account</span><select class="input" data-ql>${acct.quickLoginPersonas().map((p) => html`<option value="${p.id}" ${p.id === qlPick ? 'selected' : ''}>${p.name} — ${p.scenario}</option>`)}</select></label>
+            <button class="btn btn-block" data-ql-go ${busy ? 'disabled' : ''}>${icon('log-in')} Sign in as this test account</button>
+            <p class="xs muted">Synthetic accounts on the staging server; never in a production build. Demo mode stays on: no real SMS or calls.</p>
+          </details>` : ''}
           <p class="xs muted auth-legal">By signing in you agree that your profile, trusted contacts and the SOS incidents you choose to share are stored in India-region servers to deliver the service. Sakhi conversations, PINs, recordings and your vault never leave this device. You can export or erase your data at any time (DPDP Act 2023). <a href="#/help?focus=privacy">Privacy & terms</a></p>
         </div>
       </div>`);
@@ -85,6 +91,11 @@ export const login = {
         phone = p; await acct.sendPhoneOtp(p); sentAt = Date.now(); info = `Code sent to ${p}.`;
       })),
       on(el, 'click', '[data-change]', () => { sentAt = 0; draw(); }),
+      on(el, 'change', '[data-ql]', (e, sel) => { qlPick = sel.value; }),
+      on(el, 'click', '[data-ql-go]', () => { qlPick = String(el.querySelector('[data-ql]')?.value || qlPick); run(async () => { // read before run() redraws the form
+        const p = await acct.quickLogin(qlPick);
+        toast(`Signed in as ${p.name} (test account)`, 'ok', { iconName: 'badge-check' }); navigate(next);
+      }); }),
       on(el, 'click', '[data-verify]', () => run(async () => {
         const code = String(el.querySelector('[data-code]')?.value || '').trim();
         if (!/^\d{6}$/.test(code)) { err = 'Enter the 6-digit code.'; return; }
@@ -112,8 +123,8 @@ export const login = {
 
 export const logoMark = (size = '') => html`<span class="logo-mark ${size}" aria-hidden="true"><svg viewBox="0 0 48 48"><defs><linearGradient id="lm-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff6a88"/><stop offset="1" stop-color="#6e56cf"/></linearGradient></defs><rect width="48" height="48" rx="15" fill="url(#lm-g)"/><path d="M13 33V16l11 11 11-11v17" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`;
 
-/* ═════════════════════════ Onboarding (12 steps) ═════════════════════════ */
-const STEPS = ['language', 'welcome', 'pillars', 'profile', 'contacts', 'medical', 'permissions', 'security', 'preferences', 'drill', 'readiness', 'done'];
+/* ═════════════════════════ Onboarding (5 steps — Phase-2 R5.3) ═════════════════════════ */
+const STEPS = ['language', 'welcome', 'contacts', 'permissions', 'done'];
 const DISTRICTS = ['Visakhapatnam', 'Anakapalli', 'Alluri Sitharama Raju', 'Other — Andhra Pradesh', 'Other — Telangana', 'Other state'];
 
 /** What is really set up. Used by the onboarding checklist and the dashboard (never a fake green). */
@@ -168,7 +179,7 @@ export const welcome = {
           <div class="ob-langs">${LANGS.map((l) => html`<button class="ob-lang ${l.code === lang() ? 'on' : ''}" data-pick-lang="${l.code}" aria-pressed="${l.code === lang()}"><b>${l.name}</b><span>${{ en: 'Hello, I am here to help', te: 'నమస్తే, నేను మీకు సహాయం చేస్తాను', hi: 'नमस्ते, मैं आपकी मदद के लिए हूँ' }[l.code] || ''}</span>${icon('volume-2', 'class="ob-speak"')}</button>`)}</div>
           <p class="small muted">Sakhi also understands Tenglish and Hinglish. You can change this any time in Settings.</p>${nav()}`;
       } else if (id === 'welcome') {
-        body = html`<div class="ob-hero">${logoMark('xl')}<h1 class="h1" data-page-title tabindex="-1">Kaumari Raksha</h1><p class="lead">${tr(T('Built for the worst moment: no signal, low battery, a locked phone, an abuser in the room. SOS works offline, a duress PIN fakes a cancel, and the AI runs on this device.', 'చెత్త క్షణం కోసం తయారు చేశాం: సిగ్నల్ లేకపోయినా SOS పనిచేస్తుంది, ఒత్తిడి PIN రద్దు చేసినట్లు చూపిస్తుంది, AI ఈ పరికరంలోనే.', 'सबसे बुरे पल के लिए बना: बिना सिग्नल SOS, दबाव PIN नकली रद्द दिखाता है, AI इसी डिवाइस पर।'))}</p>
+        body = html`<div class="ob-hero">${logoMark('xl')}<h1 class="h1" data-page-title tabindex="-1">Kaumari Raksha</h1><p class="lead">${tr(T('Built for the worst moment: no internet, low battery, an abuser in the room. SOS texts your people without internet, a duress PIN fakes a cancel, and the AI runs on this device.', 'చెత్త క్షణం కోసం తయారు చేశాం: ఇంటర్నెట్ లేకపోయినా SOS SMS వెళ్తుంది, ఒత్తిడి PIN రద్దు చేసినట్లు చూపిస్తుంది, AI ఈ పరికరంలోనే.', 'सबसे बुरे पल के लिए बना: बिना इंटरनेट SOS SMS, दबाव PIN नकली रद्द दिखाता है, AI इसी डिवाइस पर।'))}</p>
           <p class="small muted">${tr(T('Setup takes about 3 minutes. Everything except your language can be skipped.', 'సెటప్ సుమారు 3 నిమిషాలు. భాష తప్ప మిగతావన్నీ దాటవేయవచ్చు.', 'सेटअप लगभग 3 मिनट। भाषा के सिवा सब छोड़ सकती हैं।'))}</p>
           ${isDemo() ? html`<button class="btn btn-ghost" data-demo-profile>${icon('wand-sparkles')} Use the demo profile instead (judges / testing)</button>` : ''}</div>${nav({ label: tr(T('Start setup', 'సెటప్ మొదలు', 'सेटअप शुरू')) })}`;
       } else if (id === 'pillars') {
@@ -346,8 +357,6 @@ export const welcome = {
 export const notifications = {
   async render(el, { route }) {
     const local = [];
-    const due = dueVaccineCount();
-    if (due) local.push({ icon: 'syringe', title: `${due} vaccine dose${due > 1 ? 's' : ''} due`, sub: 'Mother · Vaccines', href: '#/mother/vaccines', at: Date.now() });
     const missed = store.get('checkinMissed') || 0;
     if (missed) local.push({ icon: 'bell-ring', title: `${missed} missed safety check-in`, sub: 'Review on the map', href: '#/map', at: Date.now() });
     for (const i of store.list('incidents').slice(0, 5)) local.push({ icon: i.silent ? 'eye-off' : 'siren', title: `SOS ${i.status}${i.demo ? ' (demo)' : ''}`, sub: `via ${i.source}`, href: '#/shield/sos?focus=history', at: i.startedAt });
@@ -456,7 +465,7 @@ export const track = {
             ${data.medical ? html`<p class="small">Medical: ${data.medical}</p>` : ''}
           </section>
           <div class="track-map" data-map role="img" aria-label="Map with her last known location"></div>
-          ${last ? html`<p class="xs muted">${last.lat.toFixed(5)}, ${last.lng.toFixed(5)} · <a href="https://maps.google.com/?q=${last.lat},${last.lng}" target="_blank" rel="noopener noreferrer">Open in Google Maps</a> · ${data.trail.length} points in the movement history</p>` : ''}
+          ${last ? html`<p class="xs muted">${last.lat.toFixed(5)}, ${last.lng.toFixed(5)} · <a href="https://maps.google.com/?q=${last.lat},${last.lng}" target="_blank" rel="noopener noreferrer">Open in Google Maps</a> · ${data.trail.length} ${data.trail.length === 1 ? 'point' : 'points'} in the movement history</p>` : ''}
           ${closed ? '' : html`<section class="card stack"><b>Let her know you are responding</b><div class="grid g-2">${RESP.map(([k, label, ic]) => html`<button class="btn ${k === 'on_my_way' ? '' : 'btn-ghost'}" data-resp="${k}" ${sent ? 'disabled' : ''}>${icon(ic)} ${label}</button>`)}</div>
             ${sent ? html`<p class="hint ok" role="status">Sent: “${RESP.find((x) => x[0] === sent)[1]}”.</p>` : html`<p class="xs muted">Only “on my way” and “contacting emergency services” stop the app from alerting her next contact.</p>`}</section>`}
           <section class="card soft small">${data.responses.length ? data.responses.map((r) => html`<div>${r.by}: ${r.response.replace(/_/g, ' ')} · ${ago(new Date(r.at).getTime())}</div>`) : 'No responses yet.'}</section>

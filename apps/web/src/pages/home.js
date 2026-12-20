@@ -1,5 +1,5 @@
-// Home dashboard: greeting hero, live safety score, trusted circle, today's reminders, quick actions,
-// the four pillars and "working today" status.
+// Home dashboard (v5, same boxes as the phone app): greeting card, "Am I safe here?" score, trusted-contact chips,
+// Today, quick actions, the four areas (Protect · Map · Stay Private · Help & Rights) and "working today" status.
 import { html, icon, mount, on, toast, fmtDist, shareOrCopy } from '../core/ui.js';
 import { t, L, greeting, lang } from '../core/i18n.js';
 import * as store from '../core/store.js';
@@ -8,38 +8,26 @@ import { GROUPS, ROUTES } from '../routes.js';
 import { ticks, avatar, cluster, statusTag } from '../components/widgets.js';
 import { scoreHere } from '../core/reports.js';
 import * as loc from '../core/location.js';
-import { dueVaccineCount, missingDocCount } from '../core/badges.js';
-import { vaccineStatus } from '../data/health.js';
 import { contactsInOrder, buildMessage } from '../core/alerts.js';
 import { L as Lx } from '../core/i18n.js';
 
 const PILLAR_COPY = {
-  shield: { en: 'SOS, Safe Mode, Walk With Me', te: 'SOS, సేఫ్ మోడ్, నాతో నడువు', hi: 'SOS, सेफ़ मोड, मेरे साथ चलो' },
-  map: { en: 'Heatmap, help points, trips', te: 'హీట్‌మ్యాప్, సహాయ కేంద్రాలు, ప్రయాణాలు', hi: 'हीटमैप, सहायता केंद्र, यात्राएँ' },
-  mother: { en: 'Danger signs, vaccines, mood', te: 'ప్రమాద సంకేతాలు, టీకాలు, మనసు', hi: 'खतरे के संकेत, टीके, मन' },
-  yojana: { en: 'Schemes you are entitled to', te: 'మీకు అర్హత ఉన్న పథకాలు', hi: 'आपकी हक़ की योजनाएँ' },
-  sakhi: { en: 'Rights, journal, vault', te: 'హక్కులు, డైరీ, వాల్ట్', hi: 'अधिकार, डायरी, वॉल्ट' },
+  shield: { en: 'SOS, Walk With Me, Fake Call', te: 'SOS, నాతో నడువు, నకిలీ కాల్', hi: 'SOS, मेरे साथ चलो, नकली कॉल' },
+  map: { en: 'Safety map, routes, trips', te: 'భద్రత మ్యాప్, మార్గాలు, ప్రయాణాలు', hi: 'सुरक्षा नक्शा, रास्ते, यात्राएँ' },
+  private: { en: 'Trackers, spy apps, cameras', te: 'ట్రాకర్లు, స్పై యాప్‌లు, కెమెరాలు', hi: 'ट्रैकर, जासूसी ऐप, कैमरे' },
+  sakhi: { en: 'Rights, complaints, vault', te: 'హక్కులు, ఫిర్యాదులు, వాల్ట్', hi: 'अधिकार, शिकायत, वॉल्ट' },
 };
+const PILLAR_NAME = { shield: { en: 'Protect', te: 'రక్షణ', hi: 'सुरक्षा' }, map: { en: 'Travel safe', te: 'సురక్షిత ప్రయాణం', hi: 'सुरक्षित सफ़र' }, private: { en: 'Stay private', te: 'గోప్యత', hi: 'निजी रहें' }, sakhi: { en: 'Know your rights', te: 'హక్కులు', hi: 'अधिकार' } };
 
 function reminders() {
   const out = [];
-  const given = store.get('vaccineGiven') || {};
-  for (const c of store.list('children')) {
-    if (!c.dob) continue;
-    const next = vaccineStatus(c, given).find((v) => !v.done);
-    if (next) {
-      const when = next.days < 0 ? `${-next.days} days overdue` : next.days === 0 ? 'today' : `in ${next.days} days`;
-      out.push({ icon: 'syringe', tone: next.status === 'overdue' ? 'accent' : next.status === 'due' ? 'warn' : 'info', title: `${c.name}: ${L(next.visit.label)} vaccines`, sub: `${next.visit.doses.slice(0, 3).join(', ')}${next.visit.doses.length > 3 ? '…' : ''} · ${when}`, href: '#/mother/vaccines' });
-    }
-  }
   const trip = store.list('trips').find((x) => x.status === 'active');
   if (trip) out.push({ icon: 'car', tone: 'sky', title: `Trip to ${trip.to?.name || 'destination'} is being watched`, sub: trip.plate ? `Vehicle ${trip.plate}` : 'Live route watch', href: '#/map/trip' });
   const missed = store.get('checkinMissed') || 0;
   if (missed) out.push({ icon: 'bell-ring', tone: 'accent', title: `${missed} missed safety check-in`, sub: 'Tap to review', href: '#/map' });
-  const docs = missingDocCount();
-  if (docs) out.push({ icon: 'clipboard', tone: 'warn', title: `${docs} document${docs > 1 ? 's' : ''} missing for your applications`, sub: 'Yojana · My applications', href: '#/yojana/applications' });
-  const lastMood = store.list('moods')[0];
-  if (!lastMood || Date.now() - lastMood.createdAt > 7 * 86400_000) out.push({ icon: 'smile', tone: 'ok', title: 'Weekly Manasu check-in', sub: 'Two minutes, just for you', href: '#/mother/manasu' });
+  if (!contactsInOrder().length) out.push({ icon: 'user-plus', tone: 'accent', title: 'Add a trusted contact', sub: 'They are alerted first in an SOS', href: '#/shield/contacts' });
+  if (!(store.list('incidents') || []).length) out.push({ icon: 'play', tone: 'info', title: 'Practise an SOS drill', sub: 'Demo mode never calls anyone', href: '#/shield/sos' });
+  out.push({ icon: 'bluetooth-searching', tone: 'info', title: 'Check for hidden trackers', sub: 'Stay Private · Tracker Scan', href: '#/private/tracker-scan' });
   out.push({ icon: 'notebook-pen', tone: '', title: 'Write in your safety journal', sub: 'Encrypted on this phone', href: '#/sakhi/journal' });
   return out;
 }
@@ -50,7 +38,6 @@ export const home = {
     const contacts = contactsInOrder();
     const sc = scoreHere();
     const fix = loc.current();
-    const dues = dueVaccineCount();
     const rem = reminders();
     const now = new Date();
     const dateStr = now.toLocaleDateString(lang() === 'en' ? 'en-IN' : `${lang()}-IN`, { weekday: 'short', day: 'numeric', month: 'short' });
@@ -62,15 +49,14 @@ export const home = {
       <div class="page">
         <h1 class="sr-only" tabindex="-1" data-page-title>${L({ en: 'Home', te: 'హోమ్', hi: 'होम' })} · MOTHER:001</h1>
         <div class="grid g-hero">
-          <section class="card grad g-sky roomy home-hero" aria-label="Today">
+          <section class="card grad g-orchid roomy home-hero" aria-label="Today">
             <div class="row between">
               <span class="h3" style="color:#fff">${dateStr}</span>
-              <a class="ib glass-ib" href="#/shield/contacts" aria-label="Trusted contacts">${icon('bell')}<span class="badge-dot" style="border-color:#0b2785"></span></a>
+              <a class="ib glass-ib" href="#/shield/contacts" aria-label="Trusted contacts">${icon('bell')}<span class="badge-dot" style="border-color:#4a1f52"></span></a>
             </div>
             <p class="sentence">
               ${greeting()}, ${s.name}! <span class="soft">You have</span>
-              <span class="inline-chip">${icon('list-checks')} ${rem.length} reminders</span> <span class="soft">today${dues ? html`, including` : ''}</span>
-              ${dues ? html`<span class="inline-chip">${icon('syringe')} ${dues} vaccine${dues > 1 ? 's' : ''}</span>` : ''}<span class="soft">.</span>
+              <span class="inline-chip">${icon('list-checks')} ${rem.length} things</span> <span class="soft">for today.</span>
               <span class="inline-chip">${icon('users')} ${contacts.length} people</span> <span class="soft">are ready to help.</span>
             </p>
             <div>
@@ -82,7 +68,7 @@ export const home = {
             </div>
           </section>
 
-          <a class="card grad g-dusk roomy score-card" href="#/map" aria-label="${t('amISafe')} ${sc.score} out of 100">
+          <a class="card grad g-plum roomy score-card" href="#/map" aria-label="${t('amISafe')} ${sc.score} out of 100">
             <div>
               <div class="hero-title">${t('amISafe')}</div>
               <div class="hero-sub">${fix.demo ? 'Dwaraka Nagar · simulated location' : loc.fmtCoord(fix)}</div>
@@ -113,18 +99,18 @@ export const home = {
             <div class="card-head"><h2 class="card-title">${icon('zap')} ${t('quickActions')}</h2></div>
             <div class="qa-grid">
               <a class="qa" href="#/shield/fake-call"><span class="tile accent">${icon('phone-incoming')}</span><span><b>Fake call</b><small>Leave safely</small></span></a>
-              <a class="qa" href="#/shield/helplines"><span class="tile">${icon('phone-call')}</span><span><b>Helplines</b><small>112 · 181 · 1098</small></span></a>
+              <a class="qa" href="#/shield/helplines"><span class="tile">${icon('phone-call')}</span><span><b>Helplines</b><small>112 · 181 · 1930</small></span></a>
               <a class="qa" href="#/shield/safe-mode"><span class="tile info">${icon('audio-lines')}</span><span><b>Safe Mode</b><small>Sound watch</small></span></a>
               <a class="qa" href="#/map/report"><span class="tile warn">${icon('flag')}</span><span><b>Report</b><small>Anonymous</small></span></a>
               <a class="qa" href="#/sakhi/scam"><span class="tile sky">${icon('scan-search')}</span><span><b>Scam check</b><small>Before you pay</small></span></a>
               <a class="qa" href="#/map/trip"><span class="tile">${icon('car')}</span><span><b>Cab watch</b><small>Log the vehicle</small></span></a>
-              <a class="qa" href="#/mother/danger-signs"><span class="tile accent">${icon('heart-pulse')}</span><span><b>Danger signs</b><small>Mother & baby</small></span></a>
+              <a class="qa" href="#/private/tracker-scan"><span class="tile info">${icon('bluetooth-searching')}</span><span><b>Tracker scan</b><small>Hidden AirTag?</small></span></a>
               <a class="qa" href="#/shield/offline"><span class="tile ok">${icon('wifi-off')}</span><span><b>No signal</b><small>Offline layers</small></span></a>
             </div>
           </section>
 
           <section class="card grad g-violet circle-card">
-            <div class="cluster-wrap">${cluster(contacts.length ? contacts.map((c) => c.name).concat(['Sakhi', 'ASHA', '181']) : ['You'])}</div>
+            <div class="cluster-wrap">${cluster(contacts.length ? contacts.map((c) => c.name).concat(['Sakhi', '181']) : ['You'])}</div>
             <div class="glass glass-panel">
               <div class="row between"><h2 class="hero-title" style="font-size:1.35rem">${t('trustedCircle')}</h2><a class="ib glass-ib sm" href="#/shield/contacts" aria-label="Manage contacts">${icon('plus')}</a></div>
               <div class="list mt-3">
@@ -137,7 +123,7 @@ export const home = {
 
         <div class="pillar-row">
           ${GROUPS.filter((g) => PILLAR_COPY[g.id]).map((g, i) => html`<a class="card grad ${g.grad} pillar" href="#${g.path}">
-            <div class="row between"><span class="pn">0${i + 1} · ${L(g.pillar)}</span><span class="ib glass-ib sm">${icon(g.icon)}</span></div>
+            <div class="row between"><span class="pn">0${i + 1} · ${L(PILLAR_NAME[g.id])}</span><span class="ib glass-ib sm">${icon(g.icon)}</span></div>
             <div><h3>${L(g.title)}</h3><p>${L(PILLAR_COPY[g.id])}</p></div>
           </a>`)}
         </div>

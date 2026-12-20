@@ -6,8 +6,10 @@
 // result, wallet opens, search shows results) while a silent SOS starts: no sound, no vibration, no banner.
 // Wrong PIN → the decoy's normal behaviour.
 import { useMemo, useState } from 'react';
-import { View, Pressable, TextInput, ScrollView, FlatList } from 'react-native';
-import { useRouter } from 'expo-router';
+import { View, Pressable, TextInput, ScrollView, FlatList, useWindowDimensions } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Stack, useRouter } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import { createAudioPlayer, type AudioPlayer } from 'expo-audio';
 import { T, Icon, Card, Row } from '../src/ui';
 import { PinPad } from '../src/ui/pinpad';
@@ -22,7 +24,8 @@ function usePinGate() {
   return async (candidate: string): Promise<'opened' | 'decoy-ok' | 'wrong'> => {
     if (!/^\d{4,6}$/.test(candidate)) return 'wrong';
     const r = await verifyPin(candidate);
-    if (r === 'real') { setUnlocked(true); router.replace('/(tabs)/home'); return 'opened'; }
+    // no PIN saved: there is nothing to check against, so never keep her out of her own app
+    if (r === 'real' || r === 'nopin') { setUnlocked(true); router.replace('/(tabs)/home'); return 'opened'; }
     if (r === 'duress') { trigger('duress-pin', { silent: true, origin: 'user' }); return 'decoy-ok'; }
     return 'wrong';
   };
@@ -30,13 +33,11 @@ function usePinGate() {
 
 export default function Disguise() {
   const d = useStore((s) => s.settings.disguise);
-  if (d === 'calc') return <CalcPlus />;
-  if (d === 'notely') return <Notely />;
-  if (d === 'skycast') return <SkyCast />;
-  if (d === 'ruchi') return <Ruchi />;
-  if (d === 'raaga') return <Raaga />;
-  if (d === 'paylite') return <PayLite />;
-  return <CalcPlus />;
+  const Decoy = ({ calc: CalcPlus, notely: Notely, skycast: SkyCast, ruchi: Ruchi, raaga: Raaga, paylite: PayLite } as Record<string, () => React.JSX.Element>)[d] ?? CalcPlus;
+  // Status bar to match each decoy (most are dark), not the app's theme: a dark clock on black gives the decoy away.
+  // iOS takes it from the screen option (view-controller-based status bar); Android from expo-status-bar.
+  const bar = d === 'notely' || d === 'ruchi' ? 'dark' : 'light';
+  return <><Stack.Screen options={{ statusBarStyle: bar }} /><StatusBar style={bar} /><Decoy /></>;
 }
 
 /* ───────── Calc+ ───────── */
@@ -68,31 +69,111 @@ export function evalArithmetic(src: string): number | null {
 }
 function CalcPlus() {
   const gate = usePinGate();
+  const { width, height } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
   const [expr, setExpr] = useState('');
   const [out, setOut] = useState('0');
-  const calc = (e: string) => { const v = evalArithmetic(e); return v == null ? 'Error' : String(+v.toFixed(8)); };
+  const [justEval, setJustEval] = useState(false);
+
+  const calc = (e: string) => {
+    const v = evalArithmetic(e);
+    return v == null ? 'Error' : String(+v.toFixed(8));
+  };
+  const opMap: Record<string, string> = { '×': '*', '÷': '/', '−': '-' };
   const press = async (k: string) => {
-    if (k === 'C') { setExpr(''); setOut('0'); return; }
-    if (k === '⌫') { setExpr((x) => x.slice(0, -1)); return; }
-    if (k === '=') {
-      const r = /^\d{4,6}$/.test(expr) ? await gate(expr) : 'wrong';
-      if (r === 'opened') return;
-      setOut(calc(expr || '0')); setExpr('');
+    if (k === 'C') { setExpr(''); setOut('0'); setJustEval(false); return; }
+    if (k === '⌫') {
+      if (justEval) { setExpr(''); setOut('0'); setJustEval(false); return; }
+      setExpr((x) => x.slice(0, -1));
       return;
     }
-    setExpr((x) => x + (k === '×' ? '*' : k === '÷' ? '/' : k === '−' ? '-' : k));
+    if (k === '=') {
+      const target = expr || out;
+      const r = /^\d{4,6}$/.test(expr) ? await gate(expr) : 'wrong';
+      if (r === 'opened') return;
+      setOut(calc(target || '0'));
+      setExpr('');
+      setJustEval(true);
+      return;
+    }
+    const token = opMap[k] ?? k;
+    const isOp = ['+', '-', '*', '/', '%'].includes(token);
+    setExpr((prev) => {
+      // Allow chaining after "=" (e.g. 2+2=4, then +3=7)
+      const base = justEval
+        ? (isOp && out !== 'Error' ? out : '')
+        : prev;
+      setJustEval(false);
+      // Avoid duplicate operators (replace the trailing one)
+      if (isOp && base.length > 0 && /[+\-*/%]$/.test(base)) {
+        return base.slice(0, -1) + token;
+      }
+      // Avoid leading binary operators except minus
+      if (isOp && token !== '-' && base.length === 0) return '';
+      // Avoid two decimal points in the same number token
+      if (token === '.') {
+        const lastNum = base.split(/[+\-*/%()]/).pop() ?? '';
+        if (lastNum.includes('.')) return base;
+        if (lastNum.length === 0) return base + '0.';
+      }
+      // Cap expression length to prevent layout overflow
+      if (base.length >= 24) return base;
+      return base + token;
+    });
   };
-  const keys = ['C', '⌫', '%', '÷', '7', '8', '9', '×', '4', '5', '6', '−', '1', '2', '3', '+', '0', '00', '.', '='];
+
+  const rows = [
+    ['C', '⌫', '%', '÷'],
+    ['7', '8', '9', '×'],
+    ['4', '5', '6', '−'],
+    ['1', '2', '3', '+'],
+    ['0', '00', '.', '='],
+  ];
+  const gap = 12;
+  const padH = 16;
+  const maxByWidth = Math.floor((width - padH * 2 - gap * 3) / 4);
+  const availH = Math.max(300, height - insets.top - insets.bottom - 200);
+  const maxByHeight = Math.floor((availH - gap * 4) / 5);
+  const key = Math.max(52, Math.min(maxByWidth, maxByHeight));
+
+  const prettyExpr = expr.replace(/\*/g, '×').replace(/\//g, '÷').replace(/-/g, '−');
+
   return (
-    <View style={{ flex: 1, backgroundColor: '#000', justifyContent: 'flex-end', padding: 16, paddingBottom: 40 }}>
+    <View style={{ flex: 1, backgroundColor: '#000', justifyContent: 'flex-end', paddingHorizontal: padH, paddingTop: Math.max(12, insets.top + 8), paddingBottom: Math.max(20, insets.bottom + 12) }}>
       <T v="caption" color="#666">Calc+</T>
-      <T style={{ fontSize: 34, textAlign: 'right' }} color="#888">{expr.replace(/\*/g, '×').replace(/\//g, '÷') || ' '}</T>
-      <T style={{ fontSize: 72, textAlign: 'right' }} color="#fff" numberOfLines={1} adjustsFontSizeToFit>{out}</T>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginTop: 16 }}>
-        {keys.map((k) => (
-          <Pressable key={k} onPress={() => press(k)} accessibilityLabel={k} style={({ pressed }) => ({ width: '22%', aspectRatio: 1, borderRadius: 100, backgroundColor: ['÷', '×', '−', '+', '='].includes(k) ? '#ff9f0a' : ['C', '⌫', '%'].includes(k) ? '#a5a5a5' : '#333', alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.7 : 1 })}>
-            <T style={{ fontSize: 30 }} color={['C', '⌫', '%'].includes(k) ? '#000' : '#fff'}>{k}</T>
-          </Pressable>
+      <View style={{ minHeight: 44, justifyContent: 'flex-end' }}>
+        <T style={{ fontSize: 32, lineHeight: 40, textAlign: 'right' }} color="#888" numberOfLines={1} adjustsFontSizeToFit>{prettyExpr || ' '}</T>
+      </View>
+      <T style={{ fontSize: 68, lineHeight: 80, textAlign: 'right' }} color="#fff" numberOfLines={1} adjustsFontSizeToFit>{expr ? prettyExpr : out}</T>
+      <View style={{ gap, marginTop: 14 }}>
+        {rows.map((row, ri) => (
+          <View key={ri} style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+            {row.map((k) => {
+              const isOp = ['÷', '×', '−', '+', '='].includes(k);
+              const isFn = ['C', '⌫', '%'].includes(k);
+              return (
+                <Pressable
+                  key={k}
+                  onPress={() => press(k)}
+                  accessibilityRole="button"
+                  accessibilityLabel={k === '⌫' ? 'Backspace' : k === 'C' ? 'Clear' : k}
+                  style={({ pressed }) => ({
+                    width: key,
+                    height: key,
+                    borderRadius: key / 2,
+                    backgroundColor: isOp ? '#ff9f0a' : isFn ? '#a5a5a5' : '#333',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    opacity: pressed ? 0.72 : 1,
+                  })}
+                >
+                  <T style={{ fontSize: Math.min(30, Math.round(key * 0.36)), lineHeight: Math.round(key * 0.46) }} color={isFn ? '#000' : '#fff'}>
+                    {k}
+                  </T>
+                </Pressable>
+              );
+            })}
+          </View>
         ))}
       </View>
     </View>

@@ -3,14 +3,15 @@ import { Redirect } from 'expo-router';
 import { useStore } from '../src/state/store';
 import { isUnlocked } from '../src/state/session';
 import { launchRoute } from '../src/state/seed';
+import { TEST_BUILD } from '../src/platform/test-build';
 
 export default function Gate() {
   const done = useStore((s) => s.onboarding.done);
   const disguise = useStore((s) => s.settings.disguise);
-  const demo = useStore((s) => s.settings.demo);
+  const hasPin = useStore((s) => Boolean(s.pins.real));
   if (!done) return <Redirect href="/onboarding" />;
-  const open = demo ? launchRoute() : null; // test hook: demo mode only, so it can never skip a real disguise
+  const open = TEST_BUILD ? launchRoute() : null; // test hook: internal test build only, so it can never skip a real disguise
   if (open) return <Redirect href={open as never} />;
-  if (disguise !== 'none' && !isUnlocked()) return <Redirect href="/disguise" />;
+  if (disguise !== 'none' && hasPin && !isUnlocked()) return <Redirect href="/disguise" />;
   return <Redirect href="/(tabs)/home" />;
 }

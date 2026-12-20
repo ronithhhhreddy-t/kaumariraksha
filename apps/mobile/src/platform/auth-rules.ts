@@ -17,3 +17,18 @@ export function toE164(phone: string): string | null {
   if (digits.length === 12 && digits.startsWith('91')) return '+' + digits;
   return null;
 }
+
+/** Phone OTP: 6 digits, and one new code per 60 s (Supabase's own limit is shorter; this keeps SMS cost and
+ *  carrier throttling down). Returns the seconds she still has to wait, 0 when she may ask again. */
+export const OTP_RESEND_SECONDS = 60;
+export const validOtp = (code: string) => /^\d{6}$/.test(code.trim());
+export const resendWait = (lastSentAt: number | null, now: number) => (lastSentAt == null ? 0 : Math.max(0, Math.ceil((lastSentAt + OTP_RESEND_SECONDS * 1000 - now) / 1000)));
+
+/** Plain words for Supabase Auth's phone errors. Never says a code was sent when the server said otherwise. */
+export function otpErrorText(status: number, msg: string): string {
+  if (status === 0) return 'No connection. You can keep using SOS and Sakhi offline and sign in later.';
+  if (/unsupported phone provider|phone (signups|provider) .*disabled|sms .*not enabled/i.test(msg)) return 'Sign-in by SMS is not switched on for this server yet. Use email instead.';
+  if (status === 429 || /security purposes|rate limit|too many/i.test(msg)) return 'Too many codes asked for. Wait a minute and try again.';
+  if (/expired|invalid|token/i.test(msg)) return 'That code is wrong or has expired. Ask for a new one.';
+  return 'Could not send or check the code. Try again, or use email.';
+}

@@ -34,6 +34,13 @@ export function buildPlan(inc: Pick<Incident, 'kind' | 'silent' | 'contacts' | '
   const locMs = locationInterval(env);
   const first = inc.contacts.length ? targetAt(inc.ladder?.index ?? 0, inc.contacts) : null;
   const emergency = emergencyNumberFor(inc, env);
+  // No mobile network (airplane mode, no SIM, no coverage): ordinary calls and SMS cannot leave the phone. Texts stay
+  // queued and go out by themselves the moment the network returns; Wi-Fi internet, if any, carries the server alert.
+  const cellDown = env.airplane === true || env.cellular === 'off' || env.cellular === 'no_service' || env.cellular === 'no_sim' || env.cellular === 'emergency_only';
+  if (env.cellular || env.airplane != null) {
+    notes.push(`Network at SOS: ${env.airplane ? 'airplane mode ON' : `mobile ${String(env.cellular ?? 'unknown').replace('_', ' ')}`} · ${env.wifiInternet ? 'Wi-Fi internet available' : 'no Wi-Fi internet'}`);
+  }
+  if (cellDown) notes.push(`${env.airplane ? 'Airplane mode' : 'No mobile network'}: SMS are queued (not sent) and go out automatically when the mobile network is back.${env.wifiInternet ? ' The server alert goes over Wi-Fi now.' : ''} Ordinary calls cannot connect; Android's own dialler can still call ${emergency}.`);
 
   // 1. location — always first, never blocked by GPS (last known / network fix is used and labelled)
   steps.push({ id: 'location', tool: 'share_location', args: { intervalMs: locMs }, when: 'now',
@@ -44,22 +51,24 @@ export function buildPlan(inc: Pick<Incident, 'kind' | 'silent' | 'contacts' | '
     notes.push('Battery at 5% or less: recording skipped so the last location can still be sent');
   } else {
     steps.push({ id: 'record', tool: 'record_audio', args: { chunkMs: 5000, upload: env.backend && !poorData(env) }, when: 'now',
-      reason: env.backend && !poorData(env) ? 'Encrypted audio evidence, uploaded in chunks' : 'Encrypted audio evidence kept in the vault (no upload on this network)' });
+      reason: env.backend && !poorData(env) ? 'Encrypted audio evidence in 15-second clips; sent to the support team only if you allowed it' : 'Encrypted audio evidence kept in the vault until the network is better' });
   }
 
   // 3. backend (live-tracking link, server-side SMS and escalation that survive a dead phone)
   const dataFirst = env.channelHistory?.sms === 'fail' && env.channelHistory?.data !== 'fail';
   if (env.backend && env.network !== 'none') {
     steps.push({ id: 'backend', tool: 'notify_backend', args: { lite: env.network === '2g', timeoutMs: 9000 }, retryMs: 30_000, when: 'online',
-      reason: env.network === '2g' ? '2G: text-only payload under 1 KB, 9 s timeout, then SMS' : 'Server sends the live-tracking link and keeps escalating even if this phone dies' });
+      reason: env.network === '2g' ? '2G: text-only payload under 1 KB, 9 s timeout, then SMS' : 'The support team sees the SOS and your live location' });
   }
 
-  // 4. SMS to contact 1 (the ladder adds the next ones)
+  // 4. SMS. When the phone may send by itself (Android), every trusted contact is texted at once and the ladder
+  //    only reminds people one by one; otherwise one composer opens for contact 1.
   if (first) {
     const routed = routeNumber(first.phone, env);
     if (env.canAutoSms) {
-      steps.push({ id: 'sms-0', tool: 'send_sms', args: { to: routed.number, name: first.name, simulated: routed.simulated, segments: 2 }, retryMs: 30_000, when: 'signal',
-        reason: noSignal(env) ? `No signal — SMS to ${first.name} queued, retry every 30 s and on network change` : `SMS to ${first.name} now (works without data), retry every 30 s` });
+      const who = inc.contacts.length > 1 ? `${inc.contacts.length} trusted contacts` : first.name;
+      steps.push({ id: 'sms-0', tool: 'send_sms', args: { all: true, to: routed.number, name: who, simulated: routed.simulated, segments: 2 }, retryMs: 30_000, when: 'signal',
+        reason: noSignal(env) ? `No signal — SMS to ${who} queued, retry every 30 s and on network change` : `SMS to ${who} now (works without data), retry every 30 s` });
     } else if (!inc.silent) {
       steps.push({ id: 'sms-0', tool: 'open_sms_composer', args: { to: routed.number, name: first.name, simulated: routed.simulated }, needsTap: true, when: 'now',
         reason: env.platform === 'ios' ? 'iOS cannot send SMS by itself — one tap sends the prefilled SMS' : 'One tap sends the prefilled SMS' });
@@ -79,9 +88,17 @@ export function buildPlan(inc: Pick<Incident, 'kind' | 'silent' | 'contacts' | '
     const callNumber = inc.kind === 'medical' ? emergency : env.callTarget === 'contact1' && first ? first.phone : emergency;
     const routed = routeNumber(callNumber, env);
     const needSignal = env.signalBars != null && env.signalBars < 2;
-    steps.push({ id: 'call', tool: 'call', args: { to: routed.number, label: callNumber, simulated: routed.simulated }, retryMs: 20_000, when: 'signal',
+    // no mobile network and the call is to the emergency number: it can still go through Android's emergency dialler
+    const viaDialler = cellDown && callNumber === emergency;
+    steps.push({ id: 'call', tool: 'call', args: { to: routed.number, label: callNumber, simulated: routed.simulated, ...(viaDialler ? { emergencyDialler: true } : {}) }, retryMs: 20_000, when: viaDialler ? 'now' : 'signal',
       needsTap: !env.canAutoCall,
       reason: `${inc.kind === 'medical' ? `Medical: ${callNumber} first${callNumber === '102' ? ' (JSSK: pregnancy / infant transport)' : ''}` : `Call ${callNumber === emergency ? emergency : 'contact 1'}`}${needSignal ? ' when signal reaches 2 bars' : ''}${routed.note ? ` · ${routed.note}` : ''}` });
+    // airplane mode / no network: a call to a contact cannot connect, but the phone's emergency dialler can reach 112
+    if (cellDown && callNumber !== emergency) {
+      const r2 = routeNumber(emergency, env);
+      steps.push({ id: 'call-emergency', tool: 'call', args: { to: r2.number, label: emergency, simulated: r2.simulated, emergencyDialler: true }, when: 'now', needsTap: true,
+        reason: `No mobile network: tap to open the emergency dialler for ${emergency} (Android connects emergency calls even in airplane mode)${r2.note ? ` · ${r2.note}` : ''}` });
+    }
   }
 
   // 6. zero-signal layers

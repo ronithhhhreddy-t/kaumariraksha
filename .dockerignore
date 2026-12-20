@@ -1,0 +1,13 @@
+**/node_modules
+**/.env
+**/.env.*
+!**/.env.example
+.git
+**/dist
+**/coverage
+apps/mobile/ios
+apps/mobile/android
+demo-video
+pitch
+docs
+ml/**/data

@@ -1,0 +1,29 @@
+{
+ "free": {
+  "detected": 21,
+  "emergency": 60,
+  "falseOnNormal": 0,
+  "normal": 90,
+  "falseOnHeldout": 0,
+  "heldout": 60,
+  "realTimeFactor": 0.043
+ },
+ "grammar": {
+  "detected": 30,
+  "emergency": 60,
+  "falseOnNormal": 5,
+  "normal": 90,
+  "falseOnHeldout": 2,
+  "heldout": 60,
+  "realTimeFactor": 0.005
+ },
+ "combined": {
+  "detected": 25,
+  "emergency": 60,
+  "falseOnNormal": 0,
+  "normal": 90,
+  "falseOnHeldout": 1,
+  "heldout": 60,
+  "realTimeFactor": 0.005
+ }
+}

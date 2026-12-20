@@ -91,3 +91,92 @@ export function propose(tool: SakhiTool, args: Record<string, unknown>, lang: La
   const spec = TOOLS[tool];
   return { tool, args, label: label ?? spec.label[lang], confirm: spec.confirm, executor: spec.executor };
 }
+
+/* ───────── execution policy (v6): what each tool may touch, how long it may take, whether it may retry ─────────
+   The gate below runs before the app executes a proposal. Retries are only for read-only tools: anything that
+   shares data, calls, navigates into an action or touches an emergency runs once, after her confirmation. */
+export type ToolEffect = 'read' | 'navigate' | 'share' | 'call' | 'store' | 'emergency';
+export type ToolNeed = 'location' | 'network' | 'contacts' | 'account';
+export interface ToolPolicy { effect: ToolEffect; timeoutMs: number; retries: number; needs: ToolNeed[]; output: string; source: string }
+const P = (effect: ToolEffect, output: string, source: string, needs: ToolNeed[] = [], timeoutMs = 3000): ToolPolicy => ({ effect, timeoutMs, retries: effect === 'read' ? 1 : 0, needs, output, source });
+
+export const TOOL_POLICY: Record<SakhiTool, ToolPolicy> = {
+  search_knowledge: P('read', 'chunks with citation ids', 'on-device library (each chunk carries its own source and check date)'),
+  check_danger_signs: P('read', 'matched danger signs + helpline, never a diagnosis', 'MCP card (MoHFW / MWCD)'),
+  check_scheme_eligibility: P('read', 'eligibility questions and rule result', 'scheme rules with official links'),
+  check_scam: P('read', 'label, red flags, 1930', 'on-device scam rules + classifier'),
+  get_my_status: P('read', 'readiness items from app data', 'this phone'),
+  find_help_point: P('navigate', 'Safe Map with verified help points', 'help-point pack (verified flag per point)', ['location']),
+  find_places: P('navigate', 'Safe Map search results', 'map provider (Apple MapKit / Google / server proxy)', ['location', 'network'], 9000),
+  open_screen: P('navigate', 'a registered screen', 'app menu registry'),
+  draft_complaint: P('navigate', 'prefilled draft she reviews', 'app'),
+  build_safety_plan: P('store', 'PIN-locked plan in the vault', 'app'),
+  save_note_to_vault: P('store', 'vault note with time and hash', 'app'),
+  start_check_in: P('share', 'running check-in timer', 'app'),
+  start_walk_with_me: P('share', 'protected journey', 'app'),
+  share_live_location: P('share', 'live-location link to her contacts', 'app + server', ['location', 'contacts']),
+  start_fake_call: P('navigate', 'fake incoming call screen', 'app'),
+  call_helpline: P('call', 'dialler opened (demo: test number)', 'verified helpline list'),
+  call_trusted_contact: P('call', 'dialler opened (demo: test number)', 'her own contacts', ['contacts']),
+  request_sos: P('emergency', 'coordinator decision', 'SOS coordinator'),
+};
+
+export type GateResult = { allow: true; policy: ToolPolicy } | { allow: false; reason: 'invalid' | 'needs_confirmation' | 'coordinator_only' | 'offline' | 'missing_permission'; detail: string };
+/** Decide whether the app may run a proposal now. `granted` lists the needs the app knows are met. */
+export function gateTool(p: { tool?: unknown; args?: unknown }, ctx: { confirmedByUser: boolean; online: boolean; granted: ReadonlySet<ToolNeed>; viaCoordinator?: boolean }): GateResult {
+  const v = validateProposal(p);
+  if (!v.ok) return { allow: false, reason: 'invalid', detail: v.error };
+  const tool = p.tool as SakhiTool;
+  const spec = TOOLS[tool];
+  const policy = TOOL_POLICY[tool];
+  // only the SOS coordinator starts an SOS; the assistant can only hand it a request
+  if (policy.effect === 'emergency' && !ctx.viaCoordinator) return { allow: false, reason: 'coordinator_only', detail: 'request_sos goes through the SOS coordinator gate' };
+  if (spec.confirm && !ctx.confirmedByUser) return { allow: false, reason: 'needs_confirmation', detail: `${tool} needs her tap or spoken yes` };
+  if (policy.needs.includes('network') && !ctx.online) return { allow: false, reason: 'offline', detail: `${tool} needs the internet` };
+  // a screen she is sent to asks for its own permission in context; only actions are refused up front
+  const missing = policy.effect === 'navigate' ? [] : policy.needs.filter((n) => n !== 'network' && !ctx.granted.has(n));
+  if (missing.length) return { allow: false, reason: 'missing_permission', detail: missing.join(', ') };
+  return { allow: true, policy };
+}
+
+/** Run a READ-ONLY tool with its timeout and retry budget. Side-effect tools are never retried here. */
+export async function runReadTool<T>(tool: SakhiTool, fn: () => Promise<T>, now: () => number = Date.now): Promise<{ ok: true; value: T; attempts: number; ms: number } | { ok: false; error: 'timeout' | 'failed' | 'not_read_only'; attempts: number; ms: number }> {
+  const pol = TOOL_POLICY[tool];
+  const t0 = now();
+  if (pol.effect !== 'read' && pol.effect !== 'navigate') return { ok: false, error: 'not_read_only', attempts: 0, ms: 0 };
+  let last: 'timeout' | 'failed' = 'failed';
+  for (let attempt = 1; attempt <= 1 + pol.retries; attempt++) {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    try {
+      const value = await Promise.race([fn(), new Promise<never>((_, rej) => { timer = setTimeout(() => rej(new Error('timeout')), pol.timeoutMs); })]);
+      return { ok: true, value, attempts: attempt, ms: now() - t0 };
+    } catch (e) { last = (e as Error)?.message === 'timeout' ? 'timeout' : 'failed'; }
+    finally { clearTimeout(timer); }
+  }
+  return { ok: false, error: last, attempts: 1 + pol.retries, ms: now() - t0 };
+}
+
+/** A tool-call log line safe to keep: tool, outcome and timing only — never her words, arguments or results. */
+export const toolLogLine = (tool: string, outcome: string, ms = 0) => `tool=${/^[a-z_]{3,40}$/.test(tool) ? tool : 'invalid'} outcome=${outcome.replace(/[^a-z_]/g, '').slice(0, 30)} ms=${Math.max(0, Math.round(ms))}`;
+
+/** The tool names in the v6 product brief → what runs them in this app. 'not_connected' tools are NOT offered:
+ *  no provider is connected (owner decision, docs/NAV_HOME_REDESIGN_V2.md), so Sakhi says so instead of guessing. */
+export const REQUESTED_TOOLS: Record<string, { via: SakhiTool | 'map_screen' | 'journey_monitor' | 'not_connected'; note: string }> = {
+  search_places: { via: 'find_places', note: 'map provider search' },
+  get_place_details: { via: 'map_screen', note: 'place card on the Safe Map (provider data only)' },
+  get_place_reviews: { via: 'not_connected', note: 'no review provider; ratings are never invented' },
+  get_local_safety_information: { via: 'map_screen', note: 'zone alerts from verified reports (core zones.ts)' },
+  get_traffic_information: { via: 'map_screen', note: 'live traffic only where the route provider returns it; labelled otherwise' },
+  calculate_route: { via: 'map_screen', note: 'Apple MapKit (iOS) / Google Navigation (Android) directions' },
+  compare_routes: { via: 'map_screen', note: 'route cards on the Directions sheet' },
+  compare_transport: { via: 'not_connected', note: 'no cab or fare provider is connected' },
+  create_protected_journey: { via: 'start_walk_with_me', note: 'Walk With Me' },
+  share_journey: { via: 'share_live_location', note: 'live-location link, after her confirmation' },
+  monitor_journey: { via: 'journey_monitor', note: 'core journey.ts runs during a journey she started' },
+  detect_route_deviation: { via: 'journey_monitor', note: 'core journey.ts; asks her first, never starts SOS itself' },
+  request_safety_confirmation: { via: 'start_check_in', note: 'check-in timer' },
+  find_emergency_assistance: { via: 'find_help_point', note: 'verified help points, offline' },
+  get_verified_schemes: { via: 'check_scheme_eligibility', note: 'scheme rules (screen removed in v5: points to helplines)' },
+  search_local_knowledge: { via: 'search_knowledge', note: 'on-device library' },
+  start_sos: { via: 'request_sos', note: 'SOS coordinator gate only' },
+};

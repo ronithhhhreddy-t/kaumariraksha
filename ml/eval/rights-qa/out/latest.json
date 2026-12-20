@@ -1,0 +1,231 @@
+{
+  "generatedAt": "2026-12-20T06:05:06.978Z",
+  "qaPairCount": 50,
+  "inScopeTotal": 20,
+  "inScopePassed": 17,
+  "accuracyPct": 85,
+  "abstentionTotal": 2,
+  "abstentionPassed": 2,
+  "results": [
+    {
+      "id": "R01",
+      "lang": "te",
+      "type": "exact_example",
+      "query": "పని చేసే చోట నన్ను ఎవరైనా వేధిస్తే నేను ఏం చేయాలి?",
+      "expectedId": "posh-01",
+      "actualId": "posh-01",
+      "confidence": 1,
+      "pass": true
+    },
+    {
+      "id": "R02",
+      "lang": "te",
+      "type": "paraphrase",
+      "query": "అత్తారింటి నుండి బయటకు గెంటేస్తే నాకు హక్కు ఉందా?",
+      "expectedId": "dv-02",
+      "actualId": null,
+      "confidence": 0.313,
+      "pass": false
+    },
+    {
+      "id": "R03",
+      "lang": "te",
+      "type": "paraphrase",
+      "query": "ప్రసూతి సెలవు ఎన్ని వారాలు ఇస్తారు?",
+      "expectedId": "mb-01",
+      "actualId": "mb-01",
+      "confidence": 0.858,
+      "pass": true
+    },
+    {
+      "id": "R04",
+      "lang": "te",
+      "type": "paraphrase",
+      "query": "ఎవరో నా ఫోటోలను మార్ఫ్ చేశారు ఏం చేయాలి?",
+      "expectedId": "cy-02",
+      "actualId": "cy-02",
+      "confidence": 0.832,
+      "pass": true
+    },
+    {
+      "id": "R05",
+      "lang": "te",
+      "type": "paraphrase",
+      "query": "పోలీసులు జీరో ఎఫ్ఐఆర్ రాయడానికి నిరాకరిస్తే?",
+      "expectedId": "pa-01",
+      "actualId": "pa-01",
+      "confidence": 0.892,
+      "pass": true
+    },
+    {
+      "id": "R06",
+      "lang": "te",
+      "type": "paraphrase",
+      "query": "చిన్నారి ప్రమాదంలో ఉంటే ఏ నంబర్ కి కాల్ చేయాలి?",
+      "expectedId": "cp-01",
+      "actualId": "cp-01",
+      "confidence": 0.411,
+      "pass": true
+    },
+    {
+      "id": "R07",
+      "lang": "te",
+      "type": "paraphrase",
+      "query": "ఉచిత లాయర్ ఎలా పొందాలి?",
+      "expectedId": "lr-04",
+      "actualId": "lr-04",
+      "confidence": 0.603,
+      "pass": true
+    },
+    {
+      "id": "R08",
+      "lang": "hi",
+      "type": "exact_example",
+      "query": "अगर ऑफिस में मेरे साथ उत्पीड़न हो तो मैं क्या कर सकती हूं?",
+      "expectedId": "posh-01",
+      "actualId": "posh-01",
+      "confidence": 1,
+      "pass": true
+    },
+    {
+      "id": "R09",
+      "lang": "hi",
+      "type": "paraphrase",
+      "query": "मैटरनिटी लीव कितने सप्ताह की मिलती है?",
+      "expectedId": "mb-01",
+      "actualId": "mb-01",
+      "confidence": 0.836,
+      "pass": true
+    },
+    {
+      "id": "R10",
+      "lang": "hi",
+      "type": "paraphrase",
+      "query": "घरेलू हिंसा के खिलाफ शिकायत कैसे करें?",
+      "expectedId": "dv-03",
+      "actualId": "dv-01",
+      "confidence": 0.655,
+      "pass": false
+    },
+    {
+      "id": "R11",
+      "lang": "hi",
+      "type": "paraphrase",
+      "query": "डिजिटल अरेस्ट स्कैम की शिकायत कहाँ करें?",
+      "expectedId": "cy-01",
+      "actualId": "cy-01",
+      "confidence": 0.918,
+      "pass": true
+    },
+    {
+      "id": "R12",
+      "lang": "hi",
+      "type": "paraphrase",
+      "query": "बाल विवाह कैसे रोक सकते हैं?",
+      "expectedId": "cp-03",
+      "actualId": "cp-03",
+      "confidence": 0.723,
+      "pass": true
+    },
+    {
+      "id": "R13",
+      "lang": "hi",
+      "type": "paraphrase",
+      "query": "क्या रात में पुलिस महिला को गिरफ्तार कर सकती है?",
+      "expectedId": "pa-03",
+      "actualId": "pa-03",
+      "confidence": 1,
+      "pass": true
+    },
+    {
+      "id": "R14",
+      "lang": "hi",
+      "type": "paraphrase",
+      "query": "दहेज उत्पीड़न से कौन सा कानून बचाता है?",
+      "expectedId": "lr-02",
+      "actualId": "lr-02",
+      "confidence": 0.839,
+      "pass": true
+    },
+    {
+      "id": "R15",
+      "lang": "en",
+      "type": "paraphrase",
+      "query": "Can company fire me while I am pregnant?",
+      "expectedId": "mb-03",
+      "actualId": "mb-03",
+      "confidence": 0.714,
+      "pass": true
+    },
+    {
+      "id": "R16",
+      "lang": "en",
+      "type": "paraphrase",
+      "query": "What is One Stop Centre Sakhi?",
+      "expectedId": "ds-01",
+      "actualId": "ds-01",
+      "confidence": 1,
+      "pass": true
+    },
+    {
+      "id": "R17",
+      "lang": "en",
+      "type": "typo",
+      "query": "wrkpce harasment posh internl commitee",
+      "expectedId": "posh-03",
+      "actualId": "posh-01",
+      "confidence": 0.545,
+      "pass": false
+    },
+    {
+      "id": "R18",
+      "lang": "en",
+      "type": "paraphrase",
+      "query": "Someone is stalking me online",
+      "expectedId": "lr-01",
+      "actualId": "lr-01",
+      "confidence": 0.717,
+      "pass": true
+    },
+    {
+      "id": "R19",
+      "lang": "en",
+      "type": "paraphrase",
+      "query": "PMMVY cash benefit for pregnancy",
+      "expectedId": "wf-01",
+      "actualId": "wf-01",
+      "confidence": 0.642,
+      "pass": true
+    },
+    {
+      "id": "R20",
+      "lang": "mixed",
+      "type": "mixed_lang",
+      "query": "naku 1930 digital arrest scam complaint kavali",
+      "expectedId": "cy-01",
+      "actualId": "cy-01",
+      "confidence": 0.945,
+      "pass": true
+    },
+    {
+      "id": "R21",
+      "lang": "en",
+      "type": "out_of_scope",
+      "query": "best recipe for masala dosa tonight",
+      "expectedId": null,
+      "actualId": null,
+      "confidence": 0.047,
+      "pass": true
+    },
+    {
+      "id": "R22",
+      "lang": "en",
+      "type": "out_of_scope",
+      "query": "who won the cricket world cup match yesterday",
+      "expectedId": null,
+      "actualId": null,
+      "confidence": 0.29,
+      "pass": true
+    }
+  ]
+}

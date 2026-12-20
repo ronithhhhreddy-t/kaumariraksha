@@ -40,14 +40,14 @@ export default function Walk() {
       <Screen>
         {fast ? <Banner tone="warn" text={tr('Fast demo: 1 minute of ETA = 6 seconds; grace 20 s.', 'ఫాస్ట్ డెమో: 1 నిమిషం = 6 సెకన్లు.', 'फ़ास्ट डेमो: 1 मिनट = 6 सेकंड।')} /> : null}
         {running ? (
-          <Hero g="sky">
+          <Hero g="plum">
             <Row style={{ justifyContent: 'space-between' }}>
               <View><T color="#f6d6e6">{tr('Arrive by', 'చేరాల్సిన సమయం', 'पहुँचने का समय')}</T><BigNumber value={Math.ceil(left / 1000 / (fast ? 6 : 60))} suffix=" min" color="#fff" /></View>
               <Ring value={left / total} size={90} color="#fff" track="rgba(255,255,255,0.25)"><T v="h2" color="#fff">{Math.ceil(left / 1000)}s</T></Ring>
             </Row>
             <T color="#f6d6e6">{tr('If you don’t check in, your contacts get your location.', 'చెక్-ఇన్ చేయకపోతే మీ వాళ్లకు స్థానం వెళ్తుంది.', 'चेक-इन न करने पर आपके अपनों को लोकेशन जाएगी।')}</T>
             <Button title={tr('I\'ve arrived safely', 'సురక్షితంగా చేరాను', 'सुरक्षित पहुँच गई')} kind="primary" onPress={() => update((s) => ({ arrival: s.arrival ? checkInArrival(s.arrival, Date.now()) : null }), { now: true })} />
-            <Button title={t('cancel')} kind="ghost" onPress={() => update(() => ({ arrival: null }))} />
+            <Button title={t('cancel')} kind="soft" onPress={() => update(() => ({ arrival: null }))} />
           </Hero>
         ) : (
           <Card>

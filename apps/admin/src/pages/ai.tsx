@@ -92,7 +92,7 @@ export function AiOps() {
           <table><thead><tr><th>Split</th><th>Items</th><th>Languages</th></tr></thead><tbody>{Object.entries(M.splits).map(([k, v]) => <tr key={k}><td>{k}</td><td>{v.n}</td><td>{Object.entries(v.byLanguage).map(([l, n]) => `${l} ${n}`).join(' · ')}</td></tr>)}</tbody></table>
           <p className="muted">Leakage check: {M.leakage.exactDuplicatesAcrossSplits.length} exact duplicates across splits (listed in out/manifest.json).</p>
           {reviewer ? <button className="btn soft" onClick={() => act(() => undefined, 'ai.dataset.review', `sakhi-scenarios@${M.version}`)}>Record a review</button> : null}</div>
-        <div className="card"><b>Knowledge library (RAG)</b><p>105 cited chunks: laws, processes, guides, helplines, schemes, MCP danger signs, app help — published to apps only inside signed content packs (two-person approval for helplines).</p><span className="muted">Edit in Content &amp; review → publish in Content packs.</span></div>
+        <div className="card"><b>Knowledge library (RAG)</b><p>Cited offline corpus: laws, processes, guides, helplines, schemes, MCP danger signs, app help, plus 50 curated trilingual Rights Q&amp;A pairs — published to apps only inside signed content packs (two-person approval for helplines).</p><span className="muted">Edit in Content &amp; review → publish in Content packs.</span></div>
       </div>}
 
       {tab === 'eval' && <div className="grid g-2">

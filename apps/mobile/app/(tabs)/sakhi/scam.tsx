@@ -6,12 +6,13 @@ import { TextInput, Linking, View } from 'react-native';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { models, highlightScam, scamText } from '@mother/core';
 import { Screen, T, Card, Button, Row, Hero } from '../../../src/ui';
-import { AskSakhi } from '../../../src/nav/kit';
+import { AskSakhi, useDial } from '../../../src/nav/kit';
 import { useT, useTheme } from '../../../src/theme';
 
 export default function Scam() {
   const { text: initial } = useLocalSearchParams<{ text?: string }>();
   const { tr, lang } = useT();
+  const dial = useDial();
   const { c } = useTheme();
   const [text, setText] = useState(initial ?? '');
   const [checked, setChecked] = useState(initial ?? '');
@@ -54,7 +55,7 @@ export default function Scam() {
                 ))}
               </Card>
             ) : null}
-            <Row><Button title={tr('Call 1930', '1930కి కాల్', '1930 पर कॉल')} kind="accent" icon="phone.fill" onPress={() => Linking.openURL('tel:1930')} /><Button title="cybercrime.gov.in" kind="soft" onPress={() => Linking.openURL('https://cybercrime.gov.in')} /></Row>
+            <Row><Button title={tr('Call 1930', '1930కి కాల్', '1930 पर कॉल')} kind="accent" icon="phone.fill" onPress={() => dial('1930')} /><Button title="cybercrime.gov.in" kind="soft" onPress={() => Linking.openURL('https://cybercrime.gov.in')} /></Row>
             <T v="caption" muted>{tr('This is a warning tool, not proof. If you already paid or shared an OTP, call 1930 now: the sooner, the better the chance of stopping the money.', 'ఇది హెచ్చరిక మాత్రమే, రుజువు కాదు. ఇప్పటికే డబ్బు పంపినా, OTP చెప్పినా వెంటనే 1930కి కాల్ చేయండి.', 'यह चेतावनी है, सबूत नहीं। पैसे भेज दिए या OTP बता दिया हो तो अभी 1930 पर कॉल करें।')}</T>
           </>
         ) : null}

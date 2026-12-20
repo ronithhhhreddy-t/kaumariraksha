@@ -10,6 +10,7 @@ import { Page, Line, Pill, Note, Divider } from '../../../../src/nav/kit';
 import { STYLES, PACKS } from '../../../../src/platform/mappacks';
 import { useT } from '../../../../src/theme';
 import { log } from '../../../../src/platform/log';
+import { VoiceMatrix } from '../../../../src/ui/voice-matrix';
 
 type Info = { state: string; percentage: number; bytes: number };
 const mb = (b: number) => `${(b / 1048576).toFixed(b > 10 * 1048576 ? 0 : 1)} MB`;
@@ -56,6 +57,7 @@ export default function Downloads() {
         <Line icon="phone.fill" title={tr('Verified helplines', 'ధృవీకరించిన హెల్ప్‌లైన్లు', 'सत्यापित हेल्पलाइन')} right={<Pill tone="ok" text="✓" />} />
         <Line icon="exclamationmark.triangle.fill" title={tr('MCP danger signs and vaccine schedule', 'MCP ప్రమాద సంకేతాలు, టీకాలు', 'MCP खतरे के संकेत, टीके')} right={<Pill tone="ok" text="✓" />} />
       </Card>
+      <VoiceMatrix />
       <Note text={tr('Downloads continue if you leave this screen and resume after an interruption. Map data © OpenStreetMap contributors, styles by OpenFreeMap.', 'ఈ స్క్రీన్ వదిలినా డౌన్‌లోడ్ కొనసాగుతుంది. మ్యాప్ డేటా © OpenStreetMap.', 'स्क्रीन छोड़ने पर भी डाउनलोड चलता रहता है। मैप डेटा © OpenStreetMap।')} />
     </Page>
   );

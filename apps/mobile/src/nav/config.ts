@@ -1,5 +1,5 @@
-// The one place the mobile menu is defined: HOME · EMERGENCY · TRAVEL SAFE · HELP & RIGHTS · ACCOUNT.
-// Kept deliberately short (27 items): duplicates are merged into one screen (Emergency, Silent and Medical SOS are
+// The one place the mobile menu is defined: HOME · EMERGENCY · TRAVEL SAFE · STAY PRIVATE · HELP & RIGHTS · ACCOUNT.
+// Kept deliberately short (30 items): duplicates are merged into one screen (Emergency, Silent and Medical SOS are
 // one SOS screen; Safe Spaces + Help Points are one "Nearby help"; Live Trips + Cab are one; Vault + Journal +
 // Safety Plan are one vault) and the maternal / child / schemes features were removed so the app stays a focused
 // women's-safety app. Screens that are settings of another screen (Safety Triggers, Voice words, Apple Watch,
@@ -29,7 +29,7 @@ export interface NavItem {
   /** needs the normal PIN before it opens (the screen enforces it) */
   pin?: boolean;
 }
-export type GroupId = 'dashboard' | 'emergency' | 'travel' | 'support' | 'account';
+export type GroupId = 'dashboard' | 'emergency' | 'travel' | 'private' | 'support' | 'account';
 export interface NavGroup { id: GroupId; title: L3; icon: SFSymbol; items: NavItem[] }
 
 const L = (en: string, te: string, hi: string): L3 => ({ en, te, hi });
@@ -53,15 +53,22 @@ export const NAV: NavGroup[] = [
     I('map', L('Safe Map', 'సేఫ్ మ్యాప్', 'सेफ़ मैप'), 'map', '/(tabs)/map', L('Search, directions, safety', 'వెతకడం, దారులు, భద్రత', 'खोज, रास्ता, सुरक्षा')),
     I('route', L('Safer Routes', 'సురక్షిత మార్గాలు', 'सुरक्षित रास्ते'), 'point.topleft.down.to.point.bottomright.curvepath', '/(tabs)/map/route', L('Safety check along the way', 'దారి పొడవునా భద్రత', 'रास्ते भर सुरक्षा जाँच'), 'partial', { note: 'Road routes need the maps service' }),
     I('help-points', L('Nearby Help', 'దగ్గరి సహాయం', 'पास की मदद'), 'cross.case', '/(tabs)/map/places', L('Police, hospitals, safe spaces', 'పోలీస్, ఆసుపత్రి, సురక్షిత స్థలాలు', 'पुलिस, अस्पताल, सुरक्षित जगहें'), 'ready', { description: 'Nearby help points and safe spaces' }),
-    I('trips', L('Trips & Cab Log', 'ప్రయాణాలు & క్యాబ్', 'यात्रा और कैब'), 'car', '/(tabs)/map/trips', L('Share the vehicle and trip', 'వాహనం, ప్రయాణం పంచుకోండి', 'वाहन और यात्रा साझा करें'), 'partial', { note: 'Logs the vehicle; no live cab feed', description: 'Live trips and cab tracking' }),
+    I('trips', L('Trips & Cab Log', 'ప్రయాణాలు & క్యాబ్', 'यात्रा और कैब'), 'car', '/(tabs)/map/trips', L('Share the vehicle and trip', 'వాహనం, ప్రయాణం పంచుకోండి', 'वाहन और यात्रा साझा करें'), 'partial', { note: 'Logs the vehicle; no live cab feed', description: 'Live trips, cab safety, number plate photo, vehicle details to trusted contacts' }),
     I('report', L('Report Unsafe Spot', 'అసురక్షిత చోటు నివేదించండి', 'असुरक्षित जगह बताएँ'), 'exclamationmark.bubble', '/(tabs)/map/report', undefined, 'partial', { note: 'Saved on this phone', description: 'Report an incident' }),
+  ] },
+  { id: 'private', title: L('Stay Private', 'గోప్యంగా ఉండండి', 'निजी रहें'), icon: 'eye.slash', items: [
+    I('tracker-scan', L('Tracker Scan', 'ట్రాకర్ స్కాన్', 'ट्रैकर स्कैन'), 'sensor.tag.radiowaves.forward', '/(tabs)/more/private/tracker-scan', L('Hidden AirTag or Tile following you?', 'దాచిన AirTag / Tile వెంటాడుతోందా?', 'छिपा AirTag / Tile पीछा कर रहा?'), 'partial', { note: 'Scans while the app is open', description: 'Bluetooth tracker detection, stalking, AirTag, Tile, SmartTag' }),
+    I('privacy-check', L('Phone Privacy Check', 'ఫోన్ గోప్యత తనిఖీ', 'फ़ोन प्राइवेसी जाँच'), 'lock.shield', '/(tabs)/more/private/privacy-check', L('Spy apps, shared location', 'స్పై యాప్‌లు, లొకేషన్ షేరింగ్', 'जासूसी ऐप, लोकेशन शेयरिंग'), 'ready', { description: 'Stalkerware check, phone hacked, someone reading my messages' }),
+    I('camera-check', L('Hidden Camera Check', 'దాచిన కెమెరా తనిఖీ', 'छिपा कैमरा जाँच'), 'video.slash', '/(tabs)/more/private/camera-check', L('Hotel rooms, trial rooms', 'హోటల్, ట్రయల్ రూమ్', 'होटल, ट्रायल रूम'), 'partial', { note: 'Helps you look; not a guarantee', description: 'Spy camera, hidden camera detector' }),
+    I('scam', L('Scam Check', 'మోసం తనిఖీ', 'धोखाधड़ी जाँच'), 'exclamationmark.shield', '/(tabs)/sakhi/scam', L('Paste a message or link', 'సందేశం లేదా లింక్ పెట్టండి', 'मैसेज या लिंक डालें'), 'ready', { description: 'Scam detection' }),
+    I('online-harm', L('Online Abuse Help', 'ఆన్‌లైన్ వేధింపు సహాయం', 'ऑनलाइन उत्पीड़न मदद'), 'photo.badge.exclamationmark', '/(tabs)/more/empower/online-harm', L('Photos, threats, stalking', 'ఫోటోలు, బెదిరింపులు, వెంటాడటం', 'तस्वीरें, धमकी, पीछा')),
   ] },
   { id: 'support', title: L('Help & Rights', 'సహాయం & హక్కులు', 'मदद और अधिकार'), icon: 'sparkles', items: [
     I('sakhi', L('Ask Sakhi', 'సఖిని అడగండి', 'सखी से पूछें'), 'sparkles', '/(tabs)/sakhi', L('Private AI helper, on this phone', 'ఫోన్‌లోనే ప్రైవేట్ AI', 'फ़ोन पर ही निजी AI'), 'ready', { description: 'Sakhi AI assistant' }),
+    I('rights-qa', L('Offline Rights Q&A', 'ఆఫ్‌లైన్ హక్కుల Q&A', 'ऑफ़लाइन अधिकार Q&A'), 'books.vertical', '/(tabs)/sakhi/rights', L('50 verified Q&A + 181/112/1098', '50 Q&A + 181/112/1098', '50 Q&A + 181/112/1098'), 'ready', { description: 'Offline rights Q&A matcher and helplines' }),
+    I('maternal-care', L('Maternal & Child Care', 'తల్లి & శిశు సంరక్షణ', 'मातृ एवं शिशु देखभाल'), 'heart.text.square', '/(tabs)/sakhi/care', L('ANC · Vaccines · Danger Check', 'ANC · టీకాలు · ప్రమాద తనిఖీ', 'ANC · टीके · खतरा जाँच'), 'ready', { description: 'Pregnancy timeline, child immunisation, danger signs' }),
     I('legal', L('Know Your Rights', 'మీ హక్కులు', 'अपने अधिकार जानें'), 'books.vertical', '/(tabs)/sakhi/legal', L('Laws in simple words', 'సులభమైన మాటల్లో చట్టాలు', 'आसान शब्दों में क़ानून'), 'ready', { description: 'Legal library' }),
     I('complaint', L('Draft a Complaint', 'ఫిర్యాదు రాయండి', 'शिकायत लिखें'), 'doc.text', '/(tabs)/sakhi/complaint', L('Police, workplace, cyber', 'పోలీస్, ఆఫీస్, సైబర్', 'पुलिस, दफ़्तर, साइबर'), 'ready', { description: 'Complaint generator FIR' }),
-    I('scam', L('Scam Check', 'మోసం తనిఖీ', 'धोखाधड़ी जाँच'), 'exclamationmark.shield', '/(tabs)/sakhi/scam', L('Paste a message or link', 'సందేశం లేదా లింక్ పెట్టండి', 'मैसेज या लिंक डालें'), 'ready', { description: 'Scam detection' }),
-    I('online-harm', L('Online Abuse Help', 'ఆన్‌లైన్ వేధింపు సహాయం', 'ऑनलाइन उत्पीड़न मदद'), 'photo.badge.exclamationmark', '/(tabs)/more/empower/online-harm', L('Photos, threats, stalking', 'ఫోటోలు, బెదిరింపులు, వెంటాడటం', 'तस्वीरें, धमकी, पीछा')),
     I('vault', L('Safety Vault', 'సేఫ్టీ వాల్ట్', 'सेफ़्टी वॉल्ट'), 'lock.shield', '/(tabs)/sakhi/vault', L('Evidence, journal, safety plan', 'సాక్ష్యం, డైరీ, ప్రణాళిక', 'सबूत, डायरी, सुरक्षा योजना'), 'ready', { pin: true, description: 'Encrypted vault, safety journal, safety planning' }),
   ] },
   { id: 'account', title: L('Account', 'ఖాతా', 'खाता'), icon: 'person.crop.circle', items: [
@@ -70,7 +77,6 @@ export const NAV: NavGroup[] = [
     I('privacy', L('Privacy & Permissions', 'గోప్యత & అనుమతులు', 'गोपनीयता और अनुमतियाँ'), 'lock', '/(tabs)/more/account/privacy'),
     I('notifications', L('Notifications', 'నోటిఫికేషన్లు', 'सूचनाएँ'), 'bell', '/(tabs)/more/account/notifications'),
     I('offline', L('Offline & Sync', 'ఆఫ్‌లైన్ & సింక్', 'ऑफ़लाइन और सिंक'), 'wifi.slash', '/(tabs)/protect/offline', L('Works with no internet', 'ఇంటర్నెట్ లేకున్నా పనిచేస్తుంది', 'बिना इंटरनेट भी चलता है'), 'ready', { description: 'Offline safety, offline downloads, map packs' }),
-    I('demo', L('Demo Mode', 'డెమో మోడ్', 'डेमो मोड'), 'theatermasks', '/(tabs)/more/account/demo'),
     I('help', L('Help & About', 'సహాయం & గురించి', 'मदद और जानकारी'), 'questionmark.circle', '/(tabs)/more/account/help'),
   ] },
 ];
@@ -100,7 +106,7 @@ export const EXTRA_FEATURE_ROUTES: Record<string, string> = {
   triggers: '/(tabs)/protect/triggers',
   accessibility: '/(tabs)/protect/accessibility',
   watch: '/(tabs)/protect/watch',
-  cab: '/(tabs)/map/trips?mode=cab',
+  cab: '/(tabs)/map/ride',
   'safe-spaces': '/(tabs)/map/places?type=safe',
   'safety-plan': '/(tabs)/sakhi/vault?plan=1',
   journal: '/(tabs)/sakhi/vault?journal=1',

@@ -5,16 +5,20 @@
 // Refuses to run unless private.app_environment = 'staging'. Every SOS it sends is demo: no SMS, no calls.
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { readFileSync, existsSync } from 'node:fs';
-import { createHmac, randomBytes, randomUUID } from 'node:crypto';
+import { createHash, createHmac, randomBytes, randomUUID } from 'node:crypto';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import { encryptEvidence, wrapKey } from '../../../packages/core/src/evidence.ts';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const envFile = join(here, '..', '.env.local');
 const env: Record<string, string> = existsSync(envFile)
   ? Object.fromEntries(readFileSync(envFile, 'utf8').split('\n').filter((l) => /^[A-Z_]+=/.test(l)).map((l) => [l.slice(0, l.indexOf('=')), l.slice(l.indexOf('=') + 1).trim()]))
   : {};
+// the key the phone app ships with; its secret half lives only in the Edge Function
+const mobileEnv = join(here, '..', '..', '..', 'apps', 'mobile', '.env.local');
+const EVIDENCE_PUBLIC = (existsSync(mobileEnv) ? readFileSync(mobileEnv, 'utf8') : '').match(/^EXPO_PUBLIC_EVIDENCE_PUBLIC_KEY=(.+)$/m)?.[1].trim() ?? '';
 // The auth admin API in supabase-js 2.119 rejects the new sb_secret key, so the legacy service-role JWT is used here.
 const URL = env.SUPABASE_URL, PUB = env.SUPABASE_PUBLISHABLE_KEY, SECRET = env.SUPABASE_SERVICE_ROLE_KEY || env.SUPABASE_SECRET_KEY;
 const ready = Boolean(URL && PUB && SECRET);
@@ -276,6 +280,35 @@ describe.skipIf(!ready)('LIVE: SOS sync, family coordination, responders, Realti
     await toAal2(AD);
     expect((await AD.from('incidents').select('id, status').eq('id', incidentId)).data).toHaveLength(1);
     expect((await AD.from('incident_locations').select('incident_id').eq('incident_id', incidentId)).data!.length).toBeGreaterThan(0);
+  }, 60_000);
+  it('SOS audio: sealed on the phone, played only by her district’s responder with a reason, and the play is logged', async () => {
+    const id = `live_clip_${T0}`;
+    const audio = new Uint8Array(40_000).map((_, i) => (i * 31) % 251); // synthetic bytes, never a recording
+    const sealed = encryptEvidence(id, audio, audio.length);
+    const w = wrapKey(sealed.dek, EVIDENCE_PUBLIC, 'srv1');
+    const sha256 = createHash('sha256').update(audio).digest('hex');
+    const meta = { id, incidentId, at: Date.now(), size: audio.length, sha256, manifest: sealed.manifest, eph: w.eph, key: w.key, mime: 'audio/mp4' };
+    const put = (dev: string) => fetch(`${URL}/functions/v1/evidence`, { method: 'POST', headers: { 'content-type': 'application/octet-stream', apikey: PUB, 'x-mother-device': dev, 'x-mother-meta': Buffer.from(JSON.stringify(meta)).toString('base64url') }, body: Buffer.from(sealed.chunks[0]) });
+    const play = async (c: SupabaseClient, reason: string) => fetch(`${URL}/functions/v1/evidence`, { method: 'POST', headers: { 'content-type': 'application/json', apikey: PUB, Authorization: `Bearer ${(await c.auth.getSession()).data.session!.access_token}` }, body: JSON.stringify({ id, reason }) });
+    const why = 'Live test: checking playback';
+    try {
+      expect((await put(`${randomUUID()}.${randomBytes(24).toString('hex')}`)).status).toBe(404); // an unknown phone: told nothing about the SOS, stores nothing
+      expect((await admin.from('incident_audio').select('id').eq('id', id)).data).toHaveLength(0);
+      expect((await put(device)).status).toBe(200);
+      expect(await (await put(device)).json()).toMatchObject({ ok: true, duplicate: true });        // offline retry
+      expect((await RV.from('incident_audio').select('id').eq('incident_id', incidentId)).data).toHaveLength(1); // the portal's list
+      for (const c of [B, C, RA]) expect((await play(c, why)).status).toBe(403);
+      expect((await play(RV, 'x')).ok).toBe(false);                                                // no real reason
+      const r = await play(RV, why);
+      expect(r.status).toBe(200);
+      expect(r.headers.get('content-type')).toBe('audio/mp4');
+      expect(createHash('sha256').update(new Uint8Array(await r.arrayBuffer())).digest('hex')).toBe(sha256);
+      const { data: logged } = await admin.from('audit_log').select('reason').eq('reason', why).gte('at', new Date(T0).toISOString());
+      expect(logged?.length).toBe(1);
+    } finally {
+      await admin.storage.from('incident-audio').remove([`${incidentId}/${id}`]);
+      await admin.from('incident_audio').delete().eq('id', id);
+    }
   }, 60_000);
   it('Realtime: contact B receives the new location; stranger C receives nothing', async () => {
     const got: Record<string, number> = { b: 0, c: 0 };

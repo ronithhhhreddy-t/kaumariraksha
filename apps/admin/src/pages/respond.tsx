@@ -7,6 +7,7 @@ import { agent, data } from '@mother/core';
 import { useDB, audit, updateIncident, type Incident } from '../lib/db';
 import { can, inScope } from '../lib/rbac';
 import { Badge, DataTable, Ticks, useReasonGate, useMemoCols } from '../components/ui';
+import { SosAudio } from '../components/sos-audio';
 import { kAnonGrid } from '../lib/kanon';
 
 const mins = (ms: number) => `${Math.max(0, Math.round(ms / 60000))} min`;
@@ -100,6 +101,7 @@ function IncidentPanel({ inc, close }: { inc: Incident; close: () => void }) {
       <div className="card"><b>Summary</b><pre style={{ whiteSpace: 'pre-wrap', margin: 0 }}>{summary}</pre>
         <div className="row"><button className="btn soft" onClick={() => { navigator.clipboard.writeText(summary); audit('incident.copy_for_112', inc.id, 'copied for phone call'); }}>Copy for 112 / Shakti call</button><Badge>112 / ERSS: not connected</Badge><Badge>AP Shakti: not connected</Badge></div></div>
       <div className="card"><b>Medical ID</b>{inc.medical ? (gate.allowed(inc.id) ? <span>{inc.medical}</span> : <button className="btn ghost" onClick={() => gate.ask(inc.id, 'the medical ID')}>Show (reason required)</button>) : <span className="muted">Not shared</span>}</div>
+      {can(u.role, 'incidents.evidence') ? <SosAudio key={inc.id} incidentId={inc.id} /> : null}
       {can(u.role, 'incidents.act') ? (
         <div className="card"><b>Actions</b>
           <div className="row">

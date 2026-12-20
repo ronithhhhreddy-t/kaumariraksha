@@ -52,3 +52,11 @@ describe('content packs', () => {
     expect(pack.verifyPack(rb, DEMO_KEYS, '1.0.1')).toEqual({ ok: true });
   });
 });
+
+describe('safety report notes are masked on screen', () => {
+  it('hides phone numbers, e-mails and plates', async () => {
+    const { maskNote } = await import('../pages/reports');
+    expect(maskNote('call 98480 12345 or a@b.in, car AP 31 TX 1234')).toBe('call [phone] or [e-mail], car [plate]');
+    expect(maskNote('Street light out')).toBe('Street light out');
+  });
+});

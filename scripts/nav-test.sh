@@ -40,6 +40,23 @@ import('./apps/mobile/src/nav/config.ts').then(({ ALL_ITEMS }) => {
     console.log([i.id, i.group, i.label.en, url, path].join('|'));
   }
 });" 2>/dev/null)
+# Screens that are not menu items but can be opened. Not here, on purpose: countdown (can start an SOS), sos and
+# checkin (need an active incident), onboarding (first-run flow), the root (a redirect).
+ITEMS+=$'\n'"$(cat <<'X'
+x-more|extra|More tab|mother001://more|/more
+x-protect|extra|Protect tab|mother001://protect|/protect
+x-downloads|extra|Offline downloads|mother001://more/account/downloads|/more/account/downloads
+x-permissions|extra|Permissions|mother001://more/account/permissions|/more/account/permissions
+x-accessibility|extra|Accessibility|mother001://protect/accessibility|/protect/accessibility
+x-invites|extra|Invitations|mother001://protect/invites|/protect/invites
+x-triggers|extra|Other ways to start SOS|mother001://protect/triggers|/protect/triggers
+x-voice|extra|Voice trigger|mother001://protect/voice|/protect/voice
+x-watch|extra|Apple Watch|mother001://protect/watch|/protect/watch
+x-about|extra|About|mother001://settings/about|/settings/about
+x-disguise|extra|Disguise launcher|mother001://disguise|/disguise
+x-invite|extra|Invite link (fake token)|mother001://invite/not-a-real-token|/invite/not-a-real-token
+X
+)"
 
 pass=0; fail=0
 {

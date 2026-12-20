@@ -1,0 +1,118 @@
+/* MOTHER:001 web — v5 "Mulberry & Blush" layer (Dec 2026), loaded last. Same palette as the phone app
+   (packages/ui-tokens): blush-white canvas, deep aubergine ink instead of black, berry accent for SOS, lavender
+   for information; orchid and plum hero materials replace the blue ones. Plus the v5 sidebar (quick actions,
+   one-line hints, tinted icons) and gentle card entrance motion that switches off with Reduce Motion. */
+
+:root {
+  --bg: #f6eff3;
+  --canvas: #fbf7f9;
+  --surface: #ffffff;
+  --surface-2: #faf4f7;
+  --surface-3: #f1e7ed;
+  --ink: #2b1a2e;
+  --ink-2: #5d4a60;
+  --muted: #6b5a6e;
+  --line: rgba(43, 26, 46, 0.07);
+  --line-2: rgba(43, 26, 46, 0.13);
+  --accent: #c2185b;
+  --accent-soft: #fce4ee;
+  --success: #1e9e73;
+  --success-soft: #e1f5ed;
+  --warning: #d9822b;
+  --warning-soft: #fcefdf;
+  --info: #7e57c2;
+  --info-soft: #f0eafb;
+  --sky: #4a6fd8;
+  --sky-soft: #e8eefc;
+  --dark-card: #2b1a2e;
+  --scrim: rgba(30, 12, 32, 0.4);
+  --glow-a: rgba(243, 191, 211, 0.35);
+  --glow-b: rgba(162, 71, 127, 0.12);
+
+  --g-orchid: radial-gradient(80% 70% at 92% 105%, rgba(255, 211, 228, 0.6) 0%, rgba(255, 211, 228, 0) 60%),
+    linear-gradient(160deg, #4a1f52 0%, #a2477f 58%, #f3bfd3 100%);
+  --g-plum: radial-gradient(90% 80% at 95% 110%, rgba(229, 139, 191, 0.45) 0%, rgba(229, 139, 191, 0) 60%),
+    linear-gradient(165deg, #1d0d22 0%, #3f1a4a 52%, #7a2f6b 100%);
+  --g-rose: radial-gradient(120% 90% at 85% 115%, #ff8fb5 0%, rgba(255, 143, 181, 0) 58%),
+    linear-gradient(165deg, #2a0618 0%, #8a1747 50%, #d6336c 100%);
+  --g-violet: linear-gradient(160deg, #35204f 0%, #7e57c2 60%, #c9b6ef 100%);
+  /* the old blue hero materials now follow the theme */
+  --g-ocean: var(--g-orchid);
+  --g-sky: var(--g-orchid);
+  --g-dusk: var(--g-plum);
+  --shadow-hero: 0 30px 60px -28px rgba(74, 31, 82, 0.55);
+  --shadow-card: 0 1px 2px rgba(43, 26, 46, 0.04), 0 10px 30px -18px rgba(43, 26, 46, 0.2);
+}
+html[data-theme="dark"] {
+  --bg: #120a14;
+  --canvas: #170d19;
+  --surface: #1e1321;
+  --surface-2: #26192a;
+  --surface-3: #312235;
+  --ink: #f7eef5;
+  --ink-2: #d2bfd0;
+  --muted: #8f7d92;
+  --accent: #f0508a;
+  --accent-soft: rgba(240, 80, 138, 0.16);
+  --info: #b79cff;
+  --info-soft: rgba(183, 156, 255, 0.16);
+  --sky: #7d9bff;
+  --dark-card: #2a1a2e;
+}
+
+.g-orchid { background: var(--g-orchid); color: #fff; }
+.g-plum { background: var(--g-plum); color: #fff; }
+.card.grad { box-shadow: 0 24px 50px -28px rgba(74, 31, 82, 0.55); }
+.card.dark, .bubble.me, .bubble.user { background: #2b1a2e; }
+.home-hero { background: var(--g-orchid) !important; }
+.score-card { background: var(--g-plum) !important; }
+
+/* buttons: aubergine pills instead of black */
+.btn:not(.btn-accent):not(.btn-ok):not(.btn-ghost):not(.btn-soft):not(.btn-white):not(.btn-glass) { background: #2b1a2e; color: #fff; }
+html[data-theme="dark"] .btn:not(.btn-accent):not(.btn-ok):not(.btn-ghost):not(.btn-soft):not(.btn-white):not(.btn-glass) { background: #fff; color: #2b1a2e; }
+.btn-white { color: #4a1f52; }
+
+/* ───────── sidebar: quick actions, hints, tinted icons, berry active state ───────── */
+.side-quick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 4px 12px 10px; }
+.side-quick .sq { display: grid; justify-items: center; gap: 6px; padding: 12px 6px; border-radius: 18px; background: var(--surface-2); color: var(--ink); font-size: 12px; font-weight: 700; text-decoration: none; text-align: center; transition: transform var(--dur-1) var(--ease-press), background var(--dur-2); }
+.side-quick .sq svg { width: 18px; height: 18px; }
+.side-quick .sq.sos { background: var(--accent); color: #fff; }
+.side-quick .sq:hover { background: var(--surface-3); }
+.side-quick .sq.sos:hover { background: #a8124c; }
+.side-quick .sq:active { transform: scale(0.96); }
+.tree-link .tl-text { display: grid; min-width: 0; line-height: 1.2; }
+.tree-link .tl-text small { font-size: 11.5px; font-weight: 500; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tree-link[data-tint="emergency"] svg { color: var(--accent); }
+.tree-link[data-tint="travel"] svg { color: var(--sky); }
+.tree-link[data-tint="private"] svg { color: var(--info); }
+.tree-link[data-tint="support"] svg { color: var(--success); }
+.tree-link[aria-current="page"], html[data-theme="dark"] .tree-link[aria-current="page"] { background: var(--accent-soft); color: var(--accent); }
+.tree-link[aria-current="page"] svg { color: var(--accent); }
+.tree-link[aria-current="page"] .tl-text small { color: var(--accent); opacity: 0.75; }
+
+/* tab bar: aubergine glass, white active pill */
+.tabbar { background: rgba(43, 26, 46, 0.9); }
+.tab[aria-current="page"] { color: #2b1a2e; }
+.sos-fab { box-shadow: 0 14px 30px -10px rgba(194, 24, 91, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.25); }
+
+/* tiles */
+.tile.info { background: var(--info-soft); color: var(--info); }
+.tile.ok { background: var(--success-soft); color: var(--success); }
+.glass-tile { background: rgba(255, 255, 255, 0.18); color: #fff; }
+.steps-list { list-style: decimal; padding-left: 20px; display: grid; gap: 8px; }
+
+/* ───────── gentle entrance: cards rise in one after another ───────── */
+@keyframes v5-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.page > .card, .page > .grid > *, .page > .stack > .card, .page > section, .page .qa-grid > .qa {
+  animation: v5-rise 420ms var(--ease-out) both;
+}
+.page > *:nth-child(2), .page > .grid > *:nth-child(2) { animation-delay: 60ms; }
+.page > *:nth-child(3), .page > .grid > *:nth-child(3) { animation-delay: 120ms; }
+.page > *:nth-child(4) { animation-delay: 180ms; }
+.page > *:nth-child(n+5) { animation-delay: 240ms; }
+.qa { transition: transform var(--dur-1) var(--ease-press), background var(--dur-2); }
+.qa:active, .lrow:active { transform: scale(0.98); }
+@media (prefers-reduced-motion: reduce) {
+  .page > .card, .page > .grid > *, .page > .stack > .card, .page > section, .page .qa-grid > .qa { animation: none; }
+  .qa:active, .lrow:active, .side-quick .sq:active { transform: none; }
+}

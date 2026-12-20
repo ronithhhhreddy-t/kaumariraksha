@@ -46,7 +46,7 @@ export function MenuButton({ floating = false }: { floating?: boolean }) {
 }
 
 /** One quiet colour per group (icon tiles only; text stays ink). */
-const groupTint = (id: NavGroup['id'], c: ReturnType<typeof useTheme>['c']) => ({ dashboard: c.ink, emergency: c.accent, travel: c.sky, support: c.info, account: c.ink2 })[id];
+const groupTint = (id: NavGroup['id'], c: ReturnType<typeof useTheme>['c']) => ({ dashboard: c.ink, emergency: c.accent, travel: c.sky, private: c.info, support: c.success, account: c.ink2 })[id];
 
 export function NavDrawer() {
   const isOpen = useOpen();

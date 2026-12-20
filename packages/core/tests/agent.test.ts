@@ -135,6 +135,17 @@ describe('queue, retry and re-plan', () => {
     expect(back.effects.some((e) => e.kind === 'run' && e.step.id === 'sms-0')).toBe(true);
     expect(back.incident.timeline.at(-1)!.text).toMatch(/Re-planned/);
   });
+  it('the Bluetooth relay stops retrying once the server has the SOS', () => {
+    let inc = make({ env: env({ network: 'none', signalBars: 0, bleRelay: true, backend: true }) }).incident;
+    inc = dispatch(inc, { type: 'TOOL_RESULT', stepId: 'ble', ok: true, state: 'queued', note: 'handed to relay' }, T0 + 1000, 'system').incident;
+    expect(dispatch(inc, { type: 'TICK' }, T0 + 62_000, 'system').effects.some((e) => e.kind === 'run' && e.step.id === 'ble')).toBe(true);
+    inc = dispatch(inc, { type: 'ENV', env: { network: 'wifi', signalBars: 4 } }, T0 + 2000, 'system').incident; // signal back: server step added
+    inc = dispatch(inc, { type: 'TOOL_RESULT', stepId: 'backend', ok: true, state: 'done', note: 'Server has the SOS' }, T0 + 3000, 'system').incident;
+    if (inc.steps.ble.state === 'running') inc = dispatch(inc, { type: 'TOOL_RESULT', stepId: 'ble', ok: true, state: 'queued', note: 'handed to relay' }, T0 + 3000, 'system').incident;
+    const r = dispatch(inc, { type: 'TICK' }, T0 + 62_000, 'system');
+    expect(r.effects.some((e) => e.kind === 'run' && e.step.id === 'ble')).toBe(false);
+    expect(r.incident.steps.ble.state).toBe('skipped');
+  });
   it('battery drop below 15 % slows location to every 60 s', () => {
     const inc = make().incident;
     const r = dispatch(inc, { type: 'ENV', env: { battery: 0.12 } }, T0 + 10_000, 'system');

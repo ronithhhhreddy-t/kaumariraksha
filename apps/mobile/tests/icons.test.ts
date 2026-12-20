@@ -24,7 +24,9 @@ function usedSf(): Set<string> {
   for (const f of [...walk(join(here, '..', 'app')), ...walk(join(here, '..', 'src'))]) {
     if (f.endsWith('material.ts')) continue;
     const s = readFileSync(f, 'utf8');
-    for (const m of s.matchAll(/<(?:Icon|Line|Toggle|NavRow)\b[^>]*?\b(?:name|icon)=["']([a-z0-9.]+)["']/g)) out.add(m[1]);
+    for (const m of s.matchAll(/<(?:Icon|Line|Toggle|NavRow|ListRow|Button|PillButton|Banner|GroupRow)\b[^>]*?\b(?:name|icon)=["']([a-z0-9.]+)["']/g)) out.add(m[1]);
+    // icon={cond ? 'a.b' : 'c.d'}: every quoted SF-style name inside the braces
+    for (const m of s.matchAll(/\b(?:name|icon)=\{([^}]{0,160})\}/g)) for (const q of m[1].matchAll(/'([a-z0-9]+(?:\.[a-z0-9]+)+)'/g)) out.add(q[1]);
     for (const m of s.matchAll(/\bicon:\s*["']([a-z0-9.]+)["']/g)) out.add(m[1]);
   }
   for (const i of ALL_ITEMS) out.add(i.icon);

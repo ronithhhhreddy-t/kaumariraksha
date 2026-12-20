@@ -1,4 +1,4 @@
-// Hold-to-SOS: hold 3 s, the ring fills (haptic tick each second); a tap does nothing. Used in the tab bar's
+// Hold-to-SOS: hold 3 s, the ring fills (haptic tick each second), or tap 5 times quickly; a single tap does nothing. Used in the tab bar's
 // bottom accessory (every screen) and as the big button on the Shield dashboard.
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
@@ -7,10 +7,12 @@ import Animated, { useSharedValue, useAnimatedProps, withTiming, Easing, cancelA
 import * as Haptics from 'expo-haptics';
 import { useRouter } from 'expo-router';
 import { motion } from '@mother/ui-tokens';
+import { agent } from '@mother/core';
 import { T, Icon } from './index';
 import { useTheme, useT, springFor } from '../theme';
 import { useStore } from '../state/store';
 import { trigger, readinessScore } from '../sos/engine';
+import { setFinger } from './finger';
 
 const ACircle = Animated.createAnimatedComponent(Circle);
 
@@ -24,20 +26,23 @@ export function HoldToSOS({ size = 56, label, onFire, silent = false }: { size?:
   const r = size / 2 - 4;
   const len = 2 * Math.PI * r;
   const ap = useAnimatedProps(() => ({ strokeDashoffset: len * (1 - p.value) }));
-  const fire = () => {
+  const fifth = useRef(agent.pressCounter()).current;
+  const downAt = useRef(0);
+  const fire = (source: 'hold' | 'taps' = 'hold') => {
     setHolding(false);
     if (ticks.current) clearInterval(ticks.current);
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning).catch(() => {});
-    if (onFire) onFire(); else trigger(silent ? 'silent-button' : 'hold', { silent });
+    if (onFire) onFire(); else trigger(silent ? 'silent-button' : source, { silent });
     p.value = 0;
   };
   const start = () => {
+    downAt.current = Date.now();
     setHolding(true);
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
     let n = 0;
     ticks.current = setInterval(() => { n++; if (n < 3) Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy).catch(() => {}); }, 1000);
     if (!reduceMotion) scale.value = withSpring(0.92, springFor('press'));
-    p.value = withTiming(1, { duration: motion.holdSosMs, easing: Easing.linear }, (done) => { if (done) runOnJS(fire)(); });
+    p.value = withTiming(1, { duration: motion.holdSosMs, easing: Easing.linear }, (done) => { if (done) runOnJS(fire)('hold'); });
   };
   const cancel = () => {
     if (ticks.current) clearInterval(ticks.current);
@@ -45,11 +50,15 @@ export function HoldToSOS({ size = 56, label, onFire, silent = false }: { size?:
     cancelAnimation(p);
     p.value = withSpring(0, springFor('ring'));
     scale.value = withSpring(1, springFor('press'));
+    // a tap, not a hold she gave up on
+    if (Date.now() - downAt.current < 600 && fifth(Date.now())) fire('taps');
   };
   useEffect(() => () => { if (ticks.current) clearInterval(ticks.current); }, []);
   return (
-    <Pressable onPressIn={start} onPressOut={cancel} accessibilityRole="button" accessibilityLabel={label ?? t('holdSos')} accessibilityHint="Touch and hold for 3 seconds" accessibilityActions={[{ name: 'activate', label: label ?? t('holdSos') }]} onAccessibilityAction={(e) => { if (e.nativeEvent.actionName === 'activate') fire(); }} hitSlop={8}>
-      <Animated.View style={{ width: size, height: size, transform: [{ scale: scale }] as never, alignItems: 'center', justifyContent: 'center' }}>
+    <Pressable focusable={false} onPressIn={start} onPressOut={cancel} onTouchStart={() => setFinger(true)} onTouchEnd={() => setFinger(false)} onTouchCancel={() => setFinger(false)} accessibilityRole="button" accessibilityLabel={label ?? t('holdSos')} accessibilityHint="Touch and hold for 3 seconds" accessibilityActions={[{ name: 'activate', label: label ?? t('holdSos') }]} onAccessibilityAction={(e) => { if (e.nativeEvent.actionName === 'activate') fire(); }} hitSlop={8}>
+      {/* pointerEvents none is safety-critical: the picture changes while she holds, and if the changed part were the touch
+          target Android would drop the lift: a 1-second touch then ran on to a full SOS (found on a device, 2026-12-19) */}
+      <Animated.View pointerEvents="none" style={{ width: size, height: size, transform: [{ scale: scale }] as never, alignItems: 'center', justifyContent: 'center' }}>
         <View style={{ position: 'absolute', width: size - 10, height: size - 10, borderRadius: size, backgroundColor: silent ? c.ink : c.accent }} />
         <Svg width={size} height={size} style={{ position: 'absolute' }}>
           <Circle cx={size / 2} cy={size / 2} r={r} stroke={c.accent + '33'} strokeWidth={4} fill="none" />

@@ -1,0 +1,426 @@
+{
+  "generatedAt": "2026-12-20T06:05:06.731Z",
+  "evaluationScope": "offline-transcript-matcher-only (physical mic speaker trials pending on OnePlus Nord 5)",
+  "summary": {
+    "totalPositive": 24,
+    "successfulDetections": 23,
+    "missedDetections": 1,
+    "detectionRatePct": 95.8,
+    "totalNegative": 15,
+    "falseTriggers": 0,
+    "falseTriggersPerHour": 0,
+    "medianLatencyMs": 0.016,
+    "p95LatencyMs": 0.335,
+    "meetsDetectionTarget": true,
+    "meetsFalseTriggerTarget": true,
+    "byLang": {
+      "te": {
+        "total": 10,
+        "detected": 10,
+        "pct": 100
+      },
+      "hi": {
+        "total": 10,
+        "detected": 9,
+        "pct": 90
+      },
+      "en": {
+        "total": 4,
+        "detected": 4,
+        "pct": 100
+      }
+    }
+  },
+  "trials": [
+    {
+      "id": "te-p01",
+      "lang": "te",
+      "condition": "quiet",
+      "isPositive": true,
+      "transcript": "సఖి సహాయం",
+      "latencyMs": 1.531,
+      "device": "dev-host-node22",
+      "modelVersion": "phrase-matcher-v1"
+    },
+    {
+      "id": "te-p02",
+      "lang": "te",
+      "condition": "background_conversation",
+      "isPositive": true,
+      "transcript": "అరే సఖి సహాయం చేయండి",
+      "latencyMs": 0.278,
+      "device": "dev-host-node22",
+      "modelVersion": "phrase-matcher-v1"
+    },
+    {
+      "id": "te-p03",
+      "lang": "te",
+      "condition": "tv_noise",
+      "isPositive": true,
+      "transcript": "నాకు సహాయం కావాలి",
+      "latencyMs": 0.016,
+      "device": "dev-host-node22",
+      "modelVersion": "phrase-matcher-v1"
+    },
+    {
+      "id": "te-p04",
+      "lang": "te",
+      "condition": "outdoor_noise",
+      "isPositive": true,
+      "transcript": "సఖి అత్యవసరం",
+      "latencyMs": 0.017,
+      "device": "dev-host-node22",
+      "modelVersion": "phrase-matcher-v1"
+    },
+    {
+      "id": "te-p05",
+      "lang": "te",
+      "condition": "whispered",
+      "isPositive": true,
+      "transcript": "సహాయం కావాలి",
+      "latencyMs": 0.201,
+      "device": "dev-host-node22",
+      "modelVersion": "phrase-matcher-v1"
+    },
+    {
+      "id": "te-p06",
+      "lang": "te",
+      "condition": "asr_romanised",
+      "isPositive": true,
+      "transcript": "sakhi sahayam",
+      "latencyMs": 0.128,
+      "device": "dev-host-node22",
+      "modelVersion": "phrase-matcher-v1"
+    },
+    {
+      "id": "te-p07",
+      "lang": "te",
+      "condition": "asr_romanised_typo",
+      "isPositive": true,
+      "transcript": "saki sahayam please",
+      "latencyMs": 0.022,
+      "device": "dev-host-node22",
+      "modelVersion": "phrase-matcher-v1"
+    },
+    {
+      "id": "te-p08",
+      "lang": "te",
+      "condition": "music",
+      "isPositive": true,
+      "transcript": "naku sahayam kavali",
+      "latencyMs": 0.015,
+      "device": "dev-host-node22",
+      "modelVersion": "phrase-matcher-v1"
+    },
+    {
+      "id": "te-p09",
+      "lang": "te",
+      "condition": "accent_coastal",
+      "isPositive": true,
+      "transcript": "కాపాడండి త్వరగా",
+      "latencyMs": 0.014,
+      "device": "dev-host-node22",
+      "modelVersion": "phrase-matcher-v1"
+    },
+    {
+      "id": "te-p10",
+      "lang": "te",
+      "condition": "asr_drift",
+      "isPositive": true,
+      "transcript": "సఖి సహాయమ్",
+      "latencyMs": 0.081,
+      "device": "dev-host-node22",
+      "modelVersion": "phrase-matcher-v1"
+    },
+    {
+      "id": "hi-p01",
+      "lang": "hi",
+      "condition": "quiet",
+      "isPositive": true,
+      "transcript": "सखी मदद",
+      "latencyMs": 0.009,
+      "device": "dev-host-node22",
+      "modelVersion": "phrase-matcher-v1"
+    },
+    {
+      "id": "hi-p02",
+      "lang": "hi",
+      "condition": "background_conversation",
+      "isPositive": true,
+      "transcript": "अरे सखी मदद करो",
+      "latencyMs": 0.006,
+      "device": "dev-host-node22",
+      "modelVersion": "phrase-matcher-v1"
+    },
+    {
+      "id": "hi-p03",
+      "lang": "hi",
+      "condition": "tv_noise",
+      "isPositive": true,
+      "transcript": "मुझे मदद चाहिए",
+      "latencyMs": 0.004,
+      "device": "dev-host-node22",
+      "modelVersion": "phrase-matcher-v1"
+    },
+    {
+      "id": "hi-p04",
+      "lang": "hi",
+      "condition": "outdoor_noise",
+      "isPositive": true,
+      "transcript": "सखी इमरजेंसी",
+      "latencyMs": 0.005,
+      "device": "dev-host-node22",
+      "modelVersion": "phrase-matcher-v1"
+    },
+    {
+      "id": "hi-p05",
+      "lang": "hi",
+      "condition": "whispered",
+      "isPositive": true,
+      "transcript": "मदद चाहिए जल्दी",
+      "latencyMs": 0.021,
+      "device": "dev-host-node22",
+      "modelVersion": "phrase-matcher-v1"
+    },
+    {
+      "id": "hi-p06",
+      "lang": "hi",
+      "condition": "asr_romanised",
+      "isPositive": true,
+      "transcript": "sakhi madad",
+      "latencyMs": 0.014,
+      "device": "dev-host-node22",
+      "modelVersion": "phrase-matcher-v1"
+    },
+    {
+      "id": "hi-p07",
+      "lang": "hi",
+      "condition": "asr_romanised_typo",
+      "isPositive": true,
+      "transcript": "mujhe madad chahiye",
+      "latencyMs": 0.015,
+      "device": "dev-host-node22",
+      "modelVersion": "phrase-matcher-v1"
+    },
+    {
+      "id": "hi-p08",
+      "lang": "hi",
+      "condition": "music",
+      "isPositive": true,
+      "transcript": "बचाओ कोई सुनो",
+      "latencyMs": 0.016,
+      "device": "dev-host-node22",
+      "modelVersion": "phrase-matcher-v1"
+    },
+    {
+      "id": "hi-p09",
+      "lang": "hi",
+      "condition": "accent_regional",
+      "isPositive": true,
+      "transcript": "सखी मदत करो",
+      "latencyMs": 0.013,
+      "device": "dev-host-node22",
+      "modelVersion": "phrase-matcher-v1"
+    },
+    {
+      "id": "hi-p10",
+      "lang": "hi",
+      "condition": "asr_mixed",
+      "isPositive": true,
+      "transcript": "सखी emergency है",
+      "latencyMs": 0.807,
+      "device": "dev-host-node22",
+      "modelVersion": "phrase-matcher-v1"
+    },
+    {
+      "id": "en-p01",
+      "lang": "en",
+      "condition": "quiet",
+      "isPositive": true,
+      "transcript": "Hey Sakhi, emergency",
+      "latencyMs": 0.007,
+      "device": "dev-host-node22",
+      "modelVersion": "phrase-matcher-v1"
+    },
+    {
+      "id": "en-p02",
+      "lang": "en",
+      "condition": "outdoor_noise",
+      "isPositive": true,
+      "transcript": "sakhi emergency please",
+      "latencyMs": 0.013,
+      "device": "dev-host-node22",
+      "modelVersion": "phrase-matcher-v1"
+    },
+    {
+      "id": "en-p03",
+      "lang": "en",
+      "condition": "asr_drift",
+      "isPositive": true,
+      "transcript": "hey saki emergncy",
+      "latencyMs": 0.335,
+      "device": "dev-host-node22",
+      "modelVersion": "phrase-matcher-v1"
+    },
+    {
+      "id": "en-p04",
+      "lang": "en",
+      "condition": "whispered",
+      "isPositive": true,
+      "transcript": "sakhi help me now",
+      "latencyMs": 0.019,
+      "device": "dev-host-node22",
+      "modelVersion": "phrase-matcher-v1"
+    },
+    {
+      "id": "n01",
+      "lang": "te",
+      "condition": "normal_talk",
+      "isPositive": false,
+      "transcript": "ఈరోజు భోజనం చాలా బాగుంది",
+      "latencyMs": 0.659,
+      "device": "dev-host-node22",
+      "modelVersion": "phrase-matcher-v1"
+    },
+    {
+      "id": "n02",
+      "lang": "te",
+      "condition": "normal_talk",
+      "isPositive": false,
+      "transcript": "రేపు ఆసుపత్రికి వెళ్తాము",
+      "latencyMs": 0.424,
+      "device": "dev-host-node22",
+      "modelVersion": "phrase-matcher-v1"
+    },
+    {
+      "id": "n03",
+      "lang": "te",
+      "condition": "normal_talk",
+      "isPositive": false,
+      "transcript": "పిల్లల స్కూల్ సమయం అయింది",
+      "latencyMs": 0.276,
+      "device": "dev-host-node22",
+      "modelVersion": "phrase-matcher-v1"
+    },
+    {
+      "id": "n04",
+      "lang": "te",
+      "condition": "negated",
+      "isPositive": false,
+      "transcript": "సహాయం అవసరం లేదు నేను బాగున్నాను",
+      "latencyMs": 0.004,
+      "device": "dev-host-node22",
+      "modelVersion": "phrase-matcher-v1"
+    },
+    {
+      "id": "n05",
+      "lang": "hi",
+      "condition": "normal_talk",
+      "isPositive": false,
+      "transcript": "आज खाना बहुत अच्छा बना है",
+      "latencyMs": 0.343,
+      "device": "dev-host-node22",
+      "modelVersion": "phrase-matcher-v1"
+    },
+    {
+      "id": "n06",
+      "lang": "hi",
+      "condition": "normal_talk",
+      "isPositive": false,
+      "transcript": "कल बाजार जाना है सब्जी लेने",
+      "latencyMs": 0.293,
+      "device": "dev-host-node22",
+      "modelVersion": "phrase-matcher-v1"
+    },
+    {
+      "id": "n07",
+      "lang": "hi",
+      "condition": "normal_talk",
+      "isPositive": false,
+      "transcript": "डॉक्टर के पास समय पर जाना होगा",
+      "latencyMs": 0.366,
+      "device": "dev-host-node22",
+      "modelVersion": "phrase-matcher-v1"
+    },
+    {
+      "id": "n08",
+      "lang": "hi",
+      "condition": "negated",
+      "isPositive": false,
+      "transcript": "मुझे मदद की जरूरत नहीं है",
+      "latencyMs": 0.005,
+      "device": "dev-host-node22",
+      "modelVersion": "phrase-matcher-v1"
+    },
+    {
+      "id": "n09",
+      "lang": "en",
+      "condition": "normal_talk",
+      "isPositive": false,
+      "transcript": "Let us watch the news after dinner",
+      "latencyMs": 0.42,
+      "device": "dev-host-node22",
+      "modelVersion": "phrase-matcher-v1"
+    },
+    {
+      "id": "n10",
+      "lang": "en",
+      "condition": "normal_talk",
+      "isPositive": false,
+      "transcript": "Sakhi means friend in Hindi",
+      "latencyMs": 0.289,
+      "device": "dev-host-node22",
+      "modelVersion": "phrase-matcher-v1"
+    },
+    {
+      "id": "n11",
+      "lang": "en",
+      "condition": "negated",
+      "isPositive": false,
+      "transcript": "This is not an emergency, just testing",
+      "latencyMs": 0.004,
+      "device": "dev-host-node22",
+      "modelVersion": "phrase-matcher-v1"
+    },
+    {
+      "id": "n12",
+      "lang": "en",
+      "condition": "tv_noise",
+      "isPositive": false,
+      "transcript": "Breaking weather report for tomorrow morning",
+      "latencyMs": 0.389,
+      "device": "dev-host-node22",
+      "modelVersion": "phrase-matcher-v1"
+    },
+    {
+      "id": "n13",
+      "lang": "te",
+      "condition": "music",
+      "isPositive": false,
+      "transcript": "పాట చాలా మధురంగా ఉంది",
+      "latencyMs": 0.223,
+      "device": "dev-host-node22",
+      "modelVersion": "phrase-matcher-v1"
+    },
+    {
+      "id": "n14",
+      "lang": "hi",
+      "condition": "music",
+      "isPositive": false,
+      "transcript": "यह गाना मुझे बहुत पसंद है",
+      "latencyMs": 0.331,
+      "device": "dev-host-node22",
+      "modelVersion": "phrase-matcher-v1"
+    },
+    {
+      "id": "n15",
+      "lang": "en",
+      "condition": "short_noise",
+      "isPositive": false,
+      "transcript": "hi",
+      "latencyMs": 0.003,
+      "device": "dev-host-node22",
+      "modelVersion": "phrase-matcher-v1"
+    }
+  ]
+}

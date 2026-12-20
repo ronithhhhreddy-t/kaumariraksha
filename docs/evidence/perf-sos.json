@@ -1,0 +1,26 @@
+{
+  "generatedAt": "2026-12-20T06:05:07.153Z",
+  "environment": "Node v22.23.5 (darwin/arm64) — logic benchmark (excludes GPS cold-fix & cellular SMS modem latency)",
+  "iterations": 100,
+  "sosWorkflowInit": {
+    "medianMs": 0.004,
+    "p95Ms": 0.031,
+    "maxMs": 0.479
+  },
+  "voiceKeywordMatch": {
+    "medianMs": 0.002,
+    "p95Ms": 0.009,
+    "maxMs": 0.357
+  },
+  "maternalDangerCheck": {
+    "medianMs": 0.002,
+    "p95Ms": 0.012,
+    "maxMs": 0.149
+  },
+  "rightsQaMatch": {
+    "medianMs": 0.367,
+    "p95Ms": 0.496,
+    "maxMs": 1.853
+  },
+  "meets5sTarget": true
+}

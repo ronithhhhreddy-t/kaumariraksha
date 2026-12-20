@@ -12,6 +12,7 @@ import './styles/components.css';
 import './styles/pages.css';
 import './styles/v4.css';
 import './styles/redesign.css';
+import './styles/v5.css';
 
 import { initStore, flush, add, list } from './core/store.js';
 import { initLang, onLang } from './core/i18n.js';
@@ -26,6 +27,7 @@ import { checkReminders } from './core/reminders.js';
 import { flowerPolygon } from './components/widgets.js';
 import { deviceKey, encryptJSON, sha256 } from './core/crypto.js';
 import { initAccount } from './core/account.js';
+import { initLive } from './core/live.js';
 import { playLaunch } from './core/launch.js';
 import { patchSettings } from './core/settings.js';
 
@@ -70,6 +72,7 @@ async function boot() {
   startRouter();
   playLaunch({ disguise: Boolean(settings().disguise) });
   initAccount();
+  initLive(); // live account updates while signed in (never needed for SOS)
   migrateLegacy();
   if (settings().disguise) {
     document.getElementById('manifest-link')?.setAttribute('href', './calc.webmanifest');

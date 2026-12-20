@@ -29,6 +29,43 @@ create or replace function auth.role() returns text language sql stable as $$
   select coalesce(auth.jwt() ->> 'role', current_user)
 $$;
 
+-- Realtime Authorization: hosted Supabase checks RLS on realtime.messages with realtime.topic() = the channel.
+create schema if not exists realtime;
+create table if not exists realtime.messages (
+  id bigserial primary key, topic text not null, extension text not null, payload jsonb, event text,
+  private boolean default true, inserted_at timestamptz default now()
+);
+alter table realtime.messages enable row level security;
+create or replace function realtime.topic() returns text language sql stable as $$
+  select nullif(current_setting('realtime.topic', true), '')
+$$;
+grant usage on schema realtime to anon, authenticated, service_role;
+grant select, insert on realtime.messages to anon, authenticated;
+grant usage on sequence realtime.messages_id_seq to anon, authenticated;
+grant execute on function realtime.topic() to anon, authenticated, service_role;
+
+-- Storage: hosted Supabase checks RLS on storage.objects for every upload, download, list and delete.
+create schema if not exists storage;
+create table if not exists storage.buckets (
+  id text primary key, name text not null unique, owner uuid, public boolean default false,
+  file_size_limit bigint, allowed_mime_types text[], created_at timestamptz default now(), updated_at timestamptz default now()
+);
+create table if not exists storage.objects (
+  id uuid primary key default gen_random_uuid(), bucket_id text references storage.buckets(id), name text not null,
+  owner uuid, owner_id text, metadata jsonb, created_at timestamptz default now(), updated_at timestamptz default now(),
+  unique (bucket_id, name)
+);
+alter table storage.objects enable row level security;
+alter table storage.buckets enable row level security;
+create or replace function storage.foldername(name text) returns text[] language sql immutable as $$
+  select (string_to_array(name, '/'))[1:array_length(string_to_array(name, '/'), 1) - 1]
+$$;
+grant usage on schema storage to anon, authenticated, service_role;
+grant select, insert, update, delete on storage.objects to anon, authenticated, service_role;
+grant select on storage.buckets to anon, authenticated, service_role;
+grant all on storage.buckets, storage.objects to service_role;
+grant execute on function storage.foldername(text) to anon, authenticated, service_role;
+
 grant usage on schema public, auth, extensions to anon, authenticated, service_role;
 grant execute on all functions in schema auth to anon, authenticated, service_role;
 grant execute on all functions in schema extensions to anon, authenticated, service_role;

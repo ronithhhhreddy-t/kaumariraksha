@@ -153,6 +153,20 @@ export async function subscribeIncidents(onChange: () => void): Promise<() => vo
   return () => { void c.removeChannel(ch); };
 }
 
+/* ───────── SOS audio (migration 0019, Edge Function `evidence`) ───────── */
+export interface AudioClip { id: string; recordedAt: string; size: number }
+export async function loadClips(incidentId: string): Promise<AudioClip[]> {
+  const r = await (await sb()).from('incident_audio').select('id, recorded_at, size_bytes').eq('incident_id', incidentId).order('recorded_at').limit(1500);
+  return (must(r) as Row[]).map((x) => ({ id: String(x.id), recordedAt: String(x.recorded_at), size: Number(x.size_bytes) }));
+}
+export async function playClip(id: string, reason: string): Promise<Blob> {
+  const { data: { session } } = await (await sb()).auth.getSession();
+  if (!session) throw new Error('Your session has ended. Sign in again.');
+  const r = await fetch(`${SUPABASE_URL}/functions/v1/evidence`, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SUPABASE_KEY, Authorization: `Bearer ${session.access_token}` }, body: JSON.stringify({ id, reason }) });
+  if (!r.ok) throw new Error(((await r.json().catch(() => null)) as { error?: string } | null)?.error ?? `The clip could not be opened (${r.status})`);
+  return r.blob();
+}
+
 /* ───────── writes (the server audits role / incident / approval changes itself) ───────── */
 export async function writeAudit(actor: string, role: string, action: string, target: string, reason: string | null): Promise<void> {
   must(await (await sb()).from('audit_log').insert({ actor, role, action, target, reason }));
@@ -175,4 +189,38 @@ export async function updateFlagRemote(id: string, status: AiFlag['status'], not
 }
 export async function updateModelRemote(id: string, status: string, userId: string): Promise<void> {
   must(await (await sb()).from('ai_model_versions').update({ status, ...(status === 'approved' ? { approved_by: userId, approved_at: new Date().toISOString() } : {}) }).eq('id', id));
+}
+
+/** Cab Safety rides (0020). RLS returns only rides she shared with the support team in the responder's district, or
+ *  rides linked to an SOS the responder can see (two-step sign-in). Vehicle photos open with a short signed link. */
+export interface RideRow { id: string; startedAt: string; plate: string; model: string; colour: string; driver: string; destination: string; status: string; incidentId: string | null; plateSource: string; ocrConfidence: number | null; boarding: { lat: number; lng: number } | null; photoPath: string | null; shares: { label: string; channel: string; status: string; at: string }[] }
+export async function loadRides(): Promise<RideRow[]> {
+  const c = await sb();
+  const rows = must(await c.from('trips').select('id, started_at, vehicle_plate, vehicle_model, vehicle_colour, driver_name, destination_label, status, incident_id, plate_source, ocr_confidence, boarding_lat, boarding_lng, photo_path').eq('kind', 'cab').order('started_at', { ascending: false }).limit(200)) as Row[];
+  const ids = rows.map((r) => s(r.id));
+  const ev = ids.length ? (must(await c.from('trip_share_events').select('trip_id, contact_label, channel, status, at').in('trip_id', ids)) as Row[]) : [];
+  return rows.map((r) => ({
+    id: s(r.id), startedAt: when(r.started_at), plate: s(r.vehicle_plate, '—'), model: s(r.vehicle_model), colour: s(r.vehicle_colour), driver: s(r.driver_name), destination: s(r.destination_label),
+    status: s(r.status), incidentId: (r.incident_id as string | null) ?? null, plateSource: s(r.plate_source, 'typed'), ocrConfidence: (r.ocr_confidence as number | null) ?? null,
+    boarding: r.boarding_lat != null && r.boarding_lng != null ? { lat: Number(r.boarding_lat), lng: Number(r.boarding_lng) } : null, photoPath: (r.photo_path as string | null) ?? null,
+    shares: ev.filter((e) => e.trip_id === r.id).map((e) => ({ label: s(e.contact_label, 'contact'), channel: s(e.channel), status: s(e.status), at: when(e.at) })),
+  }));
+}
+export async function ridePhotoUrl(path: string): Promise<string> {
+  const r = await (await sb()).storage.from('ride-evidence').createSignedUrl(path, 120);
+  if (r.error) throw new Error(r.error.message);
+  return r.data.signedUrl;
+}
+
+/** Community safety reports (0006 safe_route_reports). Pending ones are moderated by a district admin (two-step
+ *  sign-in, RLS srr_moderate); only APPROVED reports reach the app's zones and nearby alerts. The reporter is never
+ *  shown: only the kind, the note (personal details masked on screen) and a rounded place. */
+export interface SafetyReportRow { id: string; kind: string; note: string; lat: number; lng: number; district: string; status: 'pending' | 'approved' | 'hidden'; createdAt: string }
+export async function loadSafetyReports(status: SafetyReportRow['status'] | 'all'): Promise<SafetyReportRow[]> {
+  let q = (await sb()).from('safe_route_reports').select('id, kind, note, lat, lng, district, status, created_at').order('created_at', { ascending: false }).limit(200);
+  if (status !== 'all') q = q.eq('status', status);
+  return (must(await q) as Row[]).map((r) => ({ id: s(r.id), kind: s(r.kind), note: s(r.note), lat: Number(r.lat), lng: Number(r.lng), district: s(r.district, '—'), status: s(r.status) as SafetyReportRow['status'], createdAt: when(r.created_at) }));
+}
+export async function moderateSafetyReport(id: string, status: 'approved' | 'hidden'): Promise<void> {
+  must(await (await sb()).from('safe_route_reports').update({ status }).eq('id', Number(id)));
 }

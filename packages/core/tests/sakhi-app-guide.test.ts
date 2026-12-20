@@ -10,9 +10,9 @@ import { chunkById } from '../src/sakhi/knowledge.ts';
 const ask = (q: string, before: string[] = []) => { const s = createSakhi(); for (const b of before) s.respond(b); return s.respond(q); };
 
 describe('app guide: coverage', () => {
-  it('has 56 features (55 menu items + Your account) with unique ids and all three languages', () => {
-    expect(APP_FEATURES).toHaveLength(56);
-    expect(new Set(APP_FEATURES.map((f) => f.id)).size).toBe(56);
+  it('has 59 features (no Demo Mode any more) with unique ids and all three languages', () => {
+    expect(APP_FEATURES).toHaveLength(59);
+    expect(new Set(APP_FEATURES.map((f) => f.id)).size).toBe(59);
     for (const f of APP_FEATURES) {
       for (const l of ['en', 'te', 'hi'] as const) { expect(f.name[l], `${f.id} name ${l}`).toBeTruthy(); expect(f.say[l], `${f.id} say ${l}`).toBeTruthy(); }
       expect(f.steps.length, f.id).toBeGreaterThan(0);
@@ -105,7 +105,8 @@ describe('guided setup', () => {
     expect(s.respond('done').action?.args.feature).toBe('permissions');
     const third = s.respond('skip');
     expect(third.action?.args.feature).toBe('sos');
-    expect(third.text).toMatch(/demo mode/i);
+    expect(third.text).toMatch(/nothing is sent to anyone/i);
+    expect(third.text).not.toMatch(/demo mode/i);
     expect(s.respond('next').action?.args.feature).toBe('downloads');
     expect(s.respond('next').text).toMatch(/setup done/i);
     const s2 = createSakhi();

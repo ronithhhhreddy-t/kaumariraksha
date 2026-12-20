@@ -1,0 +1,53 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <!-- Offline SOS relay (off by default; she switches it on). Bluetooth only, never location from scans. -->
+  <uses-permission android:name="android.permission.BLUETOOTH_ADVERTISE" />
+  <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
+  <!-- Protection with the screen off: microphone + location foreground service, wake lock, lock-screen countdown -->
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
+  <uses-permission android:name="android.permission.WAKE_LOCK" />
+  <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+  <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+  <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+  <queries>
+    <intent><action android:name="android.speech.RecognitionService" /></intent>
+    <intent><action android:name="android.intent.action.TTS_SERVICE" /></intent>
+    <package android:name="com.whatsapp" />
+  </queries>
+  <application>
+    <service android:name="org.mother001.mothernative.GuardService" android:exported="false" android:foregroundServiceType="microphone|location" />
+    <service android:name="org.mother001.mothernative.RelayService" android:exported="false" android:foregroundServiceType="connectedDevice" />
+
+    <!-- Optional Android Default Digital Assistant (user chooses MOTHER:001 / Sakhi in System Settings) -->
+    <service
+      android:name="org.mother001.mothernative.SakhiVoiceInteractionService"
+      android:label="Sakhi (MOTHER:001)"
+      android:permission="android.permission.BIND_VOICE_INTERACTION"
+      android:exported="true">
+      <intent-filter>
+        <action android:name="android.service.voice.VoiceInteractionService" />
+      </intent-filter>
+      <meta-data
+        android:name="android.voice_interaction"
+        android:resource="@xml/sakhi_voice_interaction" />
+    </service>
+    <service
+      android:name="org.mother001.mothernative.SakhiVoiceInteractionSessionService"
+      android:permission="android.permission.BIND_VOICE_INTERACTION"
+      android:exported="true" />
+    <activity
+      android:name="org.mother001.mothernative.SakhiAssistActivity"
+      android:label="Sakhi (MOTHER:001)"
+      android:exported="true"
+      android:theme="@android:style/Theme.Translucent.NoTitleBar"
+      android:excludeFromRecents="true"
+      android:noHistory="true">
+      <intent-filter>
+        <action android:name="android.intent.action.ASSIST" />
+        <category android:name="android.intent.category.DEFAULT" />
+      </intent-filter>
+    </activity>
+  </application>
+</manifest>

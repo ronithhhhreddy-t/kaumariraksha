@@ -85,6 +85,20 @@ export function serverSmsText(name: string, link: string, demo: boolean): string
 
 export const trackUrl = (webBase: string, token: string) => `${webBase.replace(/\/?$/, '/')}#/track/${token}`;
 
+/** What the phone says about one SOS audio clip (header x-mother-meta, base64url JSON). Anything odd → null. */
+export interface ClipMeta { id: string; incidentId: string; at: number; size: number; sha256: string; manifest: string; eph: string; key: string; mime: 'audio/mp4' }
+export const MAX_CLIP_BYTES = 3_000_000;
+export function parseClipMeta(header: string | null, now = Date.now()): ClipMeta | null {
+  if (!header || header.length > 2_000) return null;
+  let m: Record<string, unknown>;
+  try { m = JSON.parse(atob(header.replace(/-/g, '+').replace(/_/g, '/'))); } catch { return null; }
+  const str = (k: string, re: RegExp) => typeof m[k] === 'string' && re.test(m[k] as string);
+  const num = (k: string, min: number, max: number) => Number.isFinite(m[k]) && (m[k] as number) >= min && (m[k] as number) <= max;
+  const ok = str('id', /^[A-Za-z0-9_-]{6,64}$/) && str('incidentId', /^[A-Za-z0-9_-]{4,80}$/) && num('at', now - 30 * 86400_000, now + 3600_000) && num('size', 1, MAX_CLIP_BYTES)
+    && str('sha256', /^[0-9a-f]{64}$/) && str('manifest', /^[0-9a-f]{64}$/) && str('eph', /^[A-Za-z0-9_-]{43}$/) && str('key', /^[A-Za-z0-9_-]{40,200}$/) && m.mime === 'audio/mp4';
+  return ok ? { id: m.id, incidentId: m.incidentId, at: m.at, size: m.size, sha256: m.sha256, manifest: m.manifest, eph: m.eph, key: m.key, mime: 'audio/mp4' } as ClipMeta : null;
+}
+
 export const json = (body: unknown, status = 200, extra: Record<string, string> = {}) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex', ...cors(), ...extra } });
 

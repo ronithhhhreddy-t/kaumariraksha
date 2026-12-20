@@ -38,7 +38,8 @@ const migrations = sqlFiles(join(root, 'migrations'));
 console.log(`# ${migrations.length} migrations: ${migrations.join(', ')}`);
 
 // 2. each test file in its own fresh database
-for (const f of sqlFiles(join(root, 'tests'))) {
+// an argument runs only the matching files: node … run.ts rls_09
+for (const f of sqlFiles(join(root, 'tests')).filter((x) => !process.argv[2] || x.includes(process.argv[2]))) {
   const db = await freshDb();
   let lines: string[] = [];
   try { lines = tapLines(await db.exec(read(join(root, 'tests', f))) as never); }

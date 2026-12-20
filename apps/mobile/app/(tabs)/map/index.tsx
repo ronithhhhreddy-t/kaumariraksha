@@ -13,13 +13,13 @@
 // elsewhere). Help points from the verified list (offline). Reports: hers, plus synthetic ones only in demo mode.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { View, Platform, Alert, Linking, Share, Keyboard, Pressable, ScrollView, useWindowDimensions } from 'react-native';
-import { Stack, useLocalSearchParams, useFocusEffect } from 'expo-router';
+import { Stack, useLocalSearchParams, useFocusEffect, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
 import * as SMS from 'expo-sms';
 import * as Crypto from 'expo-crypto';
 import {
-  computeScore, nearest, haversine, data, formatDuration, arrivalClock, navProgress, rerouteCheck, assessRoute, startJourney, tickJourney, answerJourney, endJourney, tickZone, initialZoneState, PILOT_CITY,
+  computeScore, nearest, haversine, data, formatDuration, arrivalClock, navProgress, rerouteCheck, assessRoute, startJourney, tickJourney, answerJourney, endJourney, tickZone, initialZoneState,
   type Fix, type LatLng, type TravelMode, type Avoid, type RouteResult, type Route, type NavProgress, type RerouteState, type JourneyState, type JourneyPlan, type JourneyMode, type FailReason, type Place, type ZoneAlertState,
 } from '@mother/core';
 import { MapCanvas } from '../../../src/map/canvas';
@@ -31,13 +31,15 @@ import { GoogleShell, GoogleNavigation } from '../../../src/map/google';
 import { T, Icon } from '../../../src/ui';
 import { openDrawer } from '../../../src/nav/drawer';
 import { useStore, setSettings, type MapRecent } from '../../../src/state/store';
-import { currentFix, setSimulated, usingDemo, watchFixes, ensurePermission } from '../../../src/platform/location';
+import { useNearHelp, asHelpPoints } from '../../../src/map/near-help';
+import { cachedFix, currentFix, setSimulated, usingDemo, watchFixes, ensurePermission } from '../../../src/platform/location';
 import { trigger, startCheckin, setWatchJourney } from '../../../src/sos/engine';
 import { useT, useTheme } from '../../../src/theme';
 import { log } from '../../../src/platform/log';
 
 type HP = { id: string; type: string; name: { en: string; te?: string; hi?: string }; lat: number; lng: number; phone?: string; staffed24x7?: boolean; verified?: boolean | string };
-const HELP = data.HELP_POINTS as unknown as HP[];
+// before the phone has a position: all of India, never somebody else's city
+const COUNTRY = { lat: 21.0, lng: 78.5 };
 type UI = 'browse' | 'place' | 'directions' | 'nav';
 const JOURNEY_MODE: Record<TravelMode, JourneyMode> = { walk: 'walk', drive: 'cab', two_wheeler: 'own', cycle: 'own', transit: 'bus' };
 const DEMO_SPEED: Record<TravelMode, number> = { walk: 1.4 * 6, cycle: 4.5 * 5, drive: 11 * 4, two_wheeler: 10 * 4, transit: 8 * 4 }; // m/s, sped up for demos
@@ -47,6 +49,7 @@ const toSel = (p: Place): Sel | null => (p.lat == null || p.lng == null ? null :
 const G = mapSurface() === 'google'; // Android with a Google key: Google map, Google places and routes, Navigation SDK
 
 export default function SafeMap() {
+  const router = useRouter();
   const { tr, L, lang } = useT();
   const { c, dark } = useTheme();
   const insets = useSafeAreaInsets();
@@ -64,7 +67,7 @@ export default function SafeMap() {
   const [caps, setCaps] = useState<MapCaps | null>(null);
   const [ui, setUi] = useState<UI>('browse');
   const [detent, setDetent] = useState(0);
-  const [camera, setCamera] = useState<CameraTarget | null>({ lat: PILOT_CITY.lat, lng: PILOT_CITY.lng, zoom: 13, key: 0 });
+  const [camera, setCamera] = useState<CameraTarget | null>({ ...(cachedFix() ?? COUNTRY), zoom: cachedFix() ? 14 : 4, key: 0 });
   const camKey = useRef(1);
   const moveTo = (t: Omit<CameraTarget, 'key'>) => setCamera({ ...t, key: camKey.current++ });
   const [traffic, setTraffic] = useState(false);
@@ -107,9 +110,11 @@ export default function SafeMap() {
   const [gnav, setGnav] = useState<{ routeToken: string | null; wrongTurn: boolean } | null>(null);
   const sdkLine = useRef<LatLng[] | null>(null);
 
-  useEffect(() => { currentFix(4000).then((f) => { setFix(f); moveTo({ lat: f.lat - 0.002, lng: f.lng, zoom: 15 }); }).catch(() => {}); mapCaps().then(setCaps); }, []);
+  useEffect(() => { currentFix(8000).then((f) => { setFix(f); if (f) moveTo({ lat: f.lat - 0.002, lng: f.lng, zoom: 15 }); }).catch(() => {}); mapCaps().then(setCaps); }, []);
   useFocusEffect(useCallback(() => () => setLayersOpen(false), []));
-  const here: LatLng = fix ?? { lat: PILOT_CITY.lat, lng: PILOT_CITY.lng };
+  const here: LatLng = fix ?? COUNTRY;
+  const near = useNearHelp(fix);
+  const HELP = useMemo(() => asHelpPoints(near.places) as unknown as HP[], [near.places]);
   /** Camera that shows `pts` inside the map area left visible above a sheet of height `sheetH`. iOS (expo-maps):
    *  the view's width spans 360/2^zoom degrees of longitude; MapLibre: 512 points per tile at zoom 0. */
   const fitView = (pts: LatLng[], sheetH: number, maxZoom = 16.5): Omit<CameraTarget, 'key'> => {
@@ -130,16 +135,18 @@ export default function SafeMap() {
 
   // ── data the app has: help points (verified list), reports (hers + demo synthetic), safety score ──
   const reports = useMemo(() => [...myReports, ...(demo ? (data.demoReports() as never[]) : [])] as { lat: number; lng: number; severity: number; category: string; createdAt: number }[], [myReports, demo]);
-  const helpSel = useMemo(() => HELP.filter((p) => p.staffed24x7 && p.type !== 'relief').map((p): Sel => ({ id: `hp:${p.id}`, name: L(p.name as never), address: '', lat: p.lat, lng: p.lng, phone: p.phone ?? null, category: p.type, source: 'verified', verified: p.verified === true, staffed24x7: !!p.staffed24x7, distanceM: haversine(here, p) })).sort((a, b) => (a.distanceM ?? 0) - (b.distanceM ?? 0)), [here.lat, here.lng, lang]);
-  const scoreHere = useMemo(() => (fix ? computeScore({ at: fix, reports, helpPoints: HELP as never[] }) : null), [fix, reports]);
+  const helpSel = useMemo(() => near.places.filter((p) => p.kind !== 'pharmacy').map((p): Sel => ({ id: `hp:${p.id}`, name: p.name, address: p.address, lat: p.lat, lng: p.lng, phone: p.phone, category: p.kind, openingHours: p.hours, source: p.source === 'pack' ? 'verified' : (p.source as Sel['source']), verified: p.verified, distanceM: p.dist })), [near.places]);
+  const scoreHere = useMemo(() => (fix && near.places.length ? computeScore({ at: fix, reports, helpPoints: asHelpPoints(near.places) as never[] }) : null), [fix, reports, near.places]);
   const recents: Sel[] = recentsRaw.map((r) => ({ ...r, source: r.source as Sel['source'], distanceM: haversine(here, r) }));
   const home: Sel | null = profile.home ? { id: 'home', name: profile.home.label || tr('Home', 'ఇల్లు', 'घर'), address: '', lat: profile.home.lat, lng: profile.home.lng, source: 'verified', distanceM: haversine(here, profile.home) } : null;
   const work: Sel | null = profile.work ? { id: 'work', name: profile.work.label || tr('Work', 'ఆఫీస్', 'काम'), address: '', lat: profile.work.lat, lng: profile.work.lng, source: 'verified', distanceM: haversine(here, profile.work) } : null;
 
   // ── browse actions ──
   const runCategory = async (k: CatKey) => {
-    Keyboard.dismiss(); setCat(k); setQuery(''); setResults(null); setResultsNote(null); setAttribution(null); setDetent(1); setUi('browse');
-    if (k === 'help') { setResults(helpSel.slice(0, 15)); setAttribution(SOURCE_NAME.verified); moveTo(fitView(helpSel.slice(0, 8).concat([{ ...here } as Sel]), detentsBrowse[1])); return; }
+    Keyboard.dismiss(); setCat(k); setQuery(''); setResults(null);
+    if (!fix) { setResults([]); setResultsNote(tr('Waiting for your position. Turn on Location if this takes long.', 'మీ స్థానం కోసం వేచి ఉంది. ఆలస్యమైతే లొకేషన్ ఆన్ చేయండి.', 'आपकी लोकेशन का इंतज़ार है। देर लगे तो लोकेशन चालू करें।')); setDetent(1); setUi('browse'); return; }
+     setResultsNote(null); setAttribution(null); setDetent(1); setUi('browse');
+    if (k === 'help') { setResults(helpSel.slice(0, 15)); setAttribution(near.attribution); if (!helpSel.length) setResultsNote(near.loading ? '…' : placesFailure('unavailable')); moveTo(fitView(helpSel.slice(0, 8).concat([{ ...here } as Sel]), detentsBrowse[1])); return; }
     setBusy(true);
     const r = await nearby({ at: here, category: k, radiusM: 3000 });
     setBusy(false);
@@ -150,7 +157,7 @@ export default function SafeMap() {
     if (list.length) moveTo(fitView([...list.slice(0, 10), here], detentsBrowse[1]));
   };
   const placesFailure = (reason: FailReason) => reason === 'not_configured' || reason === 'unavailable'
-    ? tr('Place search is not available here right now (on Android it needs a maps provider key; the free public servers refuse our server). The 24×7 help list still works.', 'ఇక్కడ ప్రదేశాల శోధన ఇప్పుడు అందుబాటులో లేదు. 24×7 సహాయ జాబితా పనిచేస్తుంది.', 'जगह खोज अभी यहाँ उपलब्ध नहीं। 24×7 मदद सूची काम करती है।')
+    ? tr('Place search cannot be reached right now. Help saved on this phone still shows under 24×7 help.', 'ప్రదేశాల శోధన ఇప్పుడు అందుబాటులో లేదు. ఈ ఫోన్‌లో సేవ్ చేసిన సహాయ కేంద్రాలు 24×7 సహాయంలో కనిపిస్తాయి.', 'जगह खोज अभी नहीं हो पा रही। फ़ोन पर सेव की हुई मदद 24×7 मदद में दिखती है।')
     : reason === 'rate_limited' || reason === 'quota' ? tr('Too many searches just now. Try again in a minute.', 'ఇప్పుడు ఎక్కువ శోధనలు. ఒక నిమిషంలో మళ్లీ.', 'अभी बहुत खोजें। एक मिनट बाद।') : tr('Nothing could be searched.', 'శోధించలేకపోయాం.', 'खोज नहीं हो सकी।');
   const runSearch = async () => {
     const q = query.trim();
@@ -469,7 +476,8 @@ export default function SafeMap() {
             {/* top-left: the safety check where she is (the reference shows weather here) */}
             <View style={{ position: 'absolute', top: insets.top + (G ? 112 : 6), left: 12 }}>
               <CornerChip text={scoreHere ? String(Math.round(scoreHere.score)) : '–'} sub={tr('safety here', 'ఇక్కడ భద్రత', 'यहाँ सुरक्षा')} dot={scoreTone} label={tr('Safety check where you are', 'మీరున్న చోట భద్రత', 'जहाँ आप हैं वहाँ सुरक्षा')}
-                onPress={() => Alert.alert(tr('Safety check here', 'ఇక్కడ భద్రత', 'यहाँ सुरक्षा'), [...(scoreHere?.reasons.slice(0, 4).map((r) => `• ${r.text}`) ?? []), '', tr('From time of day, moderated reports and nearby help. Not a guarantee.', 'సమయం, నివేదికలు, సహాయం ఆధారంగా. హామీ కాదు.', 'समय, रिपोर्ट और पास की मदद से। गारंटी नहीं।'), fix?.demo ? tr('Using the demo location.', 'డెమో స్థానం.', 'डेमो लोकेशन।') : ''].join('\n'))} />
+                onPress={() => Alert.alert(tr('Safety check here', 'ఇక్కడ భద్రత', 'यहाँ सुरक्षा'), [...(scoreHere?.reasons.slice(0, 4).map((r) => `• ${r.text}`) ?? []), '', tr('From time of day, moderated reports and nearby help. Not a guarantee.', 'సమయం, నివేదికలు, సహాయం ఆధారంగా. హామీ కాదు.', 'समय, रिपोर्ट और पास की मदद से। गारंटी नहीं।'), fix?.demo ? tr('Using the demo location.', 'డెమో స్థానం.', 'डेमो लोकेशन।') : ''].join('\n'),
+                  [{ text: tr('OK', 'సరే', 'ठीक') }, { text: tr('Zones near me', 'దగ్గరి జోన్లు', 'पास के ज़ोन'), onPress: () => router.navigate('/(tabs)/map/zones' as never, { withAnchor: true }) }])} />
             </View>
             {/* right: control stack, just above the sheet */}
             {detent < 2 ? (

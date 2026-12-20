@@ -34,3 +34,34 @@ describe('safety-zone alerts', () => {
     expect(assessZone({ at, date: night }).confidence).toBe('low');
   });
 });
+
+describe('nearbyZones / compareRoutes (Phase 2)', () => {
+  it('rates zones only on place evidence and says when data is thin', async () => {
+    const { nearbyZones } = await import('../src/zones.ts');
+    const at = { lat: 17.0, lng: 82.0 };
+    const z = nearbyZones(at, { reports: [], helpPoints: [{ lat: 17.0, lng: 82.0, staffed24x7: true, type: 'police' }], helpSource: 'TomTom', helpUpdatedAt: 1, now: Date.UTC(2026, 11, 20, 22) });
+    expect(z.length).toBe(9);
+    expect(z.every((x) => x.explanation.startsWith('Insufficient verified safety data'))).toBe(true);
+    expect(z.find((x) => x.direction === 'Here')!.risk).toBe('LOW RISK');
+    expect(new Set(z.map((x) => x.confidence))).toEqual(new Set(['low']));
+  });
+  it('names the fastest route and a better-indicator route with reasons', async () => {
+    const { compareRoutes } = await import('../src/zones.ts');
+    const c = compareRoutes([{ durationS: 600, distanceM: 4000 }, { durationS: 780, distanceM: 4600 }],
+      [{ lowest: 40, average: 60, helpNear: 0, reportsNear: 2, limitedData: false }, { lowest: 62, average: 70, helpNear: 2, reportsNear: 0, limitedData: true }]);
+    expect(c).toMatchObject({ fastest: 0, safer: 1 });
+    expect(c!.why.join(' ')).toMatch(/3 min longer/);
+    expect(c!.why.join(' ')).not.toMatch(/\bsafe\b/);
+  });
+});
+
+describe('nearbyZones thresholds', () => {
+  it('help 4 km away is MEDIUM, never HIGHER without reports', async () => {
+    const { nearbyZones } = await import('../src/zones.ts');
+    const z = nearbyZones({ lat: 17.0, lng: 82.0 }, { reports: [], helpPoints: [{ lat: 17.04, lng: 82.0, staffed24x7: true, type: 'police' }], helpSource: 't', helpUpdatedAt: 1 });
+    expect(z.find((x) => x.direction === 'Here')!.risk).toBe('MEDIUM RISK');
+    expect(z.some((x) => x.risk === 'HIGHER RISK')).toBe(false);
+    const withReports = nearbyZones({ lat: 17.0, lng: 82.0 }, { reports: [1, 2, 3, 4].map(() => ({ lat: 17.0, lng: 82.0, severity: 4, createdAt: Date.now() - 3_600_000 })), helpPoints: [{ lat: 17.04, lng: 82.0, staffed24x7: true, type: 'police' }], helpSource: 't', helpUpdatedAt: 1 });
+    expect(withReports.find((x) => x.direction === 'Here')!.risk).toBe('HIGHER RISK');
+  });
+});

@@ -1,11 +1,11 @@
-// Complete route table — every page is in the menu (guide §4.3).
+// Complete route table (v5: the same focused women's-safety app as the phone; Mother, Yojana, child and disaster
+// pages were removed). Every menu item in nav.js opens one of these.
 // status: ok = works today on the web · demo = works with a clearly labelled simulator · android = needs the Android app
 
 const shieldA = () => import('./pages/shield-a.js');
 const shieldB = () => import('./pages/shield-b.js');
 const mapP = () => import('./pages/map.js');
-const motherP = () => import('./pages/mother.js');
-const yojanaP = () => import('./pages/yojana.js');
+const privateP = () => import('./pages/private.js');
 const sakhiP = () => import('./pages/sakhi.js');
 const vaultP = () => import('./pages/vault.js');
 const settingsP = () => import('./pages/settings.js');
@@ -13,13 +13,13 @@ const homeP = () => import('./pages/home.js');
 const accountP = () => import('./pages/account.js');
 
 export const GROUPS = [
-  { id: 'home', path: '/home', icon: 'house', grad: 'g-sky', title: { en: 'Home', te: 'హోమ్', hi: 'होम' } },
-  { id: 'shield', path: '/shield', icon: 'shield', grad: 'g-rose', title: { en: 'Shield', te: 'షీల్డ్', hi: 'शील्ड' }, pillar: { en: 'Protect', te: 'రక్షణ', hi: 'सुरक्षा' } },
-  { id: 'map', path: '/map', icon: 'map', grad: 'g-dusk', title: { en: 'Safe Map', te: 'సేఫ్ మ్యాప్', hi: 'सेफ़ मैप' }, pillar: { en: 'Locate', te: 'స్థానం', hi: 'स्थान' } },
-  { id: 'mother', path: '/mother', icon: 'baby', grad: 'g-peach', title: { en: 'Mother', te: 'అమ్మ', hi: 'माँ' }, pillar: { en: 'Nurture', te: 'సంరక్షణ', hi: 'देखभाल' } },
-  { id: 'yojana', path: '/yojana', icon: 'landmark', grad: 'g-mint', title: { en: 'Yojana', te: 'యోజన', hi: 'योजना' }, pillar: { en: 'Empower', te: 'సాధికారత', hi: 'सशक्तिकरण' } },
-  { id: 'sakhi', path: '/sakhi', icon: 'messages-square', grad: 'g-violet', title: { en: 'Sakhi & Vault', te: 'సఖి & వాల్ట్', hi: 'सखी और वॉल्ट' }, short: { en: 'Sakhi', te: 'సఖి', hi: 'सखी' }, pillar: { en: 'Rights', te: 'హక్కులు', hi: 'अधिकार' } },
-  { id: 'settings', path: '/settings', icon: 'settings', grad: 'g-dusk', title: { en: 'Settings', te: 'సెట్టింగ్‌లు', hi: 'सेटिंग्स' } },
+  { id: 'home', path: '/home', icon: 'house', grad: 'g-orchid', title: { en: 'Home', te: 'హోమ్', hi: 'होम' } },
+  { id: 'shield', path: '/shield', icon: 'shield', grad: 'g-rose', title: { en: 'Protect', te: 'రక్షణ', hi: 'सुरक्षा' } },
+  { id: 'map', path: '/map', icon: 'map', grad: 'g-plum', title: { en: 'Map', te: 'మ్యాప్', hi: 'मैप' } },
+  { id: 'private', path: '/private', icon: 'eye-off', grad: 'g-violet', title: { en: 'Stay Private', te: 'గోప్యంగా ఉండండి', hi: 'निजी रहें' }, short: { en: 'Private', te: 'గోప్యత', hi: 'निजी' } },
+  { id: 'sakhi', path: '/sakhi', icon: 'messages-square', grad: 'g-orchid', title: { en: 'Help & Rights', te: 'సహాయం & హక్కులు', hi: 'मदद और अधिकार' }, short: { en: 'Sakhi', te: 'సఖి', hi: 'सखी' } },
+  { id: 'more', path: '/more', icon: 'menu', grad: 'g-plum', title: { en: 'More', te: 'మరిన్ని', hi: 'और' } },
+  { id: 'settings', path: '/settings', icon: 'settings', grad: 'g-plum', title: { en: 'Settings', te: 'సెట్టింగ్‌లు', hi: 'सेटिंग्स' } },
 ];
 
 const R = (path, group, icon, title, desc, load, extra = {}) => ({ path, group, icon, title, desc, load, status: 'ok', ...extra });
@@ -30,7 +30,7 @@ export const ROUTES = [
     () => homeP().then((m) => m.home)),
 
   // ── Shield
-  R('/shield', 'shield', 'shield', { en: 'Shield', te: 'షీల్డ్', hi: 'शील्ड' },
+  R('/shield', 'shield', 'shield', { en: 'Protect', te: 'రక్షణ', hi: 'सुरक्षा' },
     { en: 'Every protection tool in one place', te: 'రక్షణ సాధనాలు అన్నీ ఒకే చోట', hi: 'सुरक्षा के सभी साधन एक जगह' },
     () => shieldA().then((m) => m.overview), { overview: true }),
   R('/shield/sos', 'shield', 'siren', { en: 'SOS', te: 'SOS', hi: 'SOS' },
@@ -57,9 +57,6 @@ export const ROUTES = [
   R('/shield/offline', 'shield', 'wifi-off', { en: 'Zero-signal mode', te: 'సిగ్నల్ లేని మోడ్', hi: 'ज़ीरो-सिग्नल मोड' },
     { en: 'Five layers that keep working with no network', te: 'నెట్‌వర్క్ లేకపోయినా పనిచేసే ఐదు రక్షణ పొరలు', hi: 'नेटवर्क न होने पर भी काम करने वाली पाँच परतें' },
     () => shieldB().then((m) => m.offline), { status: 'demo' }),
-  R('/shield/night-drop', 'shield', 'moon', { en: 'Night drop & shelter', te: 'రాత్రి డ్రాప్ & ఆశ్రయం', hi: 'रात की ड्रॉप और आश्रय' },
-    { en: 'Request a safe drop home or a shelter bed', te: 'సురక్షితమైన డ్రాప్ లేదా ఆశ్రయం కోరండి', hi: 'सुरक्षित ड्रॉप या आश्रय में बिस्तर माँगें' },
-    () => shieldB().then((m) => m.nightDrop), { status: 'demo' }),
   R('/shield/triggers', 'shield', 'zap', { en: 'Triggers', te: 'ట్రిగ్గర్లు', hi: 'ट्रिगर' },
     { en: 'Shake, power button, battery last-gasp and silent tap replies', te: 'ఫోన్ ఊపడం, పవర్ బటన్, బ్యాటరీ చివరి సందేశం, నిశ్శబ్ద సమాధానాలు', hi: 'हिलाना, पावर बटन, बैटरी आख़िरी संदेश और चुप जवाब' },
     () => shieldB().then((m) => m.triggers)),
@@ -80,53 +77,27 @@ export const ROUTES = [
   R('/map/route', 'map', 'route', { en: 'Safer route', te: 'సురక్షిత మార్గం', hi: 'सुरक्षित रास्ता' },
     { en: 'Real road routes with time, traffic and a safety check for each', te: 'సమయం, ట్రాఫిక్, భద్రత చెక్‌తో నిజమైన రోడ్ మార్గాలు', hi: 'समय, ट्रैफ़िक और सुरक्षा जाँच के साथ असली सड़क रास्ते' },
     () => mapP().then((m) => m.route)),
-  R('/map/safe-spaces', 'map', 'store', { en: '24×7 safe spaces', te: '24×7 సురక్షిత ప్రదేశాలు', hi: '24×7 सुरक्षित स्थान' },
+  R('/map/safe-spaces', 'map', 'hospital', { en: 'Nearby help', te: 'దగ్గరి సహాయం', hi: 'पास की मदद' },
     { en: 'Shops, pharmacies and hospitals that welcome you in', te: 'మిమ్మల్ని లోపలికి ఆహ్వానించే షాపులు, ఫార్మసీలు', hi: 'दुकानें और फ़ार्मेसी जो आपको अंदर आने देती हैं' },
     () => mapP().then((m) => m.safeSpaces)),
-  R('/map/disaster', 'map', 'cloud-rain-wind', { en: 'Cyclone & flood', te: 'తుఫాను & వరద', hi: 'चक्रवात और बाढ़' },
-    { en: 'Alerts, relief shelters and the priority list for mothers and newborns', te: 'హెచ్చరికలు, సహాయ శిబిరాలు, తల్లులు-శిశువుల ప్రాధాన్య జాబితా', hi: 'चेतावनी, राहत शिविर और माँ-शिशु प्राथमिकता सूची' },
-    () => mapP().then((m) => m.disaster), { status: 'demo' }),
-  R('/map/child-qr', 'map', 'qr-code', { en: 'Lost-child QR', te: 'తప్పిపోయిన పిల్లల QR', hi: 'खोए बच्चे का QR' },
-    { en: 'BalaSuraksha tag: anyone who finds your child can alert you in one scan', te: 'బాలసురక్ష ట్యాగ్: ఒక్క స్కాన్‌తో మీకు సమాచారం', hi: 'बालसुरक्षा टैग: एक स्कैन में आपको सूचना' },
-    () => mapP().then((m) => m.childQr)),
 
-  // ── Mother
-  R('/mother', 'mother', 'baby', { en: 'Mother', te: 'అమ్మ', hi: 'माँ' },
-    { en: 'Daily care for you and your baby', te: 'మీకు, మీ బిడ్డకు రోజువారీ సంరక్షణ', hi: 'आपकी और आपके शिशु की रोज़ की देखभाल' },
-    () => motherP().then((m) => m.overview), { overview: true }),
-  R('/mother/danger-signs', 'mother', 'heart-pulse', { en: 'MatruKavach danger signs', te: 'మాతృకవచ్ ప్రమాద సంకేతాలు', hi: 'मातृकवच खतरे के संकेत' },
-    { en: 'Tap or speak the symptoms — any danger sign gets 108 in one tap', te: 'లక్షణాలు నొక్కండి లేదా చెప్పండి — ఒక్క నొక్కుతో 108', hi: 'लक्षण दबाएँ या बोलें — एक टैप में 108' },
-    () => motherP().then((m) => m.dangerSigns)),
-  R('/mother/vaccines', 'mother', 'syringe', { en: 'MCP card & vaccines', te: 'MCP కార్డ్ & టీకాలు', hi: 'MCP कार्ड और टीके' },
-    { en: 'Vaccination timeline, calendar and reminders', te: 'టీకాల టైమ్‌లైన్, క్యాలెండర్, రిమైండర్లు', hi: 'टीकाकरण समय-सारिणी, कैलेंडर और रिमाइंडर' },
-    () => motherP().then((m) => m.vaccines)),
-  R('/mother/manasu', 'mother', 'smile', { en: 'Manasu check-in', te: 'మనసు చెక్-ఇన్', hi: 'मनसु चेक-इन' },
-    { en: 'A gentle weekly mood check after delivery', te: 'ప్రసవం తర్వాత వారానికోసారి మనసు పరిశీలన', hi: 'प्रसव के बाद हर हफ़्ते मन का हाल' },
-    () => motherP().then((m) => m.manasu)),
-  R('/mother/nutrition', 'mother', 'salad', { en: 'Poshan Thali', te: 'పోషణ్ థాలీ', hi: 'पोषण थाली' },
-    { en: 'Local, budget meals for pregnancy and breastfeeding', te: 'గర్భం, పాలిచ్చే సమయానికి స్థానిక, తక్కువ ఖర్చు భోజనం', hi: 'गर्भावस्था और स्तनपान के लिए स्थानीय, किफ़ायती भोजन' },
-    () => motherP().then((m) => m.nutrition)),
-  R('/mother/asha', 'mother', 'hand-heart', { en: 'ASHA link', te: 'ఆశా లింక్', hi: 'आशा लिंक' },
-    { en: 'Share your check-up status with your ASHA worker', te: 'మీ ఆశా కార్యకర్తతో మీ స్థితి పంచుకోండి', hi: 'अपनी आशा कार्यकर्ता के साथ स्थिति साझा करें' },
-    () => motherP().then((m) => m.asha)),
-  R('/mother/kids', 'mother', 'toy-brick', { en: "Kids' safety mode", te: 'పిల్లల భద్రత మోడ్', hi: 'बच्चों का सुरक्षा मोड' },
-    { en: 'Safe-touch stories, safe adults and a big child SOS button', te: 'సురక్షిత స్పర్శ కథలు, నమ్మకమైన పెద్దలు, పిల్లల SOS', hi: 'सुरक्षित स्पर्श की कहानियाँ, भरोसेमंद बड़े और बच्चों का SOS' },
-    () => motherP().then((m) => m.kids)),
-
-  // ── Yojana
-  R('/yojana', 'yojana', 'landmark', { en: 'Scheme finder', te: 'పథకాల శోధన', hi: 'योजना खोजें' },
-    { en: 'Answer a few questions to find the government schemes you are entitled to', te: 'కొన్ని ప్రశ్నలకు జవాబిచ్చి, మీకు అర్హత ఉన్న ప్రభుత్వ పథకాలు తెలుసుకోండి', hi: 'कुछ सवालों के जवाब देकर अपनी हक़ की सरकारी योजनाएँ खोजें' },
-    () => yojanaP().then((m) => m.finder), { overview: true }),
-  R('/yojana/applications', 'yojana', 'clipboard-check', { en: 'My applications', te: 'నా దరఖాస్తులు', hi: 'मेरे आवेदन' },
-    { en: 'Filled forms, documents and their status', te: 'నింపిన ఫారాలు, పత్రాలు, వాటి స్థితి', hi: 'भरे हुए फ़ॉर्म, दस्तावेज़ और उनकी स्थिति' },
-    () => yojanaP().then((m) => m.applications)),
-  R('/yojana/:id', 'yojana', 'file-text', { en: 'Scheme detail', te: 'పథకం వివరాలు', hi: 'योजना विवरण' },
-    { en: 'Benefits, documents and how to apply', te: 'ప్రయోజనాలు, పత్రాలు, దరఖాస్తు విధానం', hi: 'लाभ, दस्तावेज़ और आवेदन कैसे करें' },
-    () => yojanaP().then((m) => m.detail), { hidden: true }),
+  // ── Stay Private
+  R('/private', 'private', 'eye-off', { en: 'Stay Private', te: 'గోప్యంగా ఉండండి', hi: 'निजी रहें' },
+    { en: 'Trackers, spy apps, hidden cameras, scams and online abuse', te: 'ట్రాకర్లు, స్పై యాప్‌లు, దాచిన కెమెరాలు, మోసాలు', hi: 'ट्रैकर, जासूसी ऐप, छिपे कैमरे, धोखा और ऑनलाइन उत्पीड़न' },
+    () => privateP().then((m) => m.overview), { overview: true }),
+  R('/private/tracker-scan', 'private', 'bluetooth', { en: 'Tracker Scan', te: 'ట్రాకర్ స్కాన్', hi: 'ट्रैकर स्कैन' },
+    { en: 'Is a hidden AirTag, Tile or SmartTag moving with you?', te: 'దాచిన AirTag, Tile లేదా SmartTag మీతో కదులుతోందా?', hi: 'क्या कोई छिपा AirTag, Tile या SmartTag आपके साथ चल रहा है?' },
+    () => privateP().then((m) => m.trackerScan), { status: 'android' }),
+  R('/private/privacy-check', 'private', 'smartphone', { en: 'Phone Privacy Check', te: 'ఫోన్ గోప్యత తనిఖీ', hi: 'फ़ोन प्राइवेसी जाँच' },
+    { en: 'Signs that someone is watching you through your phone', te: 'మీ ఫోన్ ద్వారా ఎవరైనా గమనిస్తున్నారేమో', hi: 'क्या कोई आपके फ़ोन से नज़र रख रहा है' },
+    () => privateP().then((m) => m.privacyCheck)),
+  R('/private/camera-check', 'private', 'video-off', { en: 'Hidden Camera Check', te: 'దాచిన కెమెరా తనిఖీ', hi: 'छिपा कैमरा जाँच' },
+    { en: 'A guided sweep for hotel rooms, trial rooms and hostels — helps you look, not a guarantee', te: 'హోటల్, ట్రయల్ రూమ్, హాస్టల్ కోసం — చూడటంలో సహాయం, హామీ కాదు', hi: 'होटल, ट्रायल रूम, हॉस्टल के लिए — देखने में मदद, गारंटी नहीं' },
+    () => privateP().then((m) => m.cameraCheck)),
 
   // ── Sakhi & Vault
   R('/sakhi', 'sakhi', 'bot', { en: 'Sakhi assistant', te: 'సఖి సహాయకురాలు', hi: 'सखी सहायक' },
-    { en: 'Ask about your rights and schemes — every answer shows its source', te: 'మీ హక్కులు, పథకాల గురించి అడగండి — ప్రతి సమాధానానికి ఆధారం', hi: 'अपने अधिकारों और योजनाओं के बारे में पूछें — हर जवाब के साथ स्रोत' },
+    { en: 'Ask about your rights and your safety — every answer shows its source', te: 'మీ హక్కులు, భద్రత గురించి అడగండి — ప్రతి సమాధానానికి ఆధారం', hi: 'अपने अधिकारों और सुरक्षा के बारे में पूछें — हर जवाब के साथ स्रोत' },
     () => sakhiP().then((m) => m.assistant), { overview: true }),
   R('/sakhi/journal', 'sakhi', 'notebook-pen', { en: 'Safety journal', te: 'భద్రత డైరీ', hi: 'सुरक्षा डायरी' },
     { en: 'Private, encrypted notes — each with a tamper-proof hash', te: 'ప్రైవేట్, ఎన్‌క్రిప్ట్ చేసిన నోట్స్ — ప్రతిదానికి హాష్', hi: 'निजी, एन्क्रिप्टेड नोट्स — हर एक का हैश' },
@@ -137,15 +108,9 @@ export const ROUTES = [
   R('/sakhi/scam', 'sakhi', 'scan-search', { en: 'Scam checker', te: 'మోసం తనిఖీ', hi: 'धोखाधड़ी जाँच' },
     { en: 'Is it a “digital arrest” scam? Check before you pay', te: '“డిజిటల్ అరెస్ట్” మోసమా? డబ్బు ఇచ్చే ముందు తనిఖీ చేయండి', hi: 'क्या यह “डिजिटल अरेस्ट” ठगी है? पैसे देने से पहले जाँचें' },
     () => sakhiP().then((m) => m.scam)),
-  R('/sakhi/missing-child', 'sakhi', 'user-search', { en: 'Missing-child pack', te: 'తప్పిపోయిన పిల్లల ప్యాక్', hi: 'गुमशुदा बच्चे का पैक' },
-    { en: 'Everything police and 1098 need in the first hour, in one tap', te: 'మొదటి గంటలో పోలీసులు, 1098కు కావలసినవన్నీ', hi: 'पहले घंटे में पुलिस और 1098 को जो चाहिए, एक टैप में' },
-    () => sakhiP().then((m) => m.missingChild)),
   R('/sakhi/online-harm', 'sakhi', 'image-off', { en: 'Online harassment help', te: 'ఆన్‌లైన్ వేధింపుల సహాయం', hi: 'ऑनलाइन उत्पीड़न सहायता' },
     { en: 'Morphed photos, takedowns and saving evidence', te: 'మార్ఫ్ చేసిన ఫొటోలు, తొలగింపు, సాక్ష్యాలు', hi: 'मॉर्फ़ की गई तस्वीरें, हटवाना और सबूत' },
     () => sakhiP().then((m) => m.onlineHarm)),
-  R('/sakhi/tracker-scan', 'sakhi', 'bluetooth', { en: 'Tracker scan', te: 'ట్రాకర్ స్కాన్', hi: 'ट्रैकर स्कैन' },
-    { en: 'Find unknown Bluetooth trackers following you', te: 'మిమ్మల్ని అనుసరిస్తున్న తెలియని బ్లూటూత్ ట్రాకర్లు', hi: 'आपका पीछा करने वाले अनजान ब्लूटूथ ट्रैकर' },
-    () => sakhiP().then((m) => m.trackerScan), { status: 'android' }),
   R('/sakhi/safety-plan', 'sakhi', 'life-buoy', { en: 'DV safety plan', te: 'గృహహింస భద్రత ప్రణాళిక', hi: 'घरेलू हिंसा सुरक्षा योजना' },
     { en: 'An escape checklist kept only inside the vault', te: 'వాల్ట్‌లో మాత్రమే ఉండే తప్పించుకునే జాబితా', hi: 'सिर्फ़ वॉल्ट में रखी बचाव सूची' },
     () => sakhiP().then((m) => m.safetyPlan)),
@@ -156,12 +121,17 @@ export const ROUTES = [
     { en: 'Hidden evidence with SHA-256 hashes and a court-ready dossier', te: 'SHA-256 హాష్‌తో దాచిన సాక్ష్యాలు, కోర్టుకు సిద్ధమైన దస్త్రం', hi: 'SHA-256 हैश वाले छिपे सबूत और अदालत के लिए दस्तावेज़' },
     () => vaultP().then((m) => m.vault)),
 
+  // ── More (phone tab bar): the whole menu as cards
+  R('/more', 'more', 'menu', { en: 'More', te: 'మరిన్ని', hi: 'और' },
+    { en: 'Everything in MOTHER:001', te: 'MOTHER:001లో అన్నీ', hi: 'MOTHER:001 में सब कुछ' },
+    () => privateP().then((m) => m.more), { overview: true }),
+
   // ── Settings
   R('/settings', 'settings', 'user-round', { en: 'Profile & language', te: 'ప్రొఫైల్ & భాష', hi: 'प्रोफ़ाइल और भाषा' },
     { en: 'Name, language, medical info and theme', te: 'పేరు, భాష, వైద్య సమాచారం, థీమ్', hi: 'नाम, भाषा, मेडिकल जानकारी और थीम' },
     () => settingsP().then((m) => m.profile), { overview: true }),
   R('/settings/security', 'settings', 'key-round', { en: 'PINs & disguise', te: 'PINలు & మారువేషం', hi: 'PIN और छद्मवेश' },
-    { en: 'Real PIN, duress PIN and the calculator disguise', te: 'అసలు PIN, ఒత్తిడి PIN, క్యాలిక్యులేటర్ మారువేషం', hi: 'असली PIN, दबाव PIN और कैलकुलेटर छद्मवेश' },
+    { en: 'Real PIN, duress PIN, the calculator disguise and app settings', te: 'అసలు PIN, ఒత్తిడి PIN, క్యాలిక్యులేటర్ మారువేషం', hi: 'असली PIN, दबाव PIN और कैलकुलेटर छद्मवेश' },
     () => settingsP().then((m) => m.security)),
   R('/settings/offline', 'settings', 'download', { en: 'Offline pack', te: 'ఆఫ్‌లైన్ ప్యాక్', hi: 'ऑफ़लाइन पैक' },
     { en: 'Keep Visakhapatnam data on the phone for no-network use', te: 'నెట్‌వర్క్ లేనప్పుడు వాడేందుకు విశాఖ డేటా', hi: 'बिना नेटवर्क उपयोग के लिए विशाखापत्तनम डेटा' },
@@ -191,10 +161,14 @@ export const ROUTES = [
     () => accountP().then((m) => m.track), { hidden: true, bare: true, public: true, external: true }),
 
   // ── Hidden entries
+  R('/care', 'sakhi', 'heart-pulse', { en: 'Maternal & Child Care', te: 'తల్లి & శిశు సంరక్షణ', hi: 'मातृ एवं शिशु देखभाल' },
+    { en: 'Pregnancy timeline, ANC, TT/Td, child vaccines and danger-sign check', te: 'గర్భ టైమ్‌లైన్, ANC, టీకాలు, ప్రమాద తనిఖీ', hi: 'गर्भावस्था टाइमलाइन, ANC, टीके और खतरा जाँच' },
+    () => import('./pages/phase2.js').then((m) => m.carePage)),
+  R('/rights', 'sakhi', 'book-open', { en: 'Offline Rights Q&A', te: 'ఆఫ్‌లైన్ హక్కుల Q&A', hi: 'ऑफ़लाइन अधिकार Q&A' },
+    { en: '50 curated offline rights Q&A with 181, 112 and 1098 helplines', te: '50 ఆఫ్‌లైన్ హక్కుల Q&A మరియు హెల్ప్‌లైన్లు', hi: '50 ऑफ़लाइन अधिकार Q&A और हेल्पलाइन' },
+    () => import('./pages/phase2.js').then((m) => m.rightsPage)),
   R('/calc', 'settings', 'calculator', { en: 'Calculator', te: 'క్యాలిక్యులేటర్', hi: 'कैलकुलेटर' }, { en: '', te: '', hi: '' },
     () => vaultP().then((m) => m.calc), { hidden: true, bare: true }),
-  R('/found/:token', 'map', 'qr-code', { en: 'Found a child?', te: 'పిల్లవాడు దొరికాడా?', hi: 'बच्चा मिला?' }, { en: '', te: '', hi: '' },
-    () => mapP().then((m) => m.found), { hidden: true, bare: true }),
 ];
 
 export function matchRoute(path) {
@@ -209,7 +183,7 @@ export function matchRoute(path) {
       if (pp[i].startsWith(':')) params[pp[i].slice(1)] = decodeURIComponent(cp[i]);
       else if (pp[i] !== cp[i]) { ok = false; break; }
     }
-    // static routes win over param routes (e.g. /yojana/applications vs /yojana/:id)
+    // static routes win over param routes
     if (ok && r.path.includes(':')) {
       const staticHit = ROUTES.find((x) => x.path === clean);
       if (staticHit) return { route: staticHit, params: {} };

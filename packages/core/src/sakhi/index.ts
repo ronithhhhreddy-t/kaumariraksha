@@ -200,7 +200,21 @@ export { concepts, expandQuery, type Concept } from './lexicon.ts';
 export { detectUrgency, type Urgency, type UrgencyLevel } from './urgency.ts';
 export { checkInput, checkOutput, allowedNumbers, forVoice, maskPII, type SafetyFlag } from './safety.ts';
 export { search, warmSearch, type Hit } from './search.ts';
-export { corpus, chunkById, type KChunk, type Topic } from './knowledge.ts';
-export { TOOLS, validateProposal, propose, type SakhiTool, type ToolProposal, type ToolSpec } from './tools.ts';
+export { corpus, chunkById, freshness, REVIEW_AFTER_DAYS, type KChunk, type Topic } from './knowledge.ts';
+export { ingest, checkDoc, chunkText, looksLikeInstruction, isOfficialSource, OFFICIAL_HOSTS, type KnowledgeDoc, type IngestChunk, type IngestProblem } from './ingest.ts';
+export { TOOLS, validateProposal, propose, TOOL_POLICY, gateTool, runReadTool, toolLogLine, REQUESTED_TOOLS, type SakhiTool, type ToolProposal, type ToolSpec, type ToolPolicy, type ToolNeed, type GateResult } from './tools.ts';
 export { PHRASES, CHIPS, say } from './phrases.ts';
 export { APP_FEATURES, featureById, matchFeature, whereIs, GUIDE_GROUPS, configureAppGuide, isFeatureAvailable, featureName, type AppFeature, type GuideView } from './app-guide.ts';
+
+/* ───────── v7: multimodal agentic Sakhi (docs/SAKHI_AI_V2_ARCHITECTURE.md) ───────── */
+export { APPROVED_SOURCES, approvedSourceFor, sourceTier, sourceReliability, type ApprovedSource, type SourceTier } from './sources.ts';
+export { extractClaims, checkGrounding, fenceUntrusted, asciiDigits, type Claim, type GroundingResult } from './grounding.ts';
+export { schemeRecords, matchSchemes, answerScheme, findSchemeConflicts, schemeFreshness, aspectOf, unknownSchemeName, type SchemeRecord, type SchemeAnswer, type SchemeCard, type SchemeConflict } from './schemes-rag.ts';
+export { REGISTRY, createToolRunner, validateInput, validateOutput, outcomeText, type ToolDef, type ActionClass, type Confirmation, type Permission, type AgentName, type RunResult, type RunContext, type ToolExecutor, type ExecResult, type AuditEvent, type Outcome } from './agentic.ts';
+export { extractFacts, missingFields, questionFor, buildDraft, draftToHtml, type ComplaintKind, type ComplaintDraft, type Fact, type FactField, type Complainant } from './complaint.ts';
+export { ON_DEVICE, activeProvider, unavailableReason, generateText, generateImage, screenRequest, emergencyMessage, type Capability, type ProviderState, type RemoteConfig, type TextOutcome, type ImageOutcome } from './providers.ts';
+export { analyseDocument, provenanceFor, originalUnchanged, sampleFrameTimes, checkAttachment, ATTACHMENT_LIMITS, type OcrResult, type DocumentAnalysis, type DocType, type ProvenanceRecord } from './document.ts';
+export { voiceReduce, initialVoice, VOICE_LABEL, MIN_CONFIDENCE, type VoiceCtx, type VoiceEvent, type VoiceEffect, type VoiceState } from './voice-turns.ts';
+export { WAKE_PHRASES, REJECTED_STANDALONE, decideWake, WAKE_SUPPORT, type WakeAction, type WakeContext, type WakeDetection } from './wake.ts';
+export { assessSilence, DEFAULT_SILENCE_POLICY, type SilenceSignals, type SilencePolicy, type SilenceAssessment } from './journey-silence.ts';
+export { createOrchestrator, parseReminderTime, type OrchestratedReply, type StageEvent, type Stage, type Attachment, type Proposal, type OrchestratorState, type OrchestratorOptions } from './orchestrator.ts';

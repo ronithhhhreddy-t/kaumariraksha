@@ -1,9 +1,11 @@
-// SOS runtime on the iPhone. The Raksha coordinator (packages/core/agent) decides WHAT happens; this file
-// performs each effect with iOS APIs and reports the result back as a TOOL_RESULT event:
+// SOS runtime on the phone. The Raksha coordinator (packages/core/agent) decides WHAT happens; this file
+// performs each effect with the phone's own APIs and reports the result back as a TOOL_RESULT event:
 //   share_location → expo-location · record_audio → expo-audio (15 s encrypted, hashed chunks)
-//   open_sms_composer → Messages composer (iOS can't send SMS silently: one tap) · call → tel: (one tap)
+//   send_sms → Android SmsManager, in the background, to every trusted contact, no tap and no other app
+//   open_sms_composer → Messages composer (iPhone, or Android without the SMS permission: one tap)
+//   call / open_whatsapp → never open another app by themselves on Android; she taps the row when she wants it
 //   notify_backend → optional Supabase edge function (9 s timeout) · notify_watch → WatchConnectivity
-//   speak_prompt → pre-recorded clips · siren · compass to the nearest staffed help point
+//   speak_prompt → studio-recorded voice lines · siren · compass to the nearest staffed help point
 // State is saved after every step, so an SOS survives an app kill (RESUME on next launch).
 import { Linking, Platform, AppState as RNAppState } from 'react-native';
 import * as SMS from 'expo-sms';
@@ -12,14 +14,21 @@ import * as Battery from 'expo-battery';
 import * as Network from 'expo-network';
 import * as Notifications from 'expo-notifications';
 import { File, Paths } from 'expo-file-system';
-import { createAudioPlayer, setAudioModeAsync, getRecordingPermissionsAsync, type AudioRecorder, type AudioPlayer } from 'expo-audio';
-import { agent, buildSosSms, buildLocalSms, medicalLine, nearest, bearing, haversine, compassPoint, formatDistance, crypto as C, data, type Fix } from '@mother/core';
+import { AudioModule, RecordingPresets, createAudioPlayer, setAudioModeAsync, getRecordingPermissionsAsync, type AudioRecorder, type AudioPlayer } from 'expo-audio';
+import { agent, buildSosSms, buildLocalSms, buildPhase2SosSms, isPublicUrl, selectEmergencyContacts, SosTimingTracker, medicalLine, nearest, bearing, haversine, compassPoint, formatDistance, crypto as C, data, type Fix, type SmsContactResult, type SosTimingReport } from '@mother/core';
 import { getState, update, uid, type AppState } from '../state/store';
-import { currentFix, watchFixes } from '../platform/location';
-import { watch } from '../../modules/mother-native';
+import { cachedFix, currentFix, lastKnownFix, watchFixes } from '../platform/location';
+import { nearbyHelp, savedHelp, type NearHelp } from '../map/near-help';
+import { guardHold, guardRelease } from './guard';
+import { startClips, type ClipLoop } from './clip-loop';
+import { uploadEvidenceChunk, flushEvidence, flushEvidenceNow, setEvidenceKeySource, evidenceStatus } from '../platform/evidence-upload';
+import { watch, smsNative } from '../../modules/mother-native';
 import { backendBase } from '../platform/backend';
-import { queueIncident, flush, pollResponses, deviceToken } from '../platform/sync';
+import { queueIncident, flush, flushNow, pollResponses, deviceToken } from '../platform/sync';
+import { relayRunning, relaySos, startRelay } from './relay';
 import { log } from '../platform/log';
+import { linkRideToSos } from '../ride/rides';
+import { playPrompt, ensurePlayback, registerMicUser } from '../audio/prompts';
 
 type Listener = (inc: agent.Incident | null) => void;
 const listeners = new Set<Listener>();
@@ -28,23 +37,64 @@ export const onIncident = (fn: Listener) => { listeners.add(fn); return () => { 
 let ticker: ReturnType<typeof setInterval> | null = null;
 let stopLoc: (() => void) | null = null;
 let recorder: AudioRecorder | null = null;
-let chunkTimer: ReturnType<typeof setInterval> | null = null;
+let clips: ClipLoop | null = null;
+const stopClips = async () => { const l = clips; clips = null; await l?.stop(); };
 let siren: AudioPlayer | null = null;
 let netState: Network.NetworkState | null = null;
 let battery: number | null = null;
 let seenWatchIds = new Set<string>();
-
-/** The root component hands over its expo-audio recorder (expo-audio only exposes recorders as a hook). */
-export function registerRecorder(r: AudioRecorder | null) { recorder = r; }
-
-const CLIPS: Record<string, Record<string, number>> = {
-  'are-you-ok': { en: require('../../assets/voice/are-you-ok-en.m4a'), te: require('../../assets/voice/are-you-ok-te.m4a'), hi: require('../../assets/voice/are-you-ok-hi.m4a') },
-  'help-called': { en: require('../../assets/voice/help-called-en.m4a'), te: require('../../assets/voice/help-called-te.m4a'), hi: require('../../assets/voice/help-called-hi.m4a') },
-  'sending-location': { en: require('../../assets/voice/sending-location-en.m4a'), te: require('../../assets/voice/sending-location-te.m4a'), hi: require('../../assets/voice/sending-location-hi.m4a') },
-};
-export function playPrompt(prompt: keyof typeof CLIPS, lang: string) {
-  try { const p = createAudioPlayer(CLIPS[prompt][lang] ?? CLIPS[prompt].en); p.play(); setTimeout(() => p.remove(), 8000); } catch { /* no audio */ }
+let activeTiming: SosTimingTracker | null = null;
+let lastTimingReport: SosTimingReport | null = null;
+// one row per text: key "<incident>:<step>:<phone>". Kept in the encrypted state so a restart never texts twice.
+let lastSmsResults: SmsContactResult[] = [];
+const smsListeners = new Set<(rows: SmsContactResult[]) => void>();
+const notifySms = () => { for (const fn of smsListeners) fn([...lastSmsResults]); };
+function putSmsRows(rows: SmsContactResult[]) {
+  const keys = new Set(rows.map((r) => r.key));
+  lastSmsResults = [...lastSmsResults.filter((r) => !keys.has(r.key)), ...rows].slice(-80);
+  update(() => ({ smsLog: lastSmsResults }), { now: true });
+  notifySms();
 }
+export const onSmsResults = (fn: (rows: SmsContactResult[]) => void) => { smsListeners.add(fn); fn([...lastSmsResults]); return () => { smsListeners.delete(fn); }; };
+export const getLastTimingReport = (): SosTimingReport | null => lastTimingReport;
+export const getLastSmsResults = (): SmsContactResult[] => [...lastSmsResults];
+
+/** One-tap standalone siren (works offline, even without triggering full SOS). */
+export async function startSiren(): Promise<boolean> {
+  try {
+    await ensurePlayback();
+    if (!siren) {
+      siren = createAudioPlayer(require('../../assets/voice/siren.m4a'));
+      siren.loop = true;
+    }
+    siren.volume = 1;
+    siren.play();
+    activeTiming?.mark('siren');
+    return true;
+  } catch (e) {
+    log.warn('mother-sos', 'siren start failed', e);
+    return false;
+  }
+}
+
+export function stopSiren(): void {
+  try { siren?.pause(); } catch { /* ignore */ }
+}
+export const isSirenPlaying = (): boolean => Boolean(siren?.playing);
+
+// Speech-quality AAC in an .m4a on both systems: small (≈ 90 KB per 15 s) and playable in any browser. The Android
+// default for low quality is AMR in a .3gp, which the support team's browser could not play.
+const AAC = { extension: '.m4a', sampleRate: 22050, numberOfChannels: 1, bitRate: 48000, isMeteringEnabled: false };
+/** The engine owns its recorder. It used to belong to a screen component: when Android rebuilt the activity, the old
+ *  screen's clean-up took the new screen's recorder away and an SOS had no audio ("Recorder not ready"). */
+function ownRecorder(): AudioRecorder {
+  recorder ??= new AudioModule.AudioRecorder({ ...AAC, ...(Platform.OS === 'ios' ? RecordingPresets.LOW_QUALITY.ios : { outputFormat: 'mpeg4', audioEncoder: 'aac' }) } as ConstructorParameters<typeof AudioModule.AudioRecorder>[0]);
+  return recorder;
+}
+
+// Fixed voice lines (studio recordings bundled in the app) live in ../audio/prompts.
+export { playPrompt };
+registerMicUser(() => clips !== null); // evidence recording
 
 function networkKind(): agent.Network {
   const n = netState;
@@ -55,12 +105,18 @@ function networkKind(): agent.Network {
   return 'unknown';
 }
 
-export function envNow(s: AppState = getState()): agent.Env {
+/** practice: this one SOS is a rehearsal, so nothing is sent or called (the onboarding / SOS page drill) */
+export function envNow(s: AppState = getState(), practice = false): agent.Env {
+  const demo = s.settings.demo || practice;
   const w = watch.state();
   const infant = s.children.some((c) => Date.now() - new Date(c.dob).getTime() < 365 * 86400_000);
+  const tel = (() => { try { return smsNative?.status() ?? null; } catch { return null; } })();
+  // airplane mode only DELAYS automatic SMS: the texts wait on the phone and go out when the radio is back
+  const canAutoSms = Boolean(tel && (tel.smsCapable ?? tel.canSendSms) && !demo);
   return {
+    airplane: tel?.airplaneMode, cellular: tel?.cellular ?? (tel ? 'unknown' : undefined), wifiInternet: Boolean(tel?.wifi && tel?.internet),
     platform: Platform.OS === 'android' ? 'android' : 'ios', network: networkKind(), signalBars: netState?.isConnected ? 3 : 0, battery, backend: Boolean(s.settings.backendUrl || backendBase()),
-    demo: s.settings.demo, fastDemo: s.settings.fastDemo, demoPhone: s.settings.demoPhone, canAutoSms: false, canAutoCall: false, bleRelay: false,
+    demo, fastDemo: demo && (practice || s.settings.fastDemo), demoPhone: practice ? '' : s.settings.demoPhone, canAutoSms, canAutoCall: false, bleRelay: s.settings.relay && relayRunning(),
     watchReachable: Boolean(w.reachable), callTarget: s.settings.callTarget, siren: s.settings.siren, lang: s.profile.sosLang || s.settings.lang,
     pregnantOrInfant: s.medical.pregnant || infant,
   };
@@ -74,11 +130,22 @@ export async function trigger(source: agent.TriggerSource, opts: { silent?: bool
     dispatch({ type: 'TRIGGER', source, silent: opts.silent }, opts.origin ?? 'user');
     return cur.id;
   }
-  const fix = opts.fix ?? (await currentFix(3000));
-  const r = agent.createIncident({ id: uid('inc_'), at: Date.now(), source, silent: opts.silent, kind: opts.kind, env: envNow(s), contacts: s.contacts, profile: { name: s.profile.name || 'MOTHER001 user', medical: medicalLine(s.medical) }, fix });
+  // The incident starts NOW with whatever position is already known. GPS, permissions, the server and the AI can only
+  // improve it afterwards; none of them can delay it.
+  activeTiming = new SosTimingTracker(Date.now());
+  const timing = activeTiming;
+  const fix = opts.fix ?? cachedFix();
+  if (fix) timing.mark('location');
+  const r = agent.createIncident({ id: uid('inc_'), at: Date.now(), source, silent: opts.silent, kind: opts.kind, env: envNow(s, source === 'drill'), contacts: s.contacts, profile: { name: s.profile.name || 'MOTHER001 user', medical: medicalLine(s.medical) }, fix });
+  timing.mark('stateCreated');
   if (source === 'duress-pin') update(() => ({ duressLock: true }), { now: true });
   apply(r);
-  return r.incident.id;
+  lastTimingReport = timing.report();
+  // the position for the first text: what the phone already knows (milliseconds), then a fresh GPS fix
+  const id = r.incident.id;
+  const add = (f: Fix | null) => { const now = getState().incident; if (f && now?.id === id && ['countdown', 'active'].includes(now.phase)) { timing.mark('location'); dispatch({ type: 'LOCATION', fix: f }, 'sensor'); } };
+  if (!opts.fix) void (async () => { if (!fix) add(await lastKnownFix()); add(await currentFix(8000)); })();
+  return id;
 }
 
 export function startCheckin(question: string, onTimeout: agent.CheckIn['onTimeout'], reason: string, kind: agent.IncidentKind = 'safety', source: agent.TriggerSource = 'fall') {
@@ -103,6 +170,8 @@ function apply(r: agent.Reduced) {
   const sig = `${inc.id} ${inc.phase} silent=${inc.silent} displayCancelled=${inc.displayCancelled} steps=${Object.keys(inc.steps).length} source=${inc.source}`;
   if (sig !== lastLogged) { lastLogged = sig; log.trace('mother-sos', sig); }
   const done = ['resolved', 'cancelled', 'dismissed'].includes(inc.phase);
+  // Android: a foreground service keeps the countdown, location, recording and texts running with the screen off
+  if (done) guardRelease('sos'); else guardHold('sos', { silent: inc.silent, countdownUntil: inc.phase === 'countdown' ? inc.countdownEndsAt : null });
   update((s) => ({ incident: inc, history: done ? [inc, ...s.history.filter((h) => h.id !== inc.id)].slice(0, 50) : s.history, duressLock: done && inc.phase === 'resolved' ? false : s.duressLock }), { now: true });
   if (done) setTimeout(() => { if (getState().incident?.id === inc.id) update(() => ({ incident: null })); }, 2500);
   for (const e of r.effects) runEffect(e, inc).catch((err) => log.warn('mother-sos', `effect failed ${e.kind}`, err));
@@ -131,6 +200,9 @@ async function pollContacts(inc: agent.Incident) {
   for (const ev of await pollResponses(inc.id)) dispatch(ev, 'contact');
 }
 
+/** Realtime saw a contact answer: fetch answers now instead of waiting for the 15 s poll (the poll stays the source). */
+export function pollContactsNow() { const cur = getState().incident; if (cur) { lastPoll = 0; pollContacts(cur).catch(() => {}); } }
+
 function ensureTicker(inc: agent.Incident) {
   const live = ['countdown', 'checkin', 'active'].includes(inc.phase);
   if (live && !ticker) ticker = setInterval(() => { dispatch({ type: 'TICK' }, 'system'); const cur = getState().incident; if (cur) pollContacts(cur).catch(() => {}); }, 1000);
@@ -138,7 +210,7 @@ function ensureTicker(inc: agent.Incident) {
 }
 
 /* ───────── effects ───────── */
-const result = (stepId: string, ok: boolean, note: string, state?: agent.StepState, channel?: agent.Channel) => dispatch({ type: 'TOOL_RESULT', stepId, ok, note, state, channel }, 'system');
+const result = (stepId: string, ok: boolean, note: string, state?: agent.StepState, channel?: agent.Channel, smsFix?: Fix | null) => dispatch({ type: 'TOOL_RESULT', stepId, ok, note, state, channel, ...(smsFix !== undefined ? { smsFix } : {}) }, 'system');
 
 async function runEffect(e: agent.Effect, inc: agent.Incident) {
   switch (e.kind) {
@@ -167,19 +239,35 @@ function smsBody(inc: agent.Incident, extra?: string) {
   return [first, local, extra].filter(Boolean).join('\n');
 }
 
-async function runStep(step: agent.PlanStep, inc: agent.Incident) {
+/** She tapped the row of a step that needs her (call 112, WhatsApp, the SMS composer): run it now. */
+export function runTapped(stepId: string) {
+  const inc = getState().incident;
+  const step = inc?.plan.steps.find((x) => x.id === stepId);
+  if (inc && step) runStep(step, inc, true).catch((err) => log.warn('mother-sos', 'tapped step failed', err));
+}
+
+async function runStep(step: agent.PlanStep, inc: agent.Incident, tapped = false) {
   const a = step.args as Record<string, string | boolean | number | null>;
   switch (step.tool) {
     case 'share_location': {
       const fix = await currentFix(4000);
-      dispatch({ type: 'LOCATION', fix }, 'sensor');
+      if (fix) dispatch({ type: 'LOCATION', fix }, 'sensor');
       stopLoc?.();
       stopLoc = await watchFixes(Number(a.intervalMs) || 5000, (f) => dispatch({ type: 'LOCATION', fix: f }, 'sensor'));
-      return result(step.id, true, `${fix.demo ? 'Simulated position (demo)' : `±${fix.acc ?? '?'} m${fix.src === 'last' ? ' (last known)' : ''}`} · every ${Math.round((Number(a.intervalMs) || 5000) / 1000)} s`);
+      if (!fix) return result(step.id, false, 'No position yet: turn on Location and allow it for MOTHER:001', 'failed');
+      return result(step.id, true, `${fix.demo ? 'Simulated position' : `±${fix.acc ?? '?'} m${fix.src === 'last' ? ' (last known)' : ''}`} · every ${Math.round((Number(a.intervalMs) || 5000) / 1000)} s`);
     }
     case 'record_audio': return startRecording(step.id, inc.id);
     case 'open_sms_composer': {
-      if (a.simulated) return result(step.id, true, 'Demo: SMS simulated (set a test number in Settings to send a real one)', 'simulated', 'sms');
+      if (a.simulated) return result(step.id, true, 'Practice: no text is sent', 'simulated', 'sms');
+      // On Android with live SmsManager available, send directly without requiring a tap on the composer.
+      if (Platform.OS === 'android' && smsNative && !inc.demo) {
+        try {
+          if (smsNative.status().canSendSms) {
+            return await sendSms({ ...step, args: { ...step.args, all: true } }, inc);
+          }
+        } catch { /* fall through to composer */ }
+      }
       if (!(await SMS.isAvailableAsync())) {
         queueSms(String(a.to), smsBody(inc), inc.id);
         return result(step.id, false, 'SMS is not available on this device (simulator / no SIM) — queued', 'queued', 'sms');
@@ -189,19 +277,34 @@ async function runStep(step: agent.PlanStep, inc: agent.Incident) {
       // NOT a delivery receipt. Anything else stays a manual step so the sheet keeps the Send button.
       if (r.result === 'sent') return result(step.id, true, 'You tapped Send in Messages — delivery is not confirmed by iOS', 'done', 'sms');
       if (r.result === 'cancelled') return result(step.id, false, 'Composer closed without sending — tap to send again', 'manual', 'sms');
-      return result(step.id, true, 'Composer opened — iOS did not report whether it was sent', 'manual', 'sms');
+      return result(step.id, true, `Composer opened — ${Platform.OS === 'ios' ? 'iOS' : 'Android'} did not report whether it was sent`, 'manual', 'sms');
     }
     case 'open_whatsapp': {
-      if (a.simulated) return result(step.id, true, 'Demo: WhatsApp simulated', 'simulated', 'data');
+      if (a.simulated) return result(step.id, true, 'Practice: WhatsApp is not opened', 'simulated', 'data');
+      if (Platform.OS === 'android' && !tapped) return result(step.id, true, 'Tap to open the chat. WhatsApp does not let another app press Send.', 'manual', 'data');
       const url = `whatsapp://send?phone=${String(a.to).replace(/[^\d]/g, '')}&text=${encodeURIComponent(smsBody(inc))}`;
       if (await Linking.canOpenURL(url)) { await Linking.openURL(url); return result(step.id, true, 'Opened WhatsApp — tap send', 'manual', 'data'); }
       return result(step.id, false, 'WhatsApp is not installed', 'skipped');
     }
     case 'call': {
-      if (a.simulated) return result(step.id, true, `Demo: call to ${a.label} simulated — no real call`, 'simulated', 'call');
+      if (a.simulated) return result(step.id, true, `Practice: ${a.label} is not called`, 'simulated', 'call');
+      const os = Platform.OS === 'ios' ? 'iOS' : 'Android';
+      // No mobile network (airplane mode): the texts cannot go, so the phone's dialler is opened at once with the
+      // emergency number filled in; she presses Call (Android connects emergency calls in airplane mode, but never lets
+      // an app place them). Not for a silent SOS, which must not show anything, and only while the app is in front.
+      if (Platform.OS === 'android' && !tapped && a.emergencyDialler && !inc.silent && RNAppState.currentState === 'active') {
+        try {
+          await Linking.openURL(`tel:${String(a.to).replace(/[^\d+]/g, '')}`);
+          return result(step.id, true, `No mobile network: the dialler was opened with ${a.label}. Press Call; Android connects emergency calls in airplane mode.`, 'manual', 'call');
+        } catch { /* fall through to the tap */ }
+      }
+      // Android: opening the dialler by itself would cover the SOS screen and still not place the call
+      if (Platform.OS === 'android' && !tapped) return result(step.id, true, a.emergencyDialler ? `Tap to open the dialler with ${a.label}. Android's emergency dialler works in airplane mode; you press Call.` : `Tap to call ${a.label}. Android does not let an app call it by itself.`, 'manual', 'call');
       const url = `tel:${String(a.to).replace(/[^\d+]/g, '')}`;
-      if (await Linking.canOpenURL(url)) { await Linking.openURL(url); return result(step.id, true, `Call screen opened for ${a.label === a.to ? a.to : `${a.to} (instead of ${a.label})`} — iOS asks you to confirm`, 'manual', 'call'); }
-      return result(step.id, false, 'Calls are not available on this device (simulator) — retrying', 'failed', 'call');
+      try {
+        await Linking.openURL(url);
+        return result(step.id, true, `Call screen opened for ${a.label === a.to ? a.to : `${a.to} (instead of ${a.label})`} — ${os} asks you to confirm`, 'manual', 'call');
+      } catch { return result(step.id, false, 'This device cannot place calls', 'failed', 'call'); }
     }
     case 'notify_backend': {
       if (!backendBase()) return result(step.id, false, 'No server configured', 'skipped');
@@ -209,7 +312,7 @@ async function runStep(step: agent.PlanStep, inc: agent.Incident) {
       const waiting = getState().outbox.some((x) => x.key === `inc:${inc.id}`);
       return waiting
         ? result(step.id, false, 'Server not reachable — saved on the phone, retrying with backoff', 'queued', 'data')
-        : result(step.id, true, `Server has the SOS${getState().trackLinks[inc.id]?.length ? ' · live-tracking links ready' : ''}`, 'done', 'data');
+        : result(step.id, true, `Server has the SOS${getState().trackLinks[inc.id]?.some((l) => isPublicUrl(l.url)) ? ' · live-tracking links ready' : ''}`, 'done', 'data');
     }
     case 'notify_watch': {
       const r = await watch.send(statusMessage(inc));
@@ -218,20 +321,106 @@ async function runStep(step: agent.PlanStep, inc: agent.Incident) {
     case 'speak_prompt': playPrompt(String(a.prompt) as 'help-called', String(a.lang)); return result(step.id, true, 'Voice prompt played');
     case 'show_compass_to_help_point': {
       const fix = inc.trail.at(-1) ?? (await currentFix(2000));
-      const { item, dist } = nearest(fix, data.HELP_POINTS as never[], (p: { staffed24x7?: boolean; type?: string }) => Boolean(p.staffed24x7) && p.type !== 'relief');
-      const hp = item as unknown as { lat: number; lng: number; name: { en: string } } | null;
-      return result(step.id, Boolean(hp), hp ? `Nearest staffed help: ${hp.name.en}, ${formatDistance(dist)} ${compassPoint(bearing(fix, hp))} (offline compass on the SOS sheet)` : 'No staffed help point in the offline pack', hp ? 'done' : 'failed');
+      if (!fix) return result(step.id, false, 'No position yet, so no direction', 'failed');
+      const pick = (h: NearHelp) => h.places.find((p) => p.kind === 'hospital' || p.kind === 'police');
+      const p = pick(savedHelp(fix)) ?? pick(await nearbyHelp(fix));
+      return result(step.id, Boolean(p), p ? `Nearest help: ${p.name}, ${formatDistance(p.dist)} ${compassPoint(bearing(fix, p))}` : 'No hospital or police station saved for this area, and no internet to look one up', p ? 'done' : 'failed');
     }
     case 'siren': {
-      await setAudioModeAsync({ playsInSilentMode: true });
-      siren = createAudioPlayer(require('../../assets/voice/siren.m4a'));
-      siren.loop = true; siren.volume = 1; siren.play();
-      return result(step.id, true, 'Siren playing');
+      const ok = await startSiren();
+      lastTimingReport = activeTiming?.report() ?? lastTimingReport;
+      return result(step.id, ok, ok ? 'Siren playing' : 'Siren failed to start', ok ? 'done' : 'failed');
     }
-    case 'relay_ble':
-    case 'send_sms':
-      return result(step.id, false, step.tool === 'send_sms' ? 'Silent SMS needs the default-SMS-app role, which MOTHER:001 does not take' : 'Bluetooth relay is not built yet', 'skipped');
+    case 'relay_ble': {
+      // "queued", never "sent": nothing is known to reach anyone until a relay phone uploads it
+      const r = await relaySos({ id: inc.id, kind: inc.kind, silent: inc.silent, fix: inc.trail.at(-1) ?? null, battery });
+      return result(step.id, r.ok, r.note, r.ok ? 'queued' : 'skipped');
+    }
+    case 'send_sms': return sendSms(step, inc);
   }
+}
+
+const smsDetail = (r: SmsContactResult) => (r.status === 'delivered' ? `delivered to ${r.name}` : r.status === 'sent_to_carrier' ? `sent to ${r.name}` : r.status === 'queued' ? `sending to ${r.name}` : r.status === 'simulated' ? `simulated for ${r.name}` : `${r.name}: ${r.detail}`);
+/** Honest state of one SMS step from its per-contact rows. "Sent" = the phone's network took it; only a delivery report is "delivered". */
+export function smsStepState(rows: SmsContactResult[]): { ok: boolean; state: agent.StepState; note: string } {
+  const note = rows.map(smsDetail).join(' · ') || 'No valid phone number';
+  const has = (...st: SmsContactResult['status'][]) => rows.some((r) => st.includes(r.status));
+  if (!rows.length || has('failed', 'skipped')) return { ok: false, state: 'failed', note }; // retried for the failed ones only
+  if (has('queued')) return { ok: true, state: 'running', note };
+  if (has('simulated')) return { ok: true, state: 'simulated', note };
+  return { ok: true, state: 'done', note: rows.every((r) => r.status === 'delivered') ? note : `${note} (no delivery report yet)` };
+}
+
+/** Wait a moment for the first position; a text without a place is worth less, but it is never held back longer. */
+async function fixForSms(id: string, ms: number): Promise<Fix | null> {
+  const cur = () => { const i = getState().incident; return i?.id === id ? i.trail.at(-1) ?? null : null; };
+  const until = Date.now() + ms;
+  while (!cur() && Date.now() < until) await new Promise((r) => setTimeout(r, 100));
+  return cur();
+}
+
+/** Android: text her trusted contacts from this phone, in the background. Safe to call again: only people who were not
+ *  reached yet are texted, so a retry or a restart never sends the same alert twice. */
+async function sendSms(step: agent.PlanStep, inc: agent.Incident) {
+  const s = getState();
+  const a = step.args as { all?: boolean; to?: string; text?: string; update?: boolean; reminder?: boolean };
+  const list = s.contacts.map((c) => ({ id: c.id, name: c.name, phone: c.phone }));
+  const { valid, invalid } = selectEmergencyContacts(a.all || inc.demo ? list : list.filter((c) => c.phone === a.to), 10);
+  const keyOf = (phone: string) => `${inc.id}:${step.id}:${phone}`;
+  activeTiming?.mark('smsInitiated');
+  if (inc.demo) {
+    putSmsRows(valid.map((c) => ({ key: keyOf(c.phone), name: c.name, phone: c.phone, status: 'simulated' as const, detail: 'Practice: nothing is sent', attempts: 1, updatedAt: Date.now() })));
+    return result(step.id, true, `Practice: would text ${valid.length} contact(s)`, 'simulated');
+  }
+  if (!smsNative) return result(step.id, false, 'This phone cannot send SMS by itself; use the message button', 'skipped');
+  if (!valid.length) return result(step.id, false, invalid.length ? 'No trusted contact has a valid phone number' : 'No trusted contact saved', 'skipped', 'sms');
+  const before = new Map(lastSmsResults.map((r) => [r.key, r] as const));
+  const todo = valid.filter((c) => { const r = before.get(keyOf(c.phone)); return !r || r.status === 'failed' || r.status === 'skipped' || (r.status === 'queued' && (r.detail === WAITING_FOR_NETWORK || Date.now() - r.updatedAt > 90_000)); });
+  const tel = (() => { try { return smsNative.status(); } catch { return null; } })();
+  if (todo.length && tel && !tel.canSendSms && (tel.smsCapable ?? false)) {
+    // airplane mode / no mobile network: keep them queued on the phone — never "sent" — and send on the network's return
+    putSmsRows(todo.map((c) => ({ key: keyOf(c.phone), name: c.name, phone: c.phone, status: 'queued' as const, detail: WAITING_FOR_NETWORK, attempts: before.get(keyOf(c.phone))?.attempts ?? 0, updatedAt: Date.now() })));
+    watchForNetwork(inc.id, step.id);
+    return result(step.id, false, `${tel.airplaneMode ? 'Airplane mode is on' : 'No mobile network'} — ${todo.length} SMS queued, sent automatically when the network is back`, 'queued', 'sms');
+  }
+  let fix: Fix | null | undefined;
+  if (todo.length) {
+    fix = a.text ? undefined : inc.trail.at(-1) ?? (await fixForSms(inc.id, 2500));
+    const cur = getState().incident;
+    if (fix && cur?.id === inc.id) fix = cur.trail.at(-1) ?? fix;
+    const track = s.trackLinks[inc.id]?.[0]?.url;
+    const msg = a.text ?? buildPhase2SosSms(fix ? { lat: fix.lat, lng: fix.lng, accuracyM: fix.acc ?? null, timestamp: fix.t, stale: fix.src === 'last' || Date.now() - (fix.t ?? 0) > 120_000 } : null,
+      { name: s.profile.name, medical: inc.kind === 'medical', trackUrl: track && isPublicUrl(track) ? track : undefined, kind: a.update ? 'update' : a.reminder ? 'reminder' : 'first' })
+      // Cab Safety: an SOS during a ride she recorded carries the vehicle (first text only) and links the ride to it
+      + (!a.text && !a.update && !a.reminder ? linkRideToSos(inc.id) : '');
+    const res = await smsNative.sendBatch(inc.id, msg, todo.map((c) => ({ name: c.name, phone: c.phone, key: keyOf(c.phone) })), true);
+    // the phone can report "sent" before this list arrives; the older "queued" must not overwrite it
+    const newer = (key: string, at: number) => lastSmsResults.some((x) => x.key === key && (x.status === 'sent_to_carrier' || x.status === 'delivered' || x.status === 'failed') && x.updatedAt >= at);
+    putSmsRows(res.filter((r) => !(r.status === 'queued' && newer(r.key, r.at))).map((r) => ({ key: r.key, name: r.name, phone: r.phone, status: r.status, detail: r.detail, attempts: (before.get(r.key)?.attempts ?? 0) + 1, updatedAt: r.at })));
+  }
+  activeTiming?.mark('contactsUpdated');
+  lastTimingReport = activeTiming?.report() ?? lastTimingReport;
+  const st = smsStepState(lastSmsResults.filter((r) => r.key.startsWith(`${inc.id}:${step.id}:`)));
+  const bad = invalid.length ? ` · ${invalid.map((i) => `${i.contact.name}: invalid phone number`).join(' · ')}` : '';
+  return result(step.id, st.ok, st.note + bad, st.state, 'sms', fix);
+}
+
+const WAITING_FOR_NETWORK = 'Waiting for the mobile network (queued on this phone)';
+let netWatch: ReturnType<typeof setInterval> | null = null;
+/** While texts wait for the radio, look every 5 s (cheap, no permission): the moment SMS can go, send them. */
+function watchForNetwork(incidentId: string, stepId: string) {
+  if (netWatch) return;
+  netWatch = setInterval(() => {
+    const inc = getState().incident;
+    if (!inc || inc.id !== incidentId || inc.phase !== 'active') { clearInterval(netWatch!); netWatch = null; return; }
+    let ok = false;
+    try { ok = Boolean(smsNative?.status().canSendSms); } catch { /* */ }
+    if (!ok) return;
+    clearInterval(netWatch!); netWatch = null;
+    log.trace('mother-sos', 'mobile network back: sending queued SMS');
+    const step = inc.plan.steps.find((x) => x.id === stepId);
+    if (step) runStep(step, inc).catch((e) => log.warn('mother-sos', 'queued SMS send failed', e));
+  }, 5_000);
 }
 
 function queueSms(to: string, body: string, incidentId: string) {
@@ -240,32 +429,32 @@ function queueSms(to: string, body: string, incidentId: string) {
 
 /* ───────── evidence recording: 15 s chunks, SHA-256 + AES-GCM, kept in the vault ───────── */
 async function startRecording(stepId: string, incidentId: string) {
-  if (!recorder) return result(stepId, false, 'Recorder not ready', 'failed');
   const perm = await getRecordingPermissionsAsync().catch(() => null);
   if (perm && !perm.granted) return result(stepId, false, 'Microphone permission is off, so no audio evidence (turn it on in Settings)', 'skipped');
   try {
     await setAudioModeAsync({ allowsRecording: true, playsInSilentMode: true, shouldPlayInBackground: true });
-    await recorder.prepareToRecordAsync();
-    recorder.record();
-    let n = 0;
-    chunkTimer = setInterval(async () => {
-      if (!recorder) return;
-      await saveChunk(incidentId);
-      await recorder.prepareToRecordAsync();
-      recorder.record();
-      n++;
-      result(stepId, true, `${n} chunk${n === 1 ? '' : 's'} saved · SHA-256 hashed · encrypted`);
-    }, 15_000);
-    return result(stepId, true, 'Recording · first chunk in 15 s');
+    await clips?.stop();
+    const rec = ownRecorder();
+    const loop = await startClips({ prepare: () => rec.prepareToRecordAsync(), record: () => rec.record(), stop: () => rec.stop(), isRecording: () => rec.isRecording }, {
+      everyMs: 15_000,
+      save: () => saveChunk(incidentId),
+      onClip: (n) => {
+        const ev = evidenceStatus(incidentId);
+        if (getState().incident?.phase === 'active') result(stepId, true, `${n} clip${n === 1 ? '' : 's'} encrypted on this phone${ev.on ? ` · ${ev.sent} received by the support team` : ''}`);
+      },
+      onProblem: (e) => log.warn('mother-sos', 'audio clip', e),
+    });
+    clips = loop;
+    const now = getState().incident; // the PIN may have ended the SOS while the microphone was starting
+    if (!now || now.id !== incidentId || now.phase !== 'active') { void stopClips(); return; }
+    return result(stepId, true, 'Recording · first clip in 15 s');
   } catch (e) {
     return result(stepId, false, (log.warn('mother-sos', 'microphone', e), 'Microphone not available on this phone right now'), 'failed');
   }
 }
 
 async function saveChunk(incidentId: string) {
-  if (!recorder) return;
-  await recorder.stop();
-  const uri = recorder.uri;
+  const uri = recorder?.uri;
   if (!uri) return;
   try {
     const src = new File(uri);
@@ -277,12 +466,14 @@ async function saveChunk(incidentId: string) {
     out.write(ct);
     src.delete();
     const fix = getState().incident?.trail.at(-1);
-    update((s) => ({ vault: [{ id: uid('v_'), kind: 'recording', title: `SOS audio ${new Date().toLocaleTimeString('en-IN')}`, createdAt: Date.now(), sha256: sha, enc: { v: 1, iv, ct: '' }, file: out.uri, lat: fix?.lat, lng: fix?.lng, incidentId }, ...s.vault] }), { now: true });
+    const id = uid('v_');
+    update((s) => ({ vault: [{ id, kind: 'recording', title: `SOS audio ${new Date().toLocaleTimeString('en-IN')}`, createdAt: Date.now(), sha256: sha, enc: { v: 1, iv, ct: '' }, file: out.uri, lat: fix?.lat, lng: fix?.lng, incidentId }, ...s.vault] }), { now: true });
+    if (!getState().incident?.demo) void uploadEvidenceChunk({ id, incidentId, at: Date.now(), sha256: sha }).catch((e) => log.warn('mother-evidence', 'upload failed', e));
   } catch (e) { log.warn('mother-sos', 'chunk save failed', e); }
 }
 
 let evKey: Uint8Array | null = null;
-async function deviceKeyForEvidence(): Promise<Uint8Array> {
+export async function deviceKeyForEvidence(): Promise<Uint8Array> {
   if (evKey) return evKey;
   const SecureStore = await import('expo-secure-store');
   let k = await SecureStore.getItemAsync('mother.evidenceKey');
@@ -293,9 +484,7 @@ async function deviceKeyForEvidence(): Promise<Uint8Array> {
 
 function stopAll() {
   stopLoc?.(); stopLoc = null;
-  if (chunkTimer) { clearInterval(chunkTimer); chunkTimer = null; }
-  const id = getState().incident?.id;
-  if (recorder?.isRecording && id) saveChunk(id).catch(() => {});
+  void stopClips().catch((e) => log.warn('mother-sos', 'recorder stop', e)); // saves the clip in progress, then the microphone is off
   try { siren?.pause(); siren?.remove(); } catch { /* */ } siren = null;
 }
 
@@ -405,12 +594,13 @@ export async function startEngine() {
   started = true;
   try { netState = await Network.getNetworkStateAsync(); } catch { /* */ }
   if (backendBase()) { try { watchDeviceToken = await deviceToken(); } catch { /* Keychain not ready */ } }
+  if (getState().settings.relay) void startRelay().catch((e) => log.warn('relay', 'start failed', e)); // she switched it on earlier
   Network.addNetworkStateListener((n) => {
     const before = networkKind();
     netState = n;
     const after = networkKind();
     if (before !== after) dispatch({ type: 'ENV', env: { network: after, signalBars: n.isConnected ? 3 : 0 } }, 'system');
-    if (after !== 'none') flush().catch(() => {});
+    if (after !== 'none') (before !== after ? flushNow() : flush()).catch(() => {}).then(() => (before !== after ? flushEvidenceNow() : undefined)).catch(() => {});
   });
   // -1 means unknown (e.g. the simulator): treat it as unknown, not as an empty battery
   try { const b = await Battery.getBatteryLevelAsync(); battery = b >= 0 ? b : null; } catch { /* */ }
@@ -424,11 +614,26 @@ export async function startEngine() {
   for (const m of watch.drain()) handleWatchMessage(m);
   watch.onMessage((m) => handleWatchMessage(m));
   watch.onState(() => pushWatchContext());
+  lastSmsResults = getState().smsLog ?? [];
+  smsNative?.onStatus((ev) => {
+    if (ev.key.startsWith('ride_')) return; // Cab Safety texts (src/ride/rides.ts) are tracked on the ride
+    const old = lastSmsResults.find((r) => r.key === ev.key);
+    if (old?.status === 'delivered' && ev.status !== 'delivered') return; // receipts can arrive out of order
+    putSmsRows([{ key: ev.key, name: ev.name || old?.name || '', phone: ev.phone, status: ev.status, detail: ev.detail, attempts: old?.attempts ?? 1, updatedAt: ev.at }]);
+    const [incidentId, stepId] = ev.key.split(':');
+    log.trace('mother-sms', `${incidentId} ${stepId} ${ev.status}`); // no name, number or text
+    const cur = getState().incident;
+    if (!cur || cur.id !== incidentId || !cur.steps[stepId]) return;
+    const st = smsStepState(lastSmsResults.filter((r) => r.key.startsWith(`${incidentId}:${stepId}:`)));
+    if (cur.steps[stepId].state !== st.state || cur.steps[stepId].note !== st.note) result(stepId, st.ok, st.note, st.state, 'sms');
+  });
   pushWatchContext();
   const inc = getState().incident;
   if (inc && ['countdown', 'checkin', 'active'].includes(inc.phase)) dispatch({ type: 'RESUME' }, 'system');
-  RNAppState.addEventListener('change', (st) => { if (st === 'active') { for (const m of watch.drain()) handleWatchMessage(m); flush().catch(() => {}); } });
+  RNAppState.addEventListener('change', (st) => { if (st === 'active') { for (const m of watch.drain()) handleWatchMessage(m); flush().catch(() => {}); flushEvidence().catch(() => {}); } });
   flush().catch(() => {});
+  setEvidenceKeySource(deviceKeyForEvidence);
+  flushEvidence().catch(() => {});
 }
 
 /** Battery ≤ 5 %: tell contacts where she was (iOS: a notification to tap, or the server when configured). */
@@ -436,10 +641,11 @@ async function lastGasp() {
   const s = getState();
   if (!s.contacts.length) return;
   const fix = await currentFix(3000);
-  const body = buildSosSms({ name: s.profile.name, fix, battery, demo: s.settings.demo }).replace(/^(\[DEMO\] )?SOS/, '$1Battery 5%');
-  // an active SOS is already mirrored to the server by the outbox; a last-gasp alone stays a local notification
+  // an active SOS is already mirrored to the server by the outbox
   const cur = getState().incident;
   if (cur && cur.phase === 'active') queueIncident(cur, { battery, network: networkKind() }).catch(() => {});
+  if (!fix) return; // no position: there is nothing useful to send
+  const body = buildSosSms({ name: s.profile.name, fix, battery, demo: s.settings.demo }).replace(/^(\[DEMO\] )?SOS/, '$1Battery 5%');
   await Notifications.scheduleNotificationAsync({ content: { title: 'MOTHER:001 · battery 5%', body: 'Tap to send your last location to your trusted contacts.', data: { lastGasp: body } }, trigger: null });
 }
 

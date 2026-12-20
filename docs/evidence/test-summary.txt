@@ -1,0 +1,35 @@
+npm run test:phase2  (2026-12-20 11:52)
+=== R1.2 Voice SOS Keyword Evaluation (Transcript Pipeline) ===
+Positive: 23/24 (95.8%) [target >= 85%]
+  te: 10/10 (100%)
+  hi: 9/10 (90%)
+  en: 4/4 (100%)
+False triggers: 0/15 (0/hr) [target <= 1/hr]
+Latency median: 0.016 ms, p95: 0.335 ms
+Passed: 20/20 (target >= 18/20)
+In-scope accuracy: 17/20 (85%) [target >= 85%]
+SOS workflow init : median=0.004ms p95=0.031ms max=0.479ms (target < 5000ms)
+Voice phrase match: median=0.002ms p95=0.009ms
+Danger-sign check : median=0.002ms p95=0.012ms
+Rights Q&A match  : median=0.367ms p95=0.496ms
+
+Test suites (one command: npm test):
+  Test Files  45 passed (45)
+  Tests  680 passed (680)
+  Test Files  4 passed (4)
+  Tests  22 passed (22)
+  Test Files  2 passed (2)
+  Tests  21 passed (21)
+  Test Files  11 passed (11)
+  Tests  54 passed (54)
+  # 236 passed, 0 failed (7.1 s)
+  Test Files  8 passed (8)
+  Tests  60 passed (60)
+EXIT 0
+
+npm run test:coverage (packages/core, v8):
+-------------------|---------|----------|---------|---------|-------------------
+File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-------------------|---------|----------|---------|---------|-------------------
+All files          |   96.97 |    85.05 |   90.58 |   96.97 |
+EXIT 0

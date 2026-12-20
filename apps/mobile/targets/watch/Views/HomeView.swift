@@ -16,9 +16,9 @@ struct HomeView: View {
         ReadinessRing(value: model.context.readiness).frame(width: 30, height: 30)
         Spacer()
         VStack(alignment: .trailing, spacing: 0) {
-          Text(model.sos?.phase == "active" ? model.t("sosActive") : model.t("protected"))
+          Text(model.sosVisiblyActive ? model.t("sosActive") : model.t("protected"))
             .font(.system(size: 15, weight: .semibold, design: .rounded))
-            .foregroundStyle(model.sos?.phase == "active" ? Theme.accent : .white)
+            .foregroundStyle(model.sosVisiblyActive ? Theme.accent : .white)
           Text(model.phoneReachable ? model.t("phoneConnected") : model.t("phoneUnreachable"))
             .font(.system(size: 11, weight: .medium)).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.7)
         }

@@ -443,9 +443,23 @@ verify_jwt = false
 [functions.contact-ack]
 verify_jwt = false
 
+# Bluetooth relay inbox: anyone may post; a packet counts only with the origin device's registered signature.
+[functions.relay-inbox]
+verify_jwt = false
+
+# SOS audio: the phone sends its device credential; a responder sends a staff sign-in. Both are checked in the function.
+[functions.evidence]
+verify_jwt = false
+
 [functions.maps]
 # public like sos/track: rate limited per IP; the Mappls key stays in the function
 verify_jwt = false
+
+[functions.sms-status]
+verify_jwt = false  # Twilio signs with X-Twilio-Signature instead
+
+[functions.whatsapp-webhook]
+verify_jwt = false  # Meta signs with X-Hub-Signature-256 instead
 
 [functions.publish-pack]
 verify_jwt = true

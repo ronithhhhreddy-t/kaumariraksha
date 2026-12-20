@@ -1,24 +1,21 @@
 // Safe Map: heatmap + help points + "Am I safe here?", report an incident, trips & cab watch, safer route,
 // 24×7 safe spaces, cyclone & flood mode, lost-child QR and the finder page.
-import QRCode from 'qrcode';
-import { html, icon, raw, mount, on, toast, haptic, openSheet, clock, ago, seg, fmtDist, fmtTime, downloadBlob, shareOrCopy, esc, dataUrlToBlob } from '../core/ui.js';
+import { html, icon, mount, on, toast, haptic, clock, ago, seg, fmtDist, fmtTime, shareOrCopy, esc } from '../core/ui.js';
 import { t, L, lang, speechLang } from '../core/i18n.js';
 import * as store from '../core/store.js';
-import { settings, setSetting, isDemo, waHref } from '../core/settings.js';
+import { settings, isDemo, waHref } from '../core/settings.js';
 import * as alerts from '../core/alerts.js';
 import { askCheckin, startCheckins, stopCheckins, checkinState, onCheckin } from '../core/emergency-ui.js';
-import { pageHead, ticks, empty, avatar } from '../components/widgets.js';
-import { HELP_POINTS, HP_TYPES, PLACES } from '../data/help-points.js';
+import { pageHead, ticks, empty } from '../components/widgets.js';
+import { HP_TYPES, PLACES } from '../data/help-points.js';
 import { CATEGORIES } from '../data/demo-reports.js';
-import { reportWeight, nightFactor } from '../ai/safety-score.js';
+import { reportWeight } from '../ai/safety-score.js';
 import { allReports, helpPoints, scoreHere } from '../core/reports.js';
 import { cleanPlate, isValidPlate } from '../ai/text.js';
 import * as loc from '../core/location.js';
 import { config } from '../config.js';
 import { listen, canListen } from '../core/voice.js';
-import { token as randToken } from '../core/crypto.js';
 import { post, n8nEnabled } from '../core/n8n.js';
-import { dial } from './shield-b.js';
 import { assessRoute, formatDuration, trafficLabel, mapsFailureText } from '@mother/core';
 import { createMap, webRoute, webSearch, webCaps, googleWebConfigured } from '../core/maps.js';
 
@@ -531,123 +528,5 @@ export const safeSpaces = {
       on(el, 'click', '[data-approve]', (e, b) => { store.patch('safeSpaces', b.dataset.approve, { approved: true }); draw(); }),
     ];
     return () => { mapObj?.remove(); offs.forEach((f) => f()); };
-  },
-};
-
-/* ═════════════════════════ Cyclone & flood ═════════════════════════ */
-const KIT = ['Aadhaar, MCP card and bank papers in a plastic bag', 'Medicines for 3 days, ORS and sanitary pads', 'Torch, power bank and a charged phone', 'Drinking water and dry food', 'Baby supplies: clothes, cloth nappies, feeding cup'];
-export const disaster = {
-  render(el, { route: rt }) {
-    const draw = () => {
-      const alert = store.get('disasterAlert') || (isDemo() ? { level: 'Watch', title: 'Deep depression over the Bay of Bengal', text: 'Demo bulletin: heavy rain and strong winds possible along the north coastal districts in the next 48 hours. Follow official IMD / APSDMA advisories.', source: 'Demo — not a real bulletin', at: Date.now() - 3600_000, demo: true } : null);
-      const here = loc.current();
-      const shelters = HELP_POINTS.filter((p) => p.type === 'relief').map((p) => ({ p, d: loc.haversine(here, p) })).sort((a, b) => a.d - b.d);
-      const consent = settings().priorityConsent;
-      const kit = store.get('kit') || {};
-      const kids = store.list('children');
-      mount(el, html`<div class="page">
-        ${pageHead(rt)}
-        ${alert ? html`<section class="card grad g-sky roomy" style="display:grid;gap:10px">
-          <div class="row between"><span class="badge light">${icon('cloud-lightning')} ${alert.level}</span>${alert.demo ? html`<span class="tag tag-demo">${t('demoTag')}</span>` : ''}</div>
-          <div class="h2" style="color:#fff">${alert.title}</div><p style="opacity:.8">${alert.text}</p><p class="xs" style="opacity:.6">${alert.source} · ${ago(alert.at)}</p>
-        </section>` : html`<section class="card soft"><div class="row"><span class="tile ok">${icon('sun')}</span><b>No active cyclone or flood alert.</b></div></section>`}
-        <div class="grid g-hero-3">
-          <section class="card"><div class="card-head"><h2 class="card-title">${icon('life-buoy')} Relief shelters</h2><span class="tag tag-demo">Unverified</span></div>
-            <div class="list">${shelters.map(({ p, d }) => html`<div class="lrow"><span class="tile">${icon('life-buoy')}</span><span class="grow"><b>${L(p.name)}</b><span>${p.hours} · ${fmtDist(d)}</span></span></div>`)}</div></section>
-          <section class="card"><div class="card-head"><h2 class="card-title">${icon('baby')} Priority list</h2></div>
-            <p class="small ink2">Pregnant women and newborns registered in the Mother tab can be flagged “priority” for evacuation — only if you agree.</p>
-            <label class="lrow mt-3"><span class="grow"><b>Share my priority status with relief officials</b><span>${kids.length ? `${kids.length} child profile(s)` : 'No child profile yet'}</span></span><span class="switch ok"><input type="checkbox" data-consent ${consent ? 'checked' : ''}><span class="track"></span><span class="knob"></span></span></label>
-            ${consent ? html`<div class="lrow mt-2">${avatar(settings().name, { size: 'sm' })}<span class="grow"><b>${settings().name}</b><span>Mother${kids.length ? ` · ${kids.map((k) => k.name).join(', ')}` : ''} · consented</span></span><span class="badge ok">Priority</span></div>` : ''}</section>
-          <section class="card"><div class="card-head"><h2 class="card-title">${icon('backpack')} Go-bag</h2><span class="chip">${Object.values(kit).filter(Boolean).length}/${KIT.length}</span></div>
-            <div class="stack-sm">${KIT.map((k, i) => html`<label class="check"><input type="checkbox" data-kit="${i}" ${kit[i] ? 'checked' : ''}><span class="box">${icon('check')}</span><span class="grow small">${k}</span></label>`)}</div></section>
-        </div>
-        ${isDemo() ? html`<section class="card"><div class="card-head"><h2 class="card-title">${icon('megaphone')} Post a bulletin (admin demo)</h2></div>
-          <form class="form-row" data-bulletin><select class="select" name="level"><option>Watch</option><option>Warning</option><option>Evacuate</option></select><input class="input" name="title" placeholder="Title" required maxlength="80"><input class="input" name="text" placeholder="Details" maxlength="240"><button class="btn">${icon('send')} Post</button></form>
-          <p class="hint mt-2">Production: entered from official IMD / APSDMA bulletins by an admin, or read from an official feed.</p></section>` : ''}
-      </div>`);
-    };
-    draw();
-    const offs = [
-      on(el, 'change', '[data-consent]', (e, i) => { setSetting('priorityConsent', i.checked); draw(); }),
-      on(el, 'change', '[data-kit]', (e, i) => store.update('kit', (k) => ({ ...k, [i.dataset.kit]: i.checked }), {})),
-      on(el, 'submit', '[data-bulletin]', (e, f) => { e.preventDefault(); store.set('disasterAlert', { level: f.level.value, title: f.title.value.trim(), text: f.text.value.trim(), source: 'Admin (demo)', at: Date.now(), demo: true }); toast('Bulletin posted', 'ok'); draw(); }),
-    ];
-    return () => offs.forEach((f) => f());
-  },
-};
-
-/* ═════════════════════════ Lost-child QR ═════════════════════════ */
-export const childQr = {
-  async render(el, { route: rt }) {
-    const kids = store.list('children');
-    let kidId = kids[0]?.id;
-    const draw = async () => {
-      const tag = store.list('childQr').find((q) => q.childId === kidId);
-      const url = tag ? `${location.origin}${location.pathname}#/found/${tag.token}` : '';
-      const qr = tag ? await QRCode.toDataURL(url, { margin: 1, width: 480, color: { dark: '#111114', light: '#ffffff' } }) : null;
-      const scans = tag ? store.list('qrScans').filter((s) => s.token === tag.token) : [];
-      mount(el, html`<div class="page">
-        ${pageHead(rt)}
-        ${!kids.length ? html`<section class="card">${empty('baby', 'Add a child first', 'Create a child profile in the Mother tab.', html`<a class="btn mt-2" href="#/mother">Open Mother</a>`)}</section>` : html`
-        <div class="pills rise">${kids.map((k) => html`<button class="pill ${k.id === kidId ? 'on' : ''}" data-kid="${k.id}">${avatar(k.name, { size: 'xs' })} ${k.name}</button>`)}</div>
-        <div class="grid g-hero">
-          <section class="card grad g-peach roomy" style="display:grid;gap:18px;justify-items:center;text-align:center">
-            ${qr ? html`<div class="qr"><img src="${qr}" alt="BalaSuraksha QR tag"></div><div class="small" style="opacity:.85">Stick this on the school bag or ID card</div>
-              <div class="row wrap" style="justify-content:center"><button class="btn btn-white" data-dl>${icon('download')} Save image</button><a class="btn btn-glass" href="#/found/${tag.token}">${icon('scan')} Test the finder page</a><button class="btn btn-glass" data-renew>${icon('rotate-ccw')} New code</button></div>`
-              : html`<div class="big" style="font-size:3rem">QR</div><p>Make a tag. It contains only a random code — no name, address or phone.</p><button class="btn btn-white btn-lg" data-make>${icon('qr-code')} Make QR tag</button>`}
-          </section>
-          <section class="card">
-            <div class="card-head"><h2 class="card-title">${icon('scan')} Scan history</h2><span class="badge ink">${scans.length}</span></div>
-            ${scans.length ? html`<div class="list">${scans.map((s) => html`<div class="lrow"><span class="tile accent">${icon('map-pin')}</span><span class="grow"><b>Scanned ${ago(s.at)}</b><span>${s.lat ? loc.fmtCoord(s) : 'Location not shared'}${s.note ? ` · “${s.note}”` : ''}</span></span>${s.lat ? html`<a class="btn btn-sm" href="${loc.mapsLink(s)}" target="_blank" rel="noopener">Map</a>` : ''}</div>`)}</div>` : html`<p class="small muted">When someone scans the tag and presses “Notify parent”, the scan and its location appear here and you get an alert.</p>`}
-            <p class="hint mt-3">Production: the finder page saves the scan to the server, which sends you a push / SMS with the location.</p>
-          </section>
-        </div>`}
-      </div>`);
-    };
-    await draw();
-    const offS = store.subscribe('qrScans', () => draw());
-    const offs = [
-      on(el, 'click', '[data-kid]', (e, b) => { kidId = b.dataset.kid; draw(); }),
-      on(el, 'click', '[data-make]', () => { store.add('childQr', { childId: kidId, token: randToken(12) }); draw(); }),
-      on(el, 'click', '[data-renew]', () => { store.set('childQr', store.list('childQr').filter((q) => q.childId !== kidId)); store.add('childQr', { childId: kidId, token: randToken(12) }); toast('Old tag no longer works', 'info'); draw(); }),
-      on(el, 'click', '[data-dl]', () => { const img = el.querySelector('.qr img'); downloadBlob(dataUrlToBlob(img.src), 'balasuraksha-tag.png'); }),
-    ];
-    return () => { offS(); offs.forEach((f) => f()); };
-  },
-};
-
-/* ═════════════════════════ Finder page (opened by scanning the QR) ═════════════════════════ */
-export const found = {
-  render(el, { params }) {
-    const tok = String(params.token || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40);
-    let done = false;
-    const draw = () => mount(el, html`<div style="min-height:100dvh;padding:24px 16px;display:grid;place-items:center;background:var(--g-peach)">
-      <section class="card roomy" style="max-width:520px;width:100%;display:grid;gap:16px">
-        <span class="tile lg warn">${icon(done ? 'circle-check' : 'hand-heart')}</span>
-        <h1 class="h2">${done ? 'Thank you. The parent has been notified.' : 'You found a child who may be lost.'}</h1>
-        ${done ? html`<p class="ink2">Please stay with the child in a safe, public place until the parent or police arrive.</p>` : html`
-          <ol class="stack-sm small ink2" style="padding-left:18px;list-style:decimal"><li>Stay with the child in a safe, public place.</li><li>Press the button to send your location to the parent.</li><li>If no one comes, call Childline 1098 or 112.</li></ol>
-          <label class="field"><span>Message for the parent (optional)</span><input class="input" data-note maxlength="140" placeholder="We are at the bus stop near the temple"></label>
-          <button class="btn btn-accent btn-lg btn-block" data-notify>${icon('send')} Share my location & notify parent</button>`}
-        <div class="grid g-2"><button class="btn btn-ghost" data-call="1098">${icon('phone-call')} Call 1098</button><button class="btn btn-ghost" data-call="112">${icon('siren')} Call 112</button></div>
-        <p class="xs muted">MOTHER:001 · BalaSuraksha. This page does not show the child's personal details.</p>
-      </section>
-    </div>`);
-    draw();
-    const offs = [
-      on(el, 'click', '[data-notify]', async () => {
-        const note = el.querySelector('[data-note]')?.value.trim().slice(0, 140) || '';
-        let fix = null;
-        if ('geolocation' in navigator) {
-          fix = await new Promise((res) => navigator.geolocation.getCurrentPosition((p) => res({ lat: p.coords.latitude, lng: p.coords.longitude }), () => res(null), { timeout: 8000 }));
-        }
-        store.add('qrScans', { token: tok, at: Date.now(), lat: fix?.lat, lng: fix?.lng, note });
-        if (n8nEnabled()) post('qr_scan', { token: tok, location: fix, note });
-        done = true;
-        draw();
-      }),
-      on(el, 'click', '[data-call]', (e, b) => dial(b.dataset.call)),
-    ];
-    return () => offs.forEach((f) => f());
   },
 };

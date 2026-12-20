@@ -8,6 +8,7 @@ import { Page, Line, Pill, Divider, Note, AskSakhi } from '../../../src/nav/kit'
 import { useStore } from '../../../src/state/store';
 import { flush, syncIndicator } from '../../../src/platform/sync';
 import { useT } from '../../../src/theme';
+import { LanguageOfflineCard } from '../../../src/ui/language-offline-card';
 
 export default function OfflineSafety() {
   const router = useRouter();
@@ -19,7 +20,7 @@ export default function OfflineSafety() {
   const online = Boolean(net?.isConnected && net.isInternetReachable !== false);
   const sync = syncIndicator(online);
   const works = [
-    ['hand.tap.fill', tr('Hold-to-SOS and the SMS composer', 'SOS, SMS', 'SOS और SMS')],
+    ['hand.tap.fill', tr('SOS and its SMS messages', 'SOS, SMS', 'SOS और SMS')],
     ['location.fill', tr('GPS location (no data needed)', 'GPS (డేటా అవసరం లేదు)', 'GPS (डेटा नहीं चाहिए)')],
     ['sparkles', tr('Sakhi — fully on this phone', 'సఖి — ఫోన్‌లోనే', 'सखी — फ़ोन पर ही')],
     ['phone.fill', tr('Helplines and emergency steps', 'హెల్ప్‌లైన్లు', 'हेल्पलाइन')],
@@ -35,6 +36,7 @@ export default function OfflineSafety() {
         <Line icon="arrow.triangle.2.circlepath" title={tr('Incidents waiting for the server', 'సర్వర్ కోసం వేచి ఉన్నవి', 'सर्वर के लिए रुके')} sub={sync.text} right={<Pill tone={s.outbox ? 'warn' : sync.level === 'off' ? 'muted' : 'ok'} text={String(s.outbox)} />} />
         {s.outbox && online ? <Button small kind="soft" title={busy ? '…' : tr('Send now', 'ఇప్పుడే పంపు', 'अभी भेजें')} onPress={async () => { setBusy(true); await flush(); setBusy(false); }} /> : null}
       </Card>
+      <LanguageOfflineCard />
       <Card>
         <T w="bold">{tr('Works with no network', 'నెట్‌వర్క్ లేకున్నా పనిచేసేవి', 'बिना नेटवर्क चलते हैं')}</T>
         {works.map(([icon, t]) => <Line key={t} icon={icon} title={t} right={<Pill tone="ok" text="✓" />} />)}

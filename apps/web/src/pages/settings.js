@@ -35,6 +35,7 @@ export const profile = {
             <label class="field"><span>Name (used in alerts)</span><input class="input" data-set="name" value="${s.name}" maxlength="40"></label>
             <div class="field"><span class="label">Language · భాష · भाषा</span>${seg('lang', LANGS.map((l) => [l.code, l.name]), lang(), { block: true })}</div>
             <div class="field"><span class="label">Theme</span>${seg('theme', [['light', t('lightTheme')], ['dark', t('darkTheme')], ['auto', 'Auto']], s.theme, { block: true })}</div>
+            <div class="field"><span class="label">${L({ en: 'Text size', te: 'అక్షర పరిమాణం', hi: 'अक्षर आकार' })}</span>${seg('textScale', [['normal', 'A'], ['large', 'A+'], ['xlarge', 'A++']], s.textScale || 'normal', { block: true })}</div>
             <label class="lrow"><span class="tile">${icon('vibrate')}</span><span class="grow"><b>Vibration feedback</b></span><span class="switch"><input type="checkbox" data-hap ${s.haptics !== false ? 'checked' : ''}><span class="track"></span><span class="knob"></span></span></label>
             <div class="lrow"><span class="tile">${icon('house')}</span><span class="grow"><b>Home location</b><span>${s.home?.label || loc.fmtCoord(s.home)} · used for “Reached home safely”</span></span><button class="btn btn-sm btn-ghost" data-home>Use current</button></div>
           </section>
@@ -75,6 +76,7 @@ export const profile = {
     el.addEventListener('segchange', (e) => {
       if (e.detail.name === 'lang') setLang(e.detail.value);
       if (e.detail.name === 'theme') { setSetting('theme', e.detail.value); applyTheme(e.detail.value); renderChrome(); }
+      if (e.detail.name === 'textScale') { setSetting('textScale', e.detail.value); document.documentElement.dataset.textScale = e.detail.value; }
     });
     return () => { clearTimeout(tmr); offs.forEach((f) => f()); };
   },
@@ -282,9 +284,8 @@ const SCRIPT = [
   ['False-alarm filter', '#/shield/safe-mode', 'TV scream → ignored; scream + shake at night → countdown'],
   ['Safe Map + score', '#/map', 'Switch time to 10 pm, tap the map, start check-ins'],
   ['Zero-signal mode', '#/shield/offline', 'Simulate no signal, compass, queued SMS, relay'],
-  ['Mother tab', '#/mother/danger-signs', 'Tick “Baby not feeding” → 108'],
-  ['Vaccines', '#/mother/vaccines', 'Timeline, ring calendar, mark given'],
-  ['Scheme finder', '#/yojana', 'Answer the cards → eligible schemes'],
+  ['Phone Privacy Check', '#/private/privacy-check', 'Answer the guided checks → advice'],
+  ['Hidden Camera Check', '#/private/camera-check', 'Tick the places, try the torch glint method'],
   ['Scam checker', '#/sakhi/scam', 'Try the “digital arrest” example'],
   ['Calculator disguise', '#/calc', 'Type 1234 then = (demo PINs)'],
   ['Hold-to-SOS', '#/shield/sos', 'Hold 3 s → all five actions tick'],
@@ -362,7 +363,8 @@ export const about = {
             <li>Legal answers cite their source and are not legal advice — NALSA 15100.</li>
             <li>Help points, schemes and helplines carry a source and need re-verification before launch.</li>
             <li>No personal details in lost-child QR codes. Demo data is always labelled.</li>
-          </ul></section>
+          </ul>
+          <div class="row wrap mt-3"><a class="btn btn-soft" href="#/welcome">${icon('rotate-ccw')} Replay onboarding</a></div></section>
       </div>
       ${GROUPS.filter((g) => g.id !== 'home').map((g) => html`<section class="card">
         <div class="card-head"><h2 class="card-title">${icon(g.icon)} ${L(g.title)}</h2></div>

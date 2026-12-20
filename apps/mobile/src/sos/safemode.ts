@@ -2,16 +2,22 @@
 //   native frames (Apple sound classifier + our MotherKWS model + speaker-likeness) → core.evaluate()
 //   on-device transcript → detectVoiceSos (SOS words in te / hi / en, or the code word ≥ 80 %)
 //   accelerometer → shake (3 × > 2.5 g in 1.5 s), fall (free fall → impact → 30 s still)
-// The engine then runs the 10 s countdown. iOS limit: listening needs the app open or an active audio session.
+// The engine then runs the countdown (5 s for anything heard, 10 s for motion). On Android a visible foreground service
+// keeps it listening with the screen off; on iPhone listening needs the app open or an active audio session.
 import { Accelerometer } from 'expo-sensors';
-import { detectVoiceSos, isNight, sound, type SoundFrame, type SoundEvent } from '@mother/core';
-import { listener } from '../../modules/mother-native';
+import { understandHeard, understandTeluguPair, matchSosPhrase, VoiceSosGate, isNight, sound, type SoundFrame, type SoundEvent } from '@mother/core';
+import { requestRecordingPermissionsAsync } from 'expo-audio';
+import { listener, voiceSosNative } from '../../modules/mother-native';
+import { helpWordGrammar } from './listening';
 import { getState } from '../state/store';
 import { trigger, startCheckin } from './engine';
+import { guardHold, guardRelease } from './guard';
 import { log } from '../platform/log';
+import { registerMicUser } from '../audio/prompts';
 
 type Live = { explanation?: sound.Explanation | null; running: boolean; frame: (SoundFrame & { classes?: Record<string, number>; keyword?: string | null; keywordConf?: number }) | null; transcript: string; decision: string; reasons: string[]; error: string | null; kws: boolean; speech: boolean; onDevice: boolean };
 let live: Live = { running: false, frame: null, transcript: '', decision: 'ignore', reasons: [], error: null, kws: false, speech: false, onDevice: false };
+registerMicUser(() => live.running);
 const subs = new Set<(l: Live) => void>();
 const emit = () => subs.forEach((f) => f(live));
 export const onSafeMode = (fn: (l: Live) => void) => { subs.add(fn); fn(live); return () => { subs.delete(fn); }; };
@@ -22,16 +28,51 @@ let events: SoundEvent[] = [];
 let cooldownUntil = 0;
 let peakG = 1;
 let subsNative: { remove(): void }[] = [];
+const voiceGate = new VoiceSosGate(10_000);
 
 const LOCALE: Record<string, string> = { te: 'te-IN', hi: 'hi-IN', en: 'en-IN' };
 
 export async function startSafeMode() {
   if (live.running) return live;
   if (!listener.available) {
-    // Android (and Expo Go): the sound models are iPhone native code (SoundAnalysis + MotherKWS). Shake / fall
-    // detection uses the shared accelerometer path, so that part still runs, and the screen says exactly that.
+    // Android: use native SpeechRecognizer (EXTRA_PREFER_OFFLINE=true) via voiceSosNative + shared motion detectors.
     startMotion();
-    live = { ...live, running: true, kws: false, speech: false, onDevice: false, error: null }; // the screen explains the Android limit
+    if (voiceSosNative) {
+      const perm = await requestRecordingPermissionsAsync().catch(() => ({ granted: false }));
+      if (!perm.granted) {
+        live = { ...live, running: true, kws: false, speech: false, onDevice: false, error: 'Microphone permission is off — motion detection still runs.' };
+        emit();
+        return live;
+      }
+      const lang = getState().settings.lang;
+      const loc = LOCALE[lang] ?? 'te-IN';
+      subsNative.push(
+        voiceSosNative.onTranscript((t) => { if (t.engine === 'vosk-te') { if (t.final) onTranscript(t.free || t.text, t.text); } else onTranscript(t.text); }),
+        voiceSosNative.onState((st) => {
+          live = {
+            ...live,
+            running: st.running || Boolean(accelSub),
+            speech: st.listening,
+            onDevice: st.onDevice,
+            error: st.error ? `Voice SOS: ${st.error}` : null,
+          };
+          emit();
+        }),
+      );
+      guardHold('safe-mode');
+      const started = await voiceSosNative.start(loc, helpWordGrammar());
+      live = {
+        ...live,
+        running: true,
+        kws: started.running,
+        speech: started.running,
+        onDevice: Boolean(started.onDevice),
+        error: started.error ? `Voice SOS: ${started.error}` : null,
+      };
+      emit();
+      return live;
+    }
+    live = { ...live, running: true, kws: false, speech: false, onDevice: false, error: null };
     emit();
     return live;
   }
@@ -47,11 +88,13 @@ export async function startSafeMode() {
 }
 
 export async function stopSafeMode() {
-  await listener.stop();
+  if (listener.available) await listener.stop();
+  if (voiceSosNative) await voiceSosNative.stop().catch(() => {});
   subsNative.forEach((s) => s?.remove());
   subsNative = [];
   stopMotion();
-  live = { ...live, running: false };
+  guardRelease('safe-mode');
+  live = { ...live, running: false, speech: false, kws: false };
   emit();
 }
 
@@ -60,7 +103,7 @@ function fire(source: 'sound' | 'voice' | 'codeword' | 'shake', reasons: string[
   cooldownUntil = Date.now() + 60_000;
   live = { ...live, decision: 'countdown', reasons };
   emit();
-  trigger(source, { origin: 'sensor' });
+  trigger(source, { silent: source === 'codeword', origin: 'sensor' });
 }
 
 function onFrame(f: sound.PipelineFrame) {
@@ -79,14 +122,29 @@ function onFrame(f: sound.PipelineFrame) {
   if (s.settings.triggers.voice && f.keyword && (f.keywordConf ?? 0) >= sens && (f.speaker ?? 0) < 0.3) fire('voice', [`Keyword model: ${f.keyword} (${Math.round((f.keywordConf ?? 0) * 100)} %)`]);
 }
 
-function onTranscript(text: string) {
+/** `grammarText`: offline Telugu's keyword transcript of the same audio (then `text` is the free-form one). */
+function onTranscript(text: string, grammarText?: string) {
   live = { ...live, transcript: text.slice(-160) };
   emit();
   const s = getState();
-  const hit = detectVoiceSos(text, s.settings.triggers.codeWord ? s.settings.codeWord : '');
-  if (!hit) return;
-  if (hit.kind === 'keyword' && !s.settings.triggers.voice) return;
-  fire(hit.kind === 'codeword' ? 'codeword' : 'voice', [`Heard ${hit.kind === 'codeword' ? 'your code word' : `"${hit.match}"`}`]);
+  const opts = { codeWord: s.settings.triggers.codeWord ? s.settings.codeWord : '', voice: s.settings.triggers.voice };
+  // 1. Check custom secret code word & legacy keywords (silent SOS if code word)
+  const hit = grammarText !== undefined ? understandTeluguPair(grammarText, text, opts) : understandHeard(text, opts);
+  if (grammarText !== undefined) { // offline Telugu: the paired decision is final; the fuzzy phrase matcher below would bypass its veto
+    if (hit.kind === 'codeword' || hit.kind === 'emergency') fire(hit.kind === 'codeword' ? 'codeword' : 'voice', [`Heard ${hit.kind === 'codeword' ? 'your code word' : `"${hit.match}"`} (offline Telugu)`]);
+    return;
+  }
+  if (hit.kind === 'codeword' || hit.kind === 'emergency') {
+    fire(hit.kind === 'codeword' ? 'codeword' : 'voice', [`Heard ${hit.kind === 'codeword' ? 'your code word' : `"${hit.match}"`}`]);
+    return;
+  }
+  // 2. Check Phase-2 configurable Telugu / Hindi / English SOS phrases with cooldown gate
+  if (s.settings.triggers.voice) {
+    const m = matchSosPhrase(text, { preferredLang: s.settings.lang });
+    if (voiceGate.shouldTrigger(m)) {
+      fire('voice', [`Heard "${m.matchedText ?? m.phraseId}" (${m.lang?.toUpperCase() ?? ''})`]);
+    }
+  }
 }
 
 /* ───────── motion: shake + fall ───────── */

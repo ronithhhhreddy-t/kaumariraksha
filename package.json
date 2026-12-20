@@ -2,7 +2,7 @@
   "name": "mother001",
   "private": true,
   "version": "3.0.0",
-  "description": "MOTHER:001 \u2014 safety, maternal-care and welfare companion for women and children (Protect \u00b7 Locate \u00b7 Nurture \u00b7 Empower)",
+  "description": "MOTHER:001 — safety, maternal-care and welfare companion for women and children (Protect · Locate · Nurture · Empower)",
   "license": "MIT",
   "workspaces": [
     "packages/*",
@@ -27,13 +27,26 @@
     "sim": "zsh scripts/run-sim.sh",
     "test:db": "node --experimental-strip-types server/supabase/tests/local/run.ts && vitest run --dir server/supabase/tests",
     "test:live": "vitest run --dir server/supabase/live --testTimeout=30000",
-    "dev:api": "node --experimental-strip-types server/supabase/tests/local/dev-api.ts"
+    "dev:api": "node --experimental-strip-types server/supabase/tests/local/dev-api.ts",
+    "seed:demo-users": "node --experimental-strip-types scripts/demo-users.ts seed",
+    "verify:demo-users": "node --experimental-strip-types scripts/demo-users.ts verify",
+    "evidence:keys": "node --experimental-strip-types --no-warnings scripts/evidence-keys.ts",
+    "functions:relay": "node --experimental-strip-types --no-warnings scripts/relay-bundle.ts",
+    "relay:keys": "node --experimental-strip-types scripts/relay-keys.ts",
+    "eval:rag": "node --experimental-strip-types --no-warnings ml/eval/sakhi-rag/run.ts && node --experimental-strip-types --no-warnings ml/eval/sakhi-rag/run.ts --holdout",
+    "eval:voice-sos": "node --experimental-strip-types --no-warnings ml/eval/voice-sos/eval.ts",
+    "eval:maternal": "node --experimental-strip-types --no-warnings ml/eval/maternal-danger/run.ts",
+    "eval:rights": "node --experimental-strip-types --no-warnings ml/eval/rights-qa/run.ts",
+    "perf:sos": "node --experimental-strip-types --no-warnings scripts/perf-sos.ts",
+    "test:phase2": "npm run eval:voice-sos && npm run eval:maternal && npm run eval:rights && npm run perf:sos && npm test",
+    "test:coverage": "npx vitest run --root packages/core --config vitest.config.ts --testTimeout=30000 --coverage --coverage.provider=v8 --coverage.reporter=text --coverage.reporter=json-summary --coverage.reportsDirectory=coverage --coverage.include='src/**/*.{ts,js}'"
   },
   "engines": {
     "node": ">=22.13"
   },
   "devDependencies": {
     "@electric-sql/pglite": "0.6.0",
+    "@vitest/coverage-v8": "^3.2.7",
     "typescript": "^5.9.3",
     "vitest": "^3.2.7"
   },

@@ -36,6 +36,8 @@ export const gradients = {
   violet: { stops: ['#241a5e', '#5b4bd6', '#a99bff'], glow: '#c9bfff' },
   /** v5 main atmosphere: aubergine → orchid → blush (Home and Sakhi hero); glow = soft pink progress */
   orchid: { stops: ['#4a1f52', '#a2477f', '#f3bfd3'], glow: '#ffd3e4' },
+  /** v5 deep plum for dark score / status cards (Am I safe here?) */
+  plum: { stops: ['#1d0d22', '#3f1a4a', '#7a2f6b'], glow: '#e58bbf' },
   /** atmospheric blue (wellness reference): vertical, deep blue top → sky → pale haze; glow = mint progress */
   ocean: { stops: ['#1557d8', '#2f86f2', '#9fcbff'], glow: '#62f0c8' },
   /** emergency: deep wine → SOS red → warm orange (data-visualisation reference, kept in the SOS family) */
